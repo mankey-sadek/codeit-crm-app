@@ -1,14 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_localizations/flutter_localizations.dart' as flutter_loc;
 
 import 'core/push.dart';
 import 'core/session.dart';
 import 'core/theme.dart';
 import 'core/api_cache.dart';
 import 'core/image_cache.dart';
-import 'core/performance.dart';
 import 'features/home.dart';
 import 'router.dart';
 import 'ui/desktop.dart';
@@ -16,11 +14,6 @@ import 'ui/kit.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
-  // Initialize Performance Monitoring (Debug only)
-  if (kDebugMode) {
-    FrameRateMonitor.init();
-  }
   
   // Initialize API Cache
   await ApiCache.I.init();
@@ -44,8 +37,8 @@ Future<void> main() async {
     if (c != null && n != null) toast(c, [n.title, n.body].whereType<String>().where((x) => x.isNotEmpty).join(' · '));
   };
   
-  // Boot Session with performance monitoring
-  await PerformanceMonitor.measureAsync('session_boot', () => Session.I.boot());
+  // Boot Session
+  await Session.I.boot();
   
   runApp(const CodeItApp());
 }
@@ -77,10 +70,10 @@ class CodeItApp extends StatelessWidget {
             themeMode: Session.I.themeMode,
             locale: const Locale('ar'),
             supportedLocales: const [Locale('ar'), Locale('en')],
-            localizationsDelegates: [
-              flutter_loc.GlobalMaterialLocalizations.delegate,
-              flutter_loc.GlobalWidgetsLocalizations.delegate,
-              flutter_loc.GlobalCupertinoLocalizations.delegate,
+            localizationsDelegates: const [
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
             ],
             routerConfig: router,
             builder: (context, child) {
