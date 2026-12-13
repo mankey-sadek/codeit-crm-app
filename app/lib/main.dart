@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart' as flutter_loc;
 
 import 'core/push.dart';
 import 'core/session.dart';
@@ -77,10 +77,10 @@ class CodeItApp extends StatelessWidget {
             themeMode: Session.I.themeMode,
             locale: const Locale('ar'),
             supportedLocales: const [Locale('ar'), Locale('en')],
-            localizationsDelegates: const [
-              GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
+            localizationsDelegates: [
+              flutter_loc.GlobalMaterialLocalizations.delegate,
+              flutter_loc.GlobalWidgetsLocalizations.delegate,
+              flutter_loc.GlobalCupertinoLocalizations.delegate,
             ],
             routerConfig: router,
             builder: (context, child) {

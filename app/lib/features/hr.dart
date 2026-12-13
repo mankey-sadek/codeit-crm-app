@@ -1992,6 +1992,7 @@ class PayrollScreen extends StatefulWidget {
 
 class _PayrollScreenState extends State<PayrollScreen> {
   String month = _ym(DateTime.now());
+  
   @override
   Widget build(BuildContext context) => CiPage(
     title: 'المرتبات',
@@ -2066,7 +2067,6 @@ class _PayrollScreenState extends State<PayrollScreen> {
                         ),
                       ],
                     ),
-                  ),
                   ),
                   const SizedBox(height: 12),
                   StageTrack(
