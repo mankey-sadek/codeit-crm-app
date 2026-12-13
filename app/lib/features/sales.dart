@@ -1,5 +1,5 @@
 import 'package:go_router/go_router.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/api.dart';
 import '../core/brand_system.dart';
@@ -66,17 +66,24 @@ class _LeadsBoardScreenState extends State<LeadsBoardScreen> {
       load: () => Api.I.get('leads/board', {if (q.isNotEmpty) 'q': q}),
       builder: (c, d, reload) {
         final stages = d.l('stages');
+        if (stages.isEmpty) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(32),
+              child: Text('لا توجد مراحل', style: c.tt.bodyLarge),
+            ),
+          );
+        }
+        
         final open = stages.where(
           (s) => s.s('code') != 'won' && s.s('code') != 'lost',
         );
         final pipeValue = open.fold<double>(0, (a, s) => a + s.d('value'));
         final won = stages.where((s) => s.s('code') == 'won').firstOrNull;
         final sel = stage < 0 || stage >= stages.length
-            ? stages.indexWhere((s) => s.i('count') > 0).clamp(0, 99)
+            ? stages.indexWhere((s) => s.i('count') > 0).clamp(0, stages.length - 1)
             : stage;
-        final cur = stages.isEmpty
-            ? null
-            : stages[sel.clamp(0, stages.length - 1)];
+        final cur = stages[sel.clamp(0, stages.length - 1)];
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -117,31 +124,29 @@ class _LeadsBoardScreenState extends State<LeadsBoardScreen> {
             SizedBox(height: Spacing.md),
 
             // Leads list
-            if (cur != null) ...[
-              _PremiumSectionHeader(
-                title: stageName(cur),
-                count: cur.i('count'),
-                color: stageColor(c, cur.s('code')),
-              ),
+            _PremiumSectionHeader(
+              title: stageName(cur),
+              count: cur.i('count'),
+              color: stageColor(c, cur.s('code')),
+            ),
 
-              Expanded(
-                child: cur.l('leads').isEmpty
-                    ? PremiumEmptyState(
-                        icon: Icons.inbox_rounded,
-                        title: 'مفيش فرص هنا',
-                        subtitle: 'مفيش فرص في المرحلة دي حالياً',
-                        illustrationColor: stageColor(c, cur.s('code')),
-                      )
-                    : ListView.builder(
-                        padding: EdgeInsets.only(bottom: Spacing.lg),
-                        itemCount: cur.l('leads').length,
-                        itemBuilder: (context, index) => Padding(
+            Expanded(
+              child: cur.l('leads').isEmpty
+                  ? PremiumEmptyState(
+                      icon: Icons.inbox_rounded,
+                      title: 'مفيش فرص هنا',
+                      subtitle: 'مفيش فرص في المرحلة دي حالياً',
+                      illustrationColor: stageColor(c, cur.s('code')),
+                    )
+                  : ListView.builder(
+                      padding: EdgeInsets.only(bottom: Spacing.lg),
+                      itemCount: cur.l('leads').length,
+                      itemBuilder: (context, index) => Padding(
                           padding: EdgeInsets.only(bottom: Spacing.sm),
                           child: _PremiumLeadTile(cur.l('leads')[index]),
                         ),
                       ),
-              ),
-            ],
+            ),
           ],
         );
       },

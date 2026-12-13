@@ -1,7 +1,7 @@
 /// Premium Loading & Empty States Components
 /// Professional UI/UX at Senior Level
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/brand_system.dart';
 import '../core/constants.dart';

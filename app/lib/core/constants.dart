@@ -1,7 +1,7 @@
 /// Brand Design System - Spacing, Typography, Colors
 /// Created for professional, consistent UI/UX at Senior level
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // ============================================================================
 // SPACING SYSTEM - 8px Grid

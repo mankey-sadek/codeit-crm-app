@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'core/session.dart';
 import 'core/theme.dart';
@@ -91,7 +91,7 @@ final router = GoRouter(
     ),
     _r(
       '/settings',
-      (s) => const SimpleSettingsScreen(kind: 'general'),
+      (s) => const GeneralSettingsScreen(),
       transition: TransitionType.sharedAxis,
     ),
     _r(

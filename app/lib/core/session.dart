@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api.dart';
@@ -83,6 +83,19 @@ class Session extends ChangeNotifier {
     _cache(await SharedPreferences.getInstance(), me!);
     notifyListeners();
     Push.register();
+  }
+
+  Future<void> signOut() async {
+    await logout();
+  }
+
+  bool get darkMode => themeMode == ThemeMode.dark;
+  
+  Future<void> setDarkMode(bool dark) async {
+    themeMode = dark ? ThemeMode.dark : ThemeMode.light;
+    final p = await SharedPreferences.getInstance();
+    await p.setString('theme', dark ? 'dark' : 'light');
+    notifyListeners();
   }
 
   Future<void> logout() async {

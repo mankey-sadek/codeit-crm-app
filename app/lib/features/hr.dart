@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/api.dart';
 import '../core/fmt.dart' as f;
@@ -2046,23 +2046,27 @@ class _PayrollScreenState extends State<PayrollScreen> {
                   const SizedBox(height: 6),
                   Text(f.money(t.d('net')), style: numStyle(c, size: 30)),
                   const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      Text(
-                        'أساسي ${f.money(t.d('base'), short: true)}',
-                        style: c.tt.bodySmall,
-                      ),
-                      const SizedBox(width: 12),
-                      Text(
-                        '+ ${f.money(t.d('add'), short: true)}',
-                        style: c.tt.bodySmall!.copyWith(color: c.ci.success),
-                      ),
-                      const SizedBox(width: 12),
-                      Text(
-                        '- ${f.money(t.d('ded'), short: true)}',
-                        style: c.tt.bodySmall!.copyWith(color: c.ci.danger),
-                      ),
-                    ],
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        Text(
+                          'أساسي ${f.money(t.d('base'), short: true)}',
+                          style: c.tt.bodySmall,
+                        ),
+                        const SizedBox(width: 12),
+                        Text(
+                          '+ ${f.money(t.d('add'), short: true)}',
+                          style: c.tt.bodySmall!.copyWith(color: c.ci.success),
+                        ),
+                        const SizedBox(width: 12),
+                        Text(
+                          '- ${f.money(t.d('ded'), short: true)}',
+                          style: c.tt.bodySmall!.copyWith(color: c.ci.danger),
+                        ),
+                      ],
+                    ),
+                  ),
                   ),
                   const SizedBox(height: 12),
                   StageTrack(

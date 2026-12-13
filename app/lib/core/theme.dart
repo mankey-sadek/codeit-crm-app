@@ -1,5 +1,5 @@
 import 'package:flutter/services.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// code it design tokens (from code-it-assets/css/tokens.css). Dark is the default.
 @immutable

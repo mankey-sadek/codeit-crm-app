@@ -1,5 +1,5 @@
 import 'package:go_router/go_router.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/api.dart';
 import '../core/brand_system.dart';
@@ -8,6 +8,7 @@ import '../core/session.dart';
 import '../core/theme.dart';
 import '../ui/data.dart';
 import '../ui/kit.dart';
+import '../ui/forms.dart' show confirm;
 
 /// Every module the signed-in person can open, grouped like the web sidebar.
 class MoreScreen extends StatelessWidget {
@@ -368,6 +369,220 @@ class _ModuleTile extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ============================================================================
+// General Settings Screen
+// ============================================================================
+
+class GeneralSettingsScreen extends StatelessWidget {
+  const GeneralSettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Session.I;
+    
+    return CiPage(
+      title: 'الإعدادات',
+      eyebrow: 'settings',
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+        children: [
+          // Theme Section
+          _SettingsSection(
+            title: 'المظهر',
+            children: [
+              _SettingsTile(
+                icon: Icons.brightness_6_rounded,
+                title: 'الوضع الغامق',
+                trailing: Switch(
+                  value: s.darkMode,
+                  onChanged: (v) => s.setDarkMode(v),
+                  activeColor: context.ci.brand,
+                ),
+              ),
+            ],
+          ),
+          
+          const SizedBox(height: 20),
+          
+          // Account Section
+          _SettingsSection(
+            title: 'الحساب',
+            children: [
+              _SettingsTile(
+                icon: Icons.person_outline_rounded,
+                title: 'الملف الشخصي',
+                subtitle: s.me?.s('name') ?? '',
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => context.push('/me'),
+              ),
+              _SettingsTile(
+                icon: Icons.logout_rounded,
+                title: 'تسجيل الخروج',
+                iconColor: context.ci.danger,
+                titleColor: context.ci.danger,
+                onTap: () => _logout(context),
+              ),
+            ],
+          ),
+          
+          const SizedBox(height: 20),
+          
+          // App Info
+          Center(
+            child: Text(
+              'الإصدار 1.0.0',
+              style: context.tt.bodySmall?.copyWith(
+                color: context.ci.subtle,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _logout(BuildContext context) async {
+    final confirmed = await confirm(
+      context,
+      'تسجيل الخروج؟',
+      body: 'متأكد إنك عايز تسجل الخروج؟',
+      yes: 'تسجيل الخروج',
+      danger: true,
+    );
+    
+    if (!confirmed || !context.mounted) return;
+    
+    await Session.I.signOut();
+    if (context.mounted) {
+      context.go('/sign-in');
+    }
+  }
+}
+
+class _SettingsSection extends StatelessWidget {
+  final String title;
+  final List<Widget> children;
+  
+  const _SettingsSection({
+    required this.title,
+    required this.children,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+          child: Text(
+            title,
+            style: context.tt.titleSmall?.copyWith(
+              fontWeight: FontWeight.bold,
+              color: context.ci.subtle,
+            ),
+          ),
+        ),
+        Container(
+          decoration: BoxDecoration(
+            color: context.ci.surface,
+            borderRadius: BorderRadius.circular(BrandRadius.lg),
+            border: Border.all(color: context.ci.line, width: 1),
+          ),
+          child: Column(
+            children: [
+              for (var i = 0; i < children.length; i++) ...[
+                children[i],
+                if (i < children.length - 1)
+                  Divider(height: 1, color: context.ci.line),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _SettingsTile extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+  final Color? iconColor;
+  final Color? titleColor;
+  
+  const _SettingsTile({
+    required this.icon,
+    required this.title,
+    this.subtitle,
+    this.trailing,
+    this.onTap,
+    this.iconColor,
+    this.titleColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(BrandRadius.lg),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: (iconColor ?? context.ci.brand).withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(
+                  icon,
+                  size: 20,
+                  color: iconColor ?? context.ci.brand,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: context.tt.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: titleColor ?? context.ci.ink,
+                      ),
+                    ),
+                    if (subtitle != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle!,
+                        style: context.tt.bodySmall?.copyWith(
+                          color: context.ci.subtle,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              if (trailing != null) ...[
+                const SizedBox(width: 8),
+                trailing!,
+              ],
             ],
           ),
         ),

@@ -4,7 +4,7 @@ import 'package:dio/dio.dart' show FormData, MultipartFile;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/api.dart';
 import '../core/fmt.dart' as f;
@@ -96,7 +96,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
                 : Column(
                     children: [
                       SizedBox(height: BrandSpacing.md),
-                      SkeletonLoader(itemCount: 8),
+                      Expanded(child: SkeletonLoader(itemCount: 8)),
                     ],
                   ))
           : RefreshIndicator(
