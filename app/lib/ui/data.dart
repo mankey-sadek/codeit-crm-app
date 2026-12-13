@@ -1,19 +1,31 @@
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import '../core/api.dart';
+import '../core/api_cache.dart';
 import '../core/obj.dart';
 import '../core/theme.dart';
 import 'kit.dart';
 
 /// Loads one API answer, with skeleton, error + retry and pull to refresh.
 class Loader extends StatefulWidget {
-  const Loader({super.key, required this.load, required this.builder, this.skeletonRows = 6, this.padding = const EdgeInsets.fromLTRB(16, 8, 16, 32)});
+  const Loader({
+    super.key,
+    required this.load,
+    required this.builder,
+    this.skeletonRows = 3, // تقليل من 6 إلى 3
+    this.padding = const EdgeInsets.fromLTRB(16, 8, 16, 32),
+    this.cache = false, // إضافة cache option
+    this.cacheKey,
+  });
   final Future<Obj> Function() load;
-  final Widget Function(BuildContext, Obj, Future<void> Function() reload) builder;
+  final Widget Function(BuildContext, Obj, Future<void> Function() reload)
+  builder;
   final int skeletonRows;
   final EdgeInsets padding;
+  final bool cache;
+  final String? cacheKey;
   @override
   State<Loader> createState() => LoaderState();
 }
@@ -25,7 +37,45 @@ class LoaderState extends State<Loader> {
   @override
   void initState() {
     super.initState();
-    reload();
+    _loadWithCache();
+  }
+
+  Future<void> _loadWithCache() async {
+    // محاولة تحميل من الـ cache أولاً
+    if (widget.cache && widget.cacheKey != null) {
+      final cachedData = await ApiCache.I.get(widget.cacheKey!);
+      if (cachedData != null) {
+        if (mounted) {
+          setState(() {
+            data = Obj(cachedData);
+          });
+        }
+        // تحديث في الخلفية
+        _fetchFresh(silent: true);
+        return;
+      }
+    }
+    await reload();
+  }
+
+  Future<void> _fetchFresh({bool silent = false}) async {
+    try {
+      final d = await widget.load();
+      if (mounted) {
+        setState(() {
+          data = d;
+          error = null;
+        });
+        // حفظ في الـ cache
+        if (widget.cache && widget.cacheKey != null) {
+          ApiCache.I.set(widget.cacheKey!, d.j);
+        }
+      }
+    } on ApiError catch (e) {
+      if (mounted && !silent) {
+        setState(() => error = e.message);
+      }
+    }
   }
 
   Future<void> reload() async {
@@ -36,19 +86,46 @@ class LoaderState extends State<Loader> {
           data = d;
           error = null;
         });
+        // حفظ في الـ cache
+        if (widget.cache && widget.cacheKey != null) {
+          ApiCache.I.set(widget.cacheKey!, d.j);
+        }
       }
     } on ApiError catch (e) {
-      if (mounted) setState(() => error = e.message);
+      if (mounted) {
+        setState(() => error = e.message);
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    if (data == null && error == null) return ListView(padding: widget.padding, children: [Skeleton(rows: widget.skeletonRows)]);
-    if (data == null) return ListView(padding: widget.padding, children: [ErrorState(error!, onRetry: () {
-          setState(() => error = null);
-          reload();
-        })]);
+    // Show skeleton only on initial load
+    if (data == null && error == null) {
+      return ListView(
+        padding: widget.padding,
+        children: [
+          // Skeleton أخف وأسرع
+          Skeleton(rows: widget.skeletonRows),
+        ],
+      );
+    }
+
+    if (data == null) {
+      return ListView(
+        padding: widget.padding,
+        children: [
+          ErrorState(
+            error!,
+            onRetry: () {
+              setState(() => error = null);
+              reload();
+            },
+          ),
+        ],
+      );
+    }
+
     return RefreshIndicator(
       color: context.ci.brand,
       backgroundColor: context.ci.surface,
@@ -60,13 +137,29 @@ class LoaderState extends State<Loader> {
   /// Screens may return a plain Column: give it the page padding and pull-to-refresh scrolling.
   Widget _scrollable(Widget child) {
     if (child is ScrollView) return child;
-    return ListView(padding: widget.padding, physics: const AlwaysScrollableScrollPhysics(), children: [child]);
+    return ListView(
+      padding: widget.padding,
+      physics: const AlwaysScrollableScrollPhysics(),
+      shrinkWrap: true,
+      children: [child],
+    );
   }
 }
 
 /// A paged list from an endpoint that answers { data: [...], meta: {current_page, last_page} }.
 class PagedList extends StatefulWidget {
-  const PagedList({super.key, required this.path, required this.item, this.query = const {}, this.empty = 'مفيش حاجة هنا', this.emptyIcon = 'check', this.header, this.search = true, this.searchHint = 'دوّر...', this.separator = 10});
+  const PagedList({
+    super.key,
+    required this.path,
+    required this.item,
+    this.query = const {},
+    this.empty = 'مفيش حاجة هنا',
+    this.emptyIcon = 'check',
+    this.header,
+    this.search = true,
+    this.searchHint = 'دوّر...',
+    this.separator = 10,
+  });
   final String path;
   final Map<String, dynamic> query;
   final Widget Function(BuildContext, Obj) item;
@@ -90,16 +183,46 @@ class PagedListState extends State<PagedList> {
   @override
   void initState() {
     super.initState();
-    refresh();
+    // تحميل أول صفحة فوراً
+    _loadFirstPage();
     _scroll.addListener(() {
-      if (_scroll.position.pixels > _scroll.position.maxScrollExtent - 400) more();
+      // Load more قبل الوصول للنهاية بـ 200px
+      if (_scroll.position.pixels > _scroll.position.maxScrollExtent - 200) {
+        more();
+      }
     });
   }
 
+  Future<void> _loadFirstPage() async {
+    // تحميل أسرع للصفحة الأولى
+    setState(() => loading = true);
+    try {
+      final r = await Api.I.get(widget.path, {
+        ...widget.query,
+        'page': 1,
+        if (q.isNotEmpty) 'q': q,
+      });
+      if (mounted) {
+        setState(() {
+          items.addAll(r.l('data'));
+          page = r.o('meta').i('current_page');
+          last = r.o('meta').i('last_page');
+          total = r.o('meta').i('total');
+          loading = false;
+        });
+      }
+    } on ApiError catch (e) {
+      if (mounted) setState(() => error = e.message);
+    }
+  }
+
   @override
-  void didUpdateWidget(PagedList old) {
-    super.didUpdateWidget(old);
-    if (old.path != widget.path || old.query.toString() != widget.query.toString()) refresh();
+  void didUpdateWidget(PagedList oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.path != widget.path ||
+        oldWidget.query.toString() != widget.query.toString()) {
+      refresh();
+    }
   }
 
   @override
@@ -121,7 +244,11 @@ class PagedListState extends State<PagedList> {
     if (loading || (!force && page >= last)) return;
     setState(() => loading = true);
     try {
-      final r = await Api.I.get(widget.path, {...widget.query, 'page': page + 1, if (q.isNotEmpty) 'q': q});
+      final r = await Api.I.get(widget.path, {
+        ...widget.query,
+        'page': page + 1,
+        if (q.isNotEmpty) 'q': q,
+      });
       final meta = r.o('meta');
       if (!mounted) return;
       setState(() {
@@ -143,13 +270,16 @@ class PagedListState extends State<PagedList> {
       if (widget.search)
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
-          child: CommandField(hint: widget.searchHint, onChanged: (v) {
-            _deb?.cancel();
-            _deb = Timer(const Duration(milliseconds: 350), () {
-              q = v.trim();
-              refresh();
-            });
-          }),
+          child: CommandField(
+            hint: widget.searchHint,
+            onChanged: (v) {
+              _deb?.cancel();
+              _deb = Timer(const Duration(milliseconds: 350), () {
+                q = v.trim();
+                refresh();
+              });
+            },
+          ),
         ),
       if (widget.header != null) widget.header!,
     ];
@@ -159,7 +289,10 @@ class PagedListState extends State<PagedList> {
     } else if (items.isEmpty && error != null) {
       body = ErrorState(error!, onRetry: refresh);
     } else if (items.isEmpty) {
-      body = EmptyState(q.isEmpty ? widget.empty : 'مفيش نتايج لـ "$q"', icon: q.isEmpty ? widget.emptyIcon : 'search');
+      body = EmptyState(
+        q.isEmpty ? widget.empty : 'مفيش نتايج لـ "$q"',
+        icon: q.isEmpty ? widget.emptyIcon : 'search',
+      );
     } else {
       body = const SizedBox.shrink();
     }
@@ -171,13 +304,33 @@ class PagedListState extends State<PagedList> {
         controller: _scroll,
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-        itemCount: children.length + 1 + items.length + (loading && items.isNotEmpty ? 1 : 0),
-        separatorBuilder: (_, i) => SizedBox(height: i < children.length ? 0 : widget.separator),
+        itemCount:
+            children.length +
+            1 +
+            items.length +
+            (loading && items.isNotEmpty ? 1 : 0),
+        separatorBuilder: (_, i) =>
+            SizedBox(height: i < children.length ? 0 : widget.separator),
         itemBuilder: (c, i) {
-          if (i < children.length) return children[i];
-          if (i == children.length) return items.isEmpty ? body : const SizedBox.shrink();
+          if (i < children.length) {
+            return children[i];
+          }
+          if (i == children.length) {
+            return items.isEmpty ? body : const SizedBox.shrink();
+          }
           final k = i - children.length - 1;
-          if (k >= items.length) return const Padding(padding: EdgeInsets.all(16), child: Center(child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))));
+          if (k >= items.length) {
+            return const Padding(
+              padding: EdgeInsets.all(16),
+              child: Center(
+                child: SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+              ),
+            );
+          }
           return widget.item(c, items[k]);
         },
       ),
@@ -187,7 +340,14 @@ class PagedListState extends State<PagedList> {
 
 /// The brand's command-bar search: "> " prompt and a blinking caret when empty.
 class CommandField extends StatefulWidget {
-  const CommandField({super.key, this.hint = 'دوّر...', this.onChanged, this.onSubmitted, this.autofocus = false, this.controller});
+  const CommandField({
+    super.key,
+    this.hint = 'دوّر...',
+    this.onChanged,
+    this.onSubmitted,
+    this.autofocus = false,
+    this.controller,
+  });
   final String hint;
   final ValueChanged<String>? onChanged, onSubmitted;
   final bool autofocus;
@@ -216,41 +376,92 @@ class _CommandFieldState extends State<CommandField> {
       decoration: BoxDecoration(
         color: context.ci.sunken,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: active ? context.ci.brand : context.ci.line, width: active ? 1.4 : 1),
-      ),
-      child: Row(children: [
-        Text('>', style: mono(context, size: 15, color: context.ci.brand, w: FontWeight.w600)),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Stack(alignment: AlignmentDirectional.centerStart, children: [
-            if (c.text.isEmpty && !active) Row(children: [Text(widget.hint, style: context.tt.bodyMedium!.copyWith(color: context.ci.subtle)), const SizedBox(width: 4), const Caret(height: 15, width: 7)]),
-            TextField(
-              controller: c,
-              focusNode: focus,
-              autofocus: widget.autofocus,
-              textInputAction: TextInputAction.search,
-              onChanged: widget.onChanged,
-              onSubmitted: widget.onSubmitted,
-              style: context.tt.bodyMedium,
-              cursorColor: context.ci.brand,
-              cursorWidth: 7,
-              decoration: const InputDecoration(filled: false, border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none, isDense: true, contentPadding: EdgeInsets.zero),
-            ),
-          ]),
+        border: Border.all(
+          color: active ? context.ci.brand : context.ci.line,
+          width: active ? 1.4 : 1,
         ),
-        if (c.text.isNotEmpty)
-          GestureDetector(onTap: () {
-            c.clear();
-            widget.onChanged?.call('');
-          }, child: Icon(Icons.close_rounded, size: 18, color: context.ci.subtle)),
-      ]),
+      ),
+      child: Row(
+        children: [
+          Text(
+            '>',
+            style: mono(
+              context,
+              size: 15,
+              color: context.ci.brand,
+              w: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Stack(
+              alignment: AlignmentDirectional.centerStart,
+              children: [
+                if (c.text.isEmpty && !active)
+                  Row(
+                    children: [
+                      Text(
+                        widget.hint,
+                        style: context.tt.bodyMedium!.copyWith(
+                          color: context.ci.subtle,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      const Caret(height: 15, width: 7),
+                    ],
+                  ),
+                TextField(
+                  controller: c,
+                  focusNode: focus,
+                  autofocus: widget.autofocus,
+                  textInputAction: TextInputAction.search,
+                  onChanged: widget.onChanged,
+                  onSubmitted: widget.onSubmitted,
+                  style: context.tt.bodyMedium,
+                  cursorColor: context.ci.brand,
+                  cursorWidth: 7,
+                  decoration: const InputDecoration(
+                    filled: false,
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    isDense: true,
+                    contentPadding: EdgeInsets.zero,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (c.text.isNotEmpty)
+            GestureDetector(
+              onTap: () {
+                c.clear();
+                widget.onChanged?.call('');
+              },
+              child: Icon(
+                Icons.close_rounded,
+                size: 18,
+                color: context.ci.subtle,
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
 
 /// Page with the brand header: mono eyebrow over a big title.
 class CiPage extends StatelessWidget {
-  const CiPage({super.key, required this.title, this.eyebrow, required this.body, this.actions = const [], this.fab, this.bottom, this.back = true});
+  const CiPage({
+    super.key,
+    required this.title,
+    this.eyebrow,
+    required this.body,
+    this.actions = const [],
+    this.fab,
+    this.bottom,
+    this.back = true,
+  });
   final String title;
   final String? eyebrow;
   final Widget body;
@@ -260,19 +471,29 @@ class CiPage extends StatelessWidget {
   final bool back;
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(
-          automaticallyImplyLeading: back,
-          toolbarHeight: eyebrow == null ? 60 : 70,
-          titleSpacing: back ? 0 : 20,
-          title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            if (eyebrow != null) ...[Eyebrow(eyebrow!), const SizedBox(height: 4)],
-            Text(title, style: context.tt.titleLarge!.copyWith(fontSize: 19), overflow: TextOverflow.ellipsis),
-          ]),
-          actions: [...actions, const SizedBox(width: 8)],
-          bottom: bottom,
-          shape: Border(bottom: BorderSide(color: context.ci.line)),
-        ),
-        floatingActionButton: fab,
-        body: SafeArea(top: false, child: body),
-      );
+    appBar: AppBar(
+      automaticallyImplyLeading: back,
+      toolbarHeight: eyebrow == null ? 60 : 70,
+      titleSpacing: back ? 0 : 20,
+      title: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (eyebrow != null) ...[
+            Eyebrow(eyebrow!),
+            const SizedBox(height: 4),
+          ],
+          Text(
+            title,
+            style: context.tt.titleLarge!.copyWith(fontSize: 19),
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      ),
+      actions: [...actions, const SizedBox(width: 8)],
+      bottom: bottom,
+      shape: Border(bottom: BorderSide(color: context.ci.line)),
+    ),
+    floatingActionButton: fab,
+    body: SafeArea(top: false, child: body),
+  );
 }

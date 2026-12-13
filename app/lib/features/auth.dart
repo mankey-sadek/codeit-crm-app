@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import '../core/api.dart';
 import '../core/session.dart';
@@ -11,11 +11,41 @@ class LoginScreen extends StatefulWidget {
   State<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends State<LoginScreen> {
+class _LoginScreenState extends State<LoginScreen>
+    with SingleTickerProviderStateMixin {
   final email = TextEditingController();
   final pass = TextEditingController();
   bool busy = false, hide = true;
   String? error;
+  late AnimationController _animController;
+  late Animation<double> _fadeAnimation;
+  late Animation<Offset> _slideAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _animController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 800),
+    );
+    _fadeAnimation = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _animController, curve: Curves.easeOut));
+    _slideAnimation =
+        Tween<Offset>(begin: const Offset(0, 0.1), end: Offset.zero).animate(
+          CurvedAnimation(parent: _animController, curve: Curves.easeOutCubic),
+        );
+    _animController.forward();
+  }
+
+  @override
+  void dispose() {
+    _animController.dispose();
+    email.dispose();
+    pass.dispose();
+    super.dispose();
+  }
 
   Future<void> submit() async {
     if (email.text.trim().isEmpty || pass.text.isEmpty) {
@@ -29,7 +59,7 @@ class _LoginScreenState extends State<LoginScreen> {
     try {
       await Session.I.login(email.text, pass.text);
     } on ApiError catch (e) {
-      setState(() => error = e.message);
+      if (mounted) setState(() => error = e.message);
     } catch (e) {
       // anything that isn't the CRM's answer (phone storage, a plugin): say so instead of doing nothing
       if (mounted) setState(() => error = 'حصلت مشكلة على الموبايل: $e');
@@ -41,135 +71,872 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final ci = context.ci;
+    final size = MediaQuery.of(context).size;
+    final isSmallScreen = size.width < 360;
+    final isMediumScreen = size.width >= 360 && size.width < 600;
+
     return Scaffold(
-      body: Stack(children: [
-        Positioned.fill(child: CustomPaint(painter: _Grid(ci.line.withValues(alpha: ci.dark ? .5 : .7), ci.brandSoft))),
-        SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Row(children: [
-                    Container(
-                      width: 52,
-                      height: 52,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(color: ci.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: ci.line)),
-                      child: const CiMark(size: 30),
-                    ),
-                    const SizedBox(width: 14),
-                    Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('code it CRM', style: TextStyle(fontFamily: kDisplay, fontSize: 18, fontWeight: FontWeight.w600, color: ci.ink)),
-                      Text('crm.coditvision.com', style: mono(context, size: 11.5)),
-                    ]),
-                  ]),
-                  const SizedBox(height: 44),
-                  Container(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-                    decoration: BoxDecoration(color: ci.sunken, borderRadius: BorderRadius.circular(10), border: Border.all(color: ci.line)),
-                    child: Directionality(
-                      textDirection: TextDirection.ltr,
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Row(children: [for (var i = 0; i < 3; i++) Container(width: 7, height: 7, margin: const EdgeInsets.only(right: 6), decoration: BoxDecoration(color: ci.line, borderRadius: BorderRadius.circular(2)))]),
-                        const SizedBox(height: 10),
-                        Text.rich(TextSpan(children: [
-                          TextSpan(text: '> ', style: mono(context, size: 13, color: ci.brand)),
-                          TextSpan(text: 'login --team code-it', style: mono(context, size: 13, color: ci.muted)),
-                        ])),
-                        const SizedBox(height: 4),
-                        Row(children: [Text('> ', style: mono(context, size: 13, color: ci.brand)), const Caret(height: 14)]),
-                      ]),
-                    ),
-                  ),
-                  const SizedBox(height: 28),
-                  Text.rich(TextSpan(style: context.tt.displaySmall!.copyWith(fontSize: 28), children: [
-                    const TextSpan(text: 'أهلاً بيك.\nسجّل دخولك '),
-                    TextSpan(text: 'وكمّل شغلك', style: TextStyle(color: ci.brand)),
-                  ])),
-                  const SizedBox(height: 10),
-                  Text('نفس الإيميل وكلمة السر بتوع الـ CRM على الويب.', style: context.tt.bodyMedium!.copyWith(color: ci.muted)),
-                  const SizedBox(height: 28),
-                  _label(context, 'الإيميل'),
-                  TextField(
-                    controller: email,
-                    keyboardType: TextInputType.emailAddress,
-                    autocorrect: false,
-                    enableSuggestions: false,
-                    smartDashesType: SmartDashesType.disabled,
-                    smartQuotesType: SmartQuotesType.disabled,
-                    textCapitalization: TextCapitalization.none,
-                    textDirection: TextDirection.ltr,
-                    autofillHints: const [AutofillHints.email, AutofillHints.username],
-                    textInputAction: TextInputAction.next,
-                    decoration: const InputDecoration(hintText: 'name@coditvision.com'),
-                  ),
-                  const SizedBox(height: 16),
-                  _label(context, 'كلمة السر'),
-                  TextField(
-                    controller: pass,
-                    obscureText: hide,
-                    keyboardType: TextInputType.visiblePassword,
-                    autocorrect: false,
-                    enableSuggestions: false,
-                    smartDashesType: SmartDashesType.disabled,
-                    smartQuotesType: SmartQuotesType.disabled,
-                    textCapitalization: TextCapitalization.none,
-                    textDirection: TextDirection.ltr,
-                    autofillHints: const [AutofillHints.password],
-                    onSubmitted: (_) => submit(),
-                    decoration: InputDecoration(
-                      hintText: '••••••••',
-                      suffixIcon: IconButton(icon: Icon(hide ? Icons.visibility_outlined : Icons.visibility_off_outlined, size: 20, color: ci.subtle), onPressed: () => setState(() => hide = !hide)),
-                    ),
-                  ),
-                  AnimatedSize(
-                    duration: const Duration(milliseconds: 180),
-                    child: error == null
-                        ? const SizedBox(height: 0)
-                        : Padding(
-                            padding: const EdgeInsets.only(top: 14),
-                            child: Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(color: ci.dangerSoft, borderRadius: BorderRadius.circular(8)),
-                              child: Row(children: [Icon(Icons.error_outline_rounded, size: 18, color: ci.danger), const SizedBox(width: 8), Expanded(child: Text(error!, style: context.tt.bodyMedium!.copyWith(color: ci.danger)))]),
-                            ),
+      body: Stack(
+        children: [
+          // Premium animated background
+          Positioned.fill(child: _PremiumBackground(ci: ci)),
+
+          // Main content
+          SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.symmetric(
+                  horizontal: isSmallScreen ? 20 : (isMediumScreen ? 24 : 32),
+                  vertical: 24,
+                ),
+                child: FadeTransition(
+                  opacity: _fadeAnimation,
+                  child: SlideTransition(
+                    position: _slideAnimation,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 440),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          // Premium Logo Section
+                          _PremiumLogoSection(
+                            ci: ci,
+                            isSmallScreen: isSmallScreen,
                           ),
+
+                          SizedBox(height: isSmallScreen ? 32 : 44),
+
+                          // Premium Terminal Card
+                          _PremiumTerminalCard(
+                            ci: ci,
+                            isSmallScreen: isSmallScreen,
+                          ),
+
+                          SizedBox(height: isSmallScreen ? 24 : 32),
+
+                          // Premium Welcome Text
+                          _PremiumWelcomeText(
+                            ci: ci,
+                            isSmallScreen: isSmallScreen,
+                          ),
+
+                          SizedBox(height: isSmallScreen ? 24 : 32),
+
+                          // Premium Form Card
+                          _PremiumFormCard(
+                            ci: ci,
+                            isSmallScreen: isSmallScreen,
+                            email: email,
+                            pass: pass,
+                            hide: hide,
+                            error: error,
+                            busy: busy,
+                            onToggleHide: () => setState(() => hide = !hide),
+                            onSubmit: submit,
+                          ),
+
+                          SizedBox(height: isSmallScreen ? 32 : 40),
+
+                          // Premium Footer
+                          _PremiumFooter(ci: ci, isSmallScreen: isSmallScreen),
+                        ],
+                      ),
+                    ),
                   ),
-                  const SizedBox(height: 24),
-                  FilledButton(
-                    onPressed: busy ? null : submit,
-                    child: busy
-                        ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.2, color: ci.onBrand))
-                        : const Row(mainAxisAlignment: MainAxisAlignment.center, children: [Text('دخول'), SizedBox(width: 10), Icon(Icons.arrow_back_rounded, size: 20)]),
-                  ),
-                  const SizedBox(height: 40),
-                  Center(child: Text('نسيت كلمة السر؟ كلّم مدير النظام.', style: context.tt.bodySmall)),
-                ]),
+                ),
               ),
             ),
           ),
-        ),
-      ]),
+        ],
+      ),
     );
   }
-
-  Widget _label(BuildContext c, String t) => Padding(padding: const EdgeInsets.only(bottom: 8, right: 2), child: Text(t, style: c.tt.labelMedium));
 }
 
-class _Grid extends CustomPainter {
-  _Grid(this.line, this.glow);
+// ============================================================================
+// Premium UI Components
+// ============================================================================
+
+class _PremiumBackground extends StatelessWidget {
+  final Ci ci;
+  const _PremiumBackground({required this.ci});
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        // Base gradient
+        Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                ci.surface,
+                ci.sunken.withValues(alpha: 0.3),
+                ci.surface,
+              ],
+            ),
+          ),
+        ),
+
+        // Grid overlay
+        CustomPaint(
+          painter: _PremiumGrid(
+            ci.line.withValues(alpha: ci.dark ? .35 : .5),
+            ci.brandSoft,
+          ),
+          size: Size.infinite,
+        ),
+
+        // Gradient glow top
+        Positioned(
+          top: -100,
+          left: -100,
+          child: Container(
+            width: 300,
+            height: 300,
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                colors: [
+                  ci.brand.withValues(alpha: 0.15),
+                  ci.brand.withValues(alpha: 0.05),
+                  Colors.transparent,
+                ],
+              ),
+              shape: BoxShape.circle,
+            ),
+          ),
+        ),
+
+        // Gradient glow bottom
+        Positioned(
+          bottom: -150,
+          right: -100,
+          child: Container(
+            width: 350,
+            height: 350,
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                colors: [
+                  ci.brand.withValues(alpha: 0.1),
+                  ci.brand.withValues(alpha: 0.03),
+                  Colors.transparent,
+                ],
+              ),
+              shape: BoxShape.circle,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _PremiumGrid extends CustomPainter {
+  _PremiumGrid(this.line, this.glow);
   final Color line, glow;
+
   @override
   void paint(Canvas c, Size s) {
-    c.drawRect(Offset.zero & s, Paint()..shader = RadialGradient(center: const Alignment(0, -1.1), radius: 1.1, colors: [glow, glow.withValues(alpha: 0)]).createShader(Offset.zero & s));
-    final p = Paint()..color = line..strokeWidth = 1;
-    for (double y = 32; y < s.height; y += 32) {
+    // Top glow
+    c.drawRect(
+      Offset.zero & s,
+      Paint()
+        ..shader = RadialGradient(
+          center: const Alignment(0, -1.2),
+          radius: 1.3,
+          colors: [glow, glow.withValues(alpha: 0)],
+        ).createShader(Offset.zero & s),
+    );
+
+    // Grid lines
+    final p = Paint()
+      ..color = line
+      ..strokeWidth = 1;
+    for (double y = 36; y < s.height; y += 36) {
       c.drawLine(Offset(0, y), Offset(s.width, y), p);
+    }
+    for (double x = 36; x < s.width; x += 36) {
+      c.drawLine(Offset(x, 0), Offset(x, s.height), p);
     }
   }
 
   @override
-  bool shouldRepaint(_Grid o) => o.line != line;
+  bool shouldRepaint(_PremiumGrid o) => o.line != line;
+}
+
+class _PremiumLogoSection extends StatelessWidget {
+  final Ci ci;
+  final bool isSmallScreen;
+  const _PremiumLogoSection({required this.ci, required this.isSmallScreen});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        // Premium logo container
+        Container(
+          width: isSmallScreen ? 48 : 56,
+          height: isSmallScreen ? 48 : 56,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [ci.surface, ci.sunken.withValues(alpha: 0.5)],
+            ),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: ci.line.withValues(alpha: 0.5),
+              width: 1.5,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: ci.brand.withValues(alpha: 0.15),
+                blurRadius: 16,
+                offset: const Offset(0, 4),
+              ),
+              BoxShadow(
+                color: ci.sunken.withValues(alpha: 0.3),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: CiMark(size: isSmallScreen ? 28 : 32),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'code it CRM',
+                style: TextStyle(
+                  fontFamily: kDisplay,
+                  fontSize: isSmallScreen ? 17 : 19,
+                  fontWeight: FontWeight.w700,
+                  color: ci.ink,
+                  letterSpacing: -0.5,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                'crm.coditvision.com',
+                style: mono(
+                  context,
+                  size: isSmallScreen ? 10.5 : 11.5,
+                  color: ci.muted,
+                  w: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _PremiumTerminalCard extends StatelessWidget {
+  final Ci ci;
+  final bool isSmallScreen;
+  const _PremiumTerminalCard({required this.ci, required this.isSmallScreen});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.all(isSmallScreen ? 14 : 16),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            ci.sunken.withValues(alpha: 0.6),
+            ci.sunken.withValues(alpha: 0.4),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: ci.line.withValues(alpha: 0.5), width: 1),
+        boxShadow: [
+          BoxShadow(
+            color: ci.sunken.withValues(alpha: 0.3),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Window controls
+            Row(
+              children: [
+                for (var i = 0; i < 3; i++)
+                  Container(
+                    width: 8,
+                    height: 8,
+                    margin: const EdgeInsets.only(right: 7),
+                    decoration: BoxDecoration(
+                      gradient: RadialGradient(
+                        colors: [
+                          [
+                            ci.danger.withValues(alpha: 0.8),
+                            ci.attn.withValues(alpha: 0.8),
+                            ci.success.withValues(alpha: 0.8),
+                          ][i],
+                          [
+                            ci.danger.withValues(alpha: 0.5),
+                            ci.attn.withValues(alpha: 0.5),
+                            ci.success.withValues(alpha: 0.5),
+                          ][i],
+                        ],
+                      ),
+                      borderRadius: BorderRadius.circular(2.5),
+                      border: Border.all(
+                        color: ci.line.withValues(alpha: 0.3),
+                        width: 0.5,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            // Command line
+            Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: '> ',
+                    style: mono(
+                      context,
+                      size: isSmallScreen ? 12.5 : 13.5,
+                      color: ci.brand,
+                      w: FontWeight.w700,
+                    ),
+                  ),
+                  TextSpan(
+                    text: 'login --team code-it',
+                    style: mono(
+                      context,
+                      size: isSmallScreen ? 12.5 : 13.5,
+                      color: ci.muted,
+                      w: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 6),
+            // Cursor line
+            Row(
+              children: [
+                Text(
+                  '> ',
+                  style: mono(
+                    context,
+                    size: isSmallScreen ? 12.5 : 13.5,
+                    color: ci.brand,
+                    w: FontWeight.w700,
+                  ),
+                ),
+                const Caret(height: 15),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PremiumWelcomeText extends StatelessWidget {
+  final Ci ci;
+  final bool isSmallScreen;
+  const _PremiumWelcomeText({required this.ci, required this.isSmallScreen});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text.rich(
+          TextSpan(
+            style: TextStyle(
+              fontFamily: kDisplay,
+              fontSize: isSmallScreen ? 24 : 30,
+              fontWeight: FontWeight.w900,
+              height: 1.3,
+              letterSpacing: -0.8,
+            ),
+            children: [
+              const TextSpan(text: 'أهلاً بيك.\nسجّل دخولك '),
+              TextSpan(
+                text: 'وكمّل شغلك',
+                style: TextStyle(
+                  color: ci.brand,
+                  shadows: [
+                    Shadow(
+                      color: ci.brand.withValues(alpha: 0.3),
+                      blurRadius: 12,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        Text(
+          'نفس الإيميل وكلمة السر بتوع الـ CRM على الويب.',
+          style: context.tt.bodyMedium!.copyWith(
+            color: ci.muted,
+            height: 1.6,
+            fontSize: isSmallScreen ? 14 : 15,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _PremiumFormCard extends StatelessWidget {
+  final Ci ci;
+  final bool isSmallScreen;
+  final TextEditingController email;
+  final TextEditingController pass;
+  final bool hide;
+  final String? error;
+  final bool busy;
+  final VoidCallback onToggleHide;
+  final VoidCallback onSubmit;
+
+  const _PremiumFormCard({
+    required this.ci,
+    required this.isSmallScreen,
+    required this.email,
+    required this.pass,
+    required this.hide,
+    required this.error,
+    required this.busy,
+    required this.onToggleHide,
+    required this.onSubmit,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.all(isSmallScreen ? 20 : 24),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [ci.surface, ci.sunken.withValues(alpha: 0.3)],
+        ),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: ci.line.withValues(alpha: 0.5), width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: ci.brand.withValues(alpha: 0.08),
+            blurRadius: 24,
+            offset: const Offset(0, 8),
+          ),
+          BoxShadow(
+            color: ci.sunken.withValues(alpha: 0.5),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Email field
+          _PremiumFieldLabel(
+            ci: ci,
+            label: 'الإيميل',
+            icon: Icons.email_outlined,
+            isSmallScreen: isSmallScreen,
+          ),
+          const SizedBox(height: 10),
+          _PremiumTextField(
+            ci: ci,
+            controller: email,
+            hintText: 'name@coditvision.com',
+            keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.next,
+            autofillHints: const [AutofillHints.email, AutofillHints.username],
+          ),
+
+          const SizedBox(height: 20),
+
+          // Password field
+          _PremiumFieldLabel(
+            ci: ci,
+            label: 'كلمة السر',
+            icon: Icons.lock_outlined,
+            isSmallScreen: isSmallScreen,
+          ),
+          const SizedBox(height: 10),
+          _PremiumTextField(
+            ci: ci,
+            controller: pass,
+            hintText: '••••••••',
+            obscureText: hide,
+            keyboardType: TextInputType.visiblePassword,
+            textInputAction: TextInputAction.done,
+            autofillHints: const [AutofillHints.password],
+            onSubmitted: (_) => onSubmit(),
+            suffixIcon: IconButton(
+              icon: Icon(
+                hide
+                    ? Icons.visibility_outlined
+                    : Icons.visibility_off_outlined,
+                size: 20,
+                color: ci.subtle,
+              ),
+              onPressed: onToggleHide,
+            ),
+          ),
+
+          // Error message
+          AnimatedSize(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOut,
+            child: error == null
+                ? const SizedBox.shrink()
+                : Padding(
+                    padding: const EdgeInsets.only(top: 16),
+                    child: Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            ci.dangerSoft.withValues(alpha: 0.5),
+                            ci.dangerSoft.withValues(alpha: 0.3),
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: ci.danger.withValues(alpha: 0.3),
+                          width: 1,
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(6),
+                            decoration: BoxDecoration(
+                              gradient: RadialGradient(
+                                colors: [
+                                  ci.danger.withValues(alpha: 0.2),
+                                  ci.danger.withValues(alpha: 0.1),
+                                ],
+                              ),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.error_outline_rounded,
+                              size: 18,
+                              color: ci.danger,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              error!,
+                              style: context.tt.bodyMedium!.copyWith(
+                                color: ci.danger,
+                                fontWeight: FontWeight.w600,
+                                height: 1.5,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+          ),
+
+          SizedBox(height: isSmallScreen ? 24 : 28),
+
+          // Premium submit button
+          _PremiumSubmitButton(
+            ci: ci,
+            busy: busy,
+            onPressed: onSubmit,
+            isSmallScreen: isSmallScreen,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PremiumFieldLabel extends StatelessWidget {
+  final Ci ci;
+  final String label;
+  final IconData icon;
+  final bool isSmallScreen;
+
+  const _PremiumFieldLabel({
+    required this.ci,
+    required this.label,
+    required this.icon,
+    required this.isSmallScreen,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(6),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                ci.brandSoft.withValues(alpha: 0.5),
+                ci.brandSoft.withValues(alpha: 0.3),
+              ],
+            ),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: ci.brand.withValues(alpha: 0.1),
+              width: 1,
+            ),
+          ),
+          child: Icon(icon, size: 16, color: ci.brand),
+        ),
+        const SizedBox(width: 10),
+        Text(
+          label,
+          style: context.tt.labelMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+            fontSize: isSmallScreen ? 13 : 14,
+            letterSpacing: -0.2,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _PremiumTextField extends StatelessWidget {
+  final Ci ci;
+  final TextEditingController controller;
+  final String hintText;
+  final bool obscureText;
+  final TextInputType keyboardType;
+  final TextInputAction textInputAction;
+  final List<String> autofillHints;
+  final Function(String)? onSubmitted;
+  final Widget? suffixIcon;
+
+  const _PremiumTextField({
+    required this.ci,
+    required this.controller,
+    required this.hintText,
+    this.obscureText = false,
+    required this.keyboardType,
+    required this.textInputAction,
+    required this.autofillHints,
+    this.onSubmitted,
+    this.suffixIcon,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            ci.sunken.withValues(alpha: 0.5),
+            ci.sunken.withValues(alpha: 0.3),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: ci.line.withValues(alpha: 0.5), width: 1),
+        boxShadow: [
+          BoxShadow(
+            color: ci.sunken.withValues(alpha: 0.2),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: TextField(
+        controller: controller,
+        obscureText: obscureText,
+        keyboardType: keyboardType,
+        autocorrect: false,
+        enableSuggestions: false,
+        smartDashesType: SmartDashesType.disabled,
+        smartQuotesType: SmartQuotesType.disabled,
+        textCapitalization: TextCapitalization.none,
+        textDirection: TextDirection.ltr,
+        textInputAction: textInputAction,
+        autofillHints: autofillHints,
+        onSubmitted: onSubmitted,
+        style: TextStyle(
+          fontSize: 15,
+          fontWeight: FontWeight.w500,
+          color: ci.ink,
+        ),
+        decoration: InputDecoration(
+          hintText: hintText,
+          hintStyle: TextStyle(
+            color: ci.muted.withValues(alpha: 0.6),
+            fontWeight: FontWeight.w400,
+          ),
+          suffixIcon: suffixIcon,
+          border: InputBorder.none,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 16,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PremiumSubmitButton extends StatelessWidget {
+  final Ci ci;
+  final bool busy;
+  final VoidCallback onPressed;
+  final bool isSmallScreen;
+
+  const _PremiumSubmitButton({
+    required this.ci,
+    required this.busy,
+    required this.onPressed,
+    required this.isSmallScreen,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: isSmallScreen ? 52 : 56,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: busy
+              ? [ci.sunken, ci.sunken.withValues(alpha: 0.7)]
+              : [ci.brand, ci.brand.withValues(alpha: 0.85)],
+        ),
+        borderRadius: BorderRadius.circular(14),
+        boxShadow: busy
+            ? null
+            : [
+                BoxShadow(
+                  color: ci.brand.withValues(alpha: 0.4),
+                  blurRadius: 20,
+                  offset: const Offset(0, 8),
+                ),
+                BoxShadow(
+                  color: ci.brand.withValues(alpha: 0.2),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: busy ? null : onPressed,
+          borderRadius: BorderRadius.circular(14),
+          child: Container(
+            alignment: Alignment.center,
+            child: busy
+                ? SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.5,
+                      color: ci.onBrand,
+                    ),
+                  )
+                : Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        'دخول',
+                        style: TextStyle(
+                          fontSize: isSmallScreen ? 16 : 17,
+                          fontWeight: FontWeight.w700,
+                          color: ci.onBrand,
+                          letterSpacing: -0.3,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Icon(
+                        Icons.arrow_back_rounded,
+                        size: 20,
+                        color: ci.onBrand,
+                      ),
+                    ],
+                  ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PremiumFooter extends StatelessWidget {
+  final Ci ci;
+  final bool isSmallScreen;
+
+  const _PremiumFooter({required this.ci, required this.isSmallScreen});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.all(isSmallScreen ? 14 : 16),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            ci.sunken.withValues(alpha: 0.3),
+            ci.sunken.withValues(alpha: 0.1),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: ci.line.withValues(alpha: 0.3), width: 1),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                colors: [
+                  ci.muted.withValues(alpha: 0.15),
+                  ci.muted.withValues(alpha: 0.05),
+                ],
+              ),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(Icons.info_outline_rounded, size: 18, color: ci.muted),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              'نسيت كلمة السر؟ كلّم مدير النظام.',
+              style: context.tt.bodySmall?.copyWith(
+                color: ci.muted,
+                height: 1.5,
+                fontSize: isSmallScreen ? 12.5 : 13.5,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

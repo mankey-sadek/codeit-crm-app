@@ -1,3 +1,4 @@
+// cSpell:words codeit Readex FiraCode Poppins
 import 'dart:convert';
 import 'dart:io';
 
@@ -59,7 +60,7 @@ void installFakeApi() {
 Future<void> openScreen(WidgetTester tester, String route, Ci tokens, {double textScale = 1, bool desktop = false}) async {
   router.go(route);
   await tester.pumpWidget(MaterialApp.router(
-    theme: buildTheme(tokens),
+    theme: buildTheme(tokens) as ThemeData,
     locale: const Locale('ar'),
     builder: (c, child) => MediaQuery(
       data: MediaQuery.of(c).copyWith(textScaler: TextScaler.linear(textScale)),
