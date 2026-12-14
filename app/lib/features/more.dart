@@ -155,7 +155,7 @@ class SettingsScreen extends StatelessWidget {
               child: const Text('تسجيل خروج'),
             ),
             const SizedBox(height: 24),
-            Center(child: Row(mainAxisSize: MainAxisSize.min, children: [const CiMark(size: 18), const SizedBox(width: 8), Text('code it', style: mono(context, size: 12))])),
+            Center(child: Row(mainAxisSize: MainAxisSize.min, children: [const CiLogo(height: 20)])),
           ]),
         );
       },

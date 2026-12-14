@@ -119,10 +119,8 @@ class _Sidebar extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 22, 20, 14),
               child: Row(children: [
-                Container(width: 10, height: 10, color: ci.brand),
-                const SizedBox(width: 10),
-                Text('code it', style: TextStyle(fontFamily: kDisplay, fontSize: 19, fontWeight: FontWeight.w700, color: ci.ink)),
-                const SizedBox(width: 6),
+                const CiLogo(height: 26),
+                const SizedBox(width: 8),
                 Text('CRM', style: TextStyle(fontFamily: 'FiraCode', fontSize: 12, color: ci.subtle)),
               ]),
             ),

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// code it design tokens (from code-it-assets/css/tokens.css). Dark is the default.
+/// ze space design tokens (from ze-space-brand/assets/css/tokens.css, Figma "ze space"). Dark is the default.
 @immutable
 class Ci extends ThemeExtension<Ci> {
   const Ci({
@@ -36,19 +36,19 @@ class Ci extends ThemeExtension<Ci> {
   final bool dark;
 
   static const darkTokens = Ci(
-    bg: Color(0xFF07090A),
-    surface: Color(0xFF0F1412),
-    sunken: Color(0xFF0A0D0C),
-    raised: Color(0xFF141B18),
-    line: Color(0xFF1D2723),
-    control: Color(0xFF5E7468),
-    ink: Color(0xFFEAF3EE),
-    muted: Color(0xFFA6B8AE),
-    subtle: Color(0xFF8A9C92),
-    brand: Color(0xFF2BFF88),
-    brandSoft: Color(0xFF0E2A1B),
-    onBrand: Color(0xFF03140A),
-    teal: Color(0xFF3DDCFF),
+    bg: Color(0xFF02151F),
+    surface: Color(0xFF072B43),
+    sunken: Color(0xFF041C2B),
+    raised: Color(0xFF0A3A58),
+    line: Color(0xFF134B6E),
+    control: Color(0xFF5692AA),
+    ink: Color(0xFFEAF0F3),
+    muted: Color(0xFFA6B1B8),
+    subtle: Color(0xFF96A2AA),
+    brand: Color(0xFF3FE0FF),
+    brandSoft: Color(0xFF0A3A58),
+    onBrand: Color(0xFF04202E),
+    teal: Color(0xFF5692AA),
     success: Color(0xFF4ADE80),
     successSoft: Color(0xFF0E2A1B),
     attn: Color(0xFFFF9F45),
@@ -63,19 +63,19 @@ class Ci extends ThemeExtension<Ci> {
   );
 
   static const lightTokens = Ci(
-    bg: Color(0xFFF3F6F4),
+    bg: Color(0xFFF6F7F8),
     surface: Color(0xFFFFFFFF),
-    sunken: Color(0xFFE9EEEB),
+    sunken: Color(0xFFEEF0F2),
     raised: Color(0xFFFFFFFF),
-    line: Color(0xFFD5DED9),
-    control: Color(0xFF74857B),
-    ink: Color(0xFF0A100D),
-    muted: Color(0xFF46534C),
-    subtle: Color(0xFF5A6860),
-    brand: Color(0xFF007A3D),
-    brandSoft: Color(0xFFDDF7E8),
+    line: Color(0xFFDCE0E3),
+    control: Color(0xFFAAB3B8),
+    ink: Color(0xFF072B43),
+    muted: Color(0xFF464E53),
+    subtle: Color(0xFF626B70),
+    brand: Color(0xFF054568),
+    brandSoft: Color(0xFFE6EEF3),
     onBrand: Color(0xFFFFFFFF),
-    teal: Color(0xFF0E7490),
+    teal: Color(0xFF0096C7),
     success: Color(0xFF15803D),
     successSoft: Color(0xFFDCFCE7),
     attn: Color(0xFFB04A00),
@@ -101,9 +101,9 @@ extension CiX on BuildContext {
   TextTheme get tt => Theme.of(this).textTheme;
 }
 
-const kFont = 'Readex';
+const kFont = 'Tajawal';
 const kMono = 'FiraCode';
-const kDisplay = 'Poppins';
+const kDisplay = 'Tajawal';
 
 ThemeData buildTheme(Ci c) {
   final base = c.dark ? ThemeData.dark(useMaterial3: true) : ThemeData.light(useMaterial3: true);

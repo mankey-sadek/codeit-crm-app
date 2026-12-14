@@ -1,11 +1,11 @@
 {
-    "name": "codeit_crm",
-    "short_name": "codeit_crm",
+    "name": "ze space CRM",
+    "short_name": "ze space",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#02151F",
+    "theme_color": "#02151F",
+    "description": "ze space CRM",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

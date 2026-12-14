@@ -70,15 +70,15 @@ flutter:
     - assets/demo/
 
   fonts:
-    - family: Readex
+    - family: Tajawal
       fonts:
-        - asset: assets/fonts/ReadexPro-Regular.ttf
+        - asset: assets/fonts/Tajawal-Light.ttf
+          weight: 300
+        - asset: assets/fonts/Tajawal-Regular.ttf
           weight: 400
-        - asset: assets/fonts/ReadexPro-Medium.ttf
+        - asset: assets/fonts/Tajawal-Medium.ttf
           weight: 500
-        - asset: assets/fonts/ReadexPro-SemiBold.ttf
-          weight: 600
-        - asset: assets/fonts/ReadexPro-Bold.ttf
+        - asset: assets/fonts/Tajawal-Bold.ttf
           weight: 700
     - family: FiraCode
       fonts:
@@ -86,11 +86,3 @@ flutter:
           weight: 400
         - asset: assets/fonts/FiraCode-Medium.ttf
           weight: 500
-    - family: Poppins
-      fonts:
-        - asset: assets/fonts/Poppins-Medium.ttf
-          weight: 500
-        - asset: assets/fonts/Poppins-SemiBold.ttf
-          weight: 600
-        - asset: assets/fonts/Poppins-Bold.ttf
-          weight: 700

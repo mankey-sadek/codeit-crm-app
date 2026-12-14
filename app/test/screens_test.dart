@@ -78,9 +78,8 @@ void main() {
   setUpAll(() async {
     // the real fonts, so text takes the space it takes on a phone
     final fonts = {
-      'Readex': ['Regular', 'Medium', 'SemiBold', 'Bold'].map((w) => 'assets/fonts/ReadexPro-$w.ttf'),
+      'Tajawal': ['Light', 'Regular', 'Medium', 'Bold'].map((w) => 'assets/fonts/Tajawal-$w.ttf'),
       'FiraCode': ['Regular', 'Medium'].map((w) => 'assets/fonts/FiraCode-$w.ttf'),
-      'Poppins': ['Medium', 'SemiBold', 'Bold'].map((w) => 'assets/fonts/Poppins-$w.ttf'),
     };
     for (final f in fonts.entries) {
       final l = FontLoader(f.key);

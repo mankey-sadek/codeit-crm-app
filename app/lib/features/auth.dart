@@ -61,7 +61,12 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(width: 14),
                     Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('code it CRM', style: TextStyle(fontFamily: kDisplay, fontSize: 18, fontWeight: FontWeight.w600, color: ci.ink)),
+                      Row(mainAxisSize: MainAxisSize.min, textDirection: TextDirection.ltr, children: [
+                        const CiWordmark(height: 13),
+                        const SizedBox(width: 8),
+                        Text('CRM', style: TextStyle(fontFamily: 'FiraCode', fontSize: 12, color: ci.subtle)),
+                      ]),
+                      const SizedBox(height: 4),
                       Text('crm.coditvision.com', style: mono(context, size: 11.5)),
                     ]),
                   ]),
@@ -76,7 +81,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         const SizedBox(height: 10),
                         Text.rich(TextSpan(children: [
                           TextSpan(text: '> ', style: mono(context, size: 13, color: ci.brand)),
-                          TextSpan(text: 'login --team code-it', style: mono(context, size: 13, color: ci.muted)),
+                          TextSpan(text: 'login --team ze-space', style: mono(context, size: 13, color: ci.muted)),
                         ])),
                         const SizedBox(height: 4),
                         Row(children: [Text('> ', style: mono(context, size: 13, color: ci.brand)), const Caret(height: 14)]),

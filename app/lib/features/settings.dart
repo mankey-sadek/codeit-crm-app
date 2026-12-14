@@ -145,7 +145,7 @@ class SimpleSettingsScreen extends StatefulWidget {
   State<SimpleSettingsScreen> createState() => _SimpleSettingsScreenState();
 }
 
-const _tagColors = ['#2BFF88', '#3DD9C1', '#4C9AFF', '#A06BFF', '#FF5C93', '#FF7A45', '#FFC53D', '#8C8C8C'];
+const _tagColors = ['#3FE0FF', '#3DD9C1', '#4C9AFF', '#A06BFF', '#FF5C93', '#FF7A45', '#FFC53D', '#8C8C8C'];
 
 Color _hex(String h) {
   final v = int.tryParse(h.replaceFirst('#', ''), radix: 16);

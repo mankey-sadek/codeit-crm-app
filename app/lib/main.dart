@@ -48,7 +48,7 @@ class CodeItApp extends StatelessWidget {
             systemNavigationBarIconBrightness: dark ? Brightness.light : Brightness.dark,
           ));
           return MaterialApp.router(
-            title: 'code it CRM',
+            title: 'ze space CRM',
             debugShowCheckedModeBanner: false,
             theme: buildTheme(Ci.lightTokens),
             darkTheme: buildTheme(Ci.darkTokens),

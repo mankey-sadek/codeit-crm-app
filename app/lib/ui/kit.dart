@@ -7,41 +7,147 @@ import '../core/theme.dart';
 
 /* ------------------------------------------------------------------ brand */
 
-/// The code it mark, drawn so it takes the theme's ink and dot colours.
+/// The ze space mark (planet with a ring and the square dot), drawn so it takes the theme's colours.
+/// [size] is the height; the mark is a little narrower than tall (78 x 84).
 class CiMark extends StatelessWidget {
   const CiMark({super.key, this.size = 28, this.ink, this.dot});
   final double size;
   final Color? ink, dot;
   @override
-  Widget build(BuildContext context) => CustomPaint(size: Size.square(size), painter: _MarkPainter(ink ?? context.ci.ink, dot ?? context.ci.brand));
+  Widget build(BuildContext context) {
+    final ci = context.ci;
+    return CustomPaint(
+      size: Size(size * 78 / 84, size),
+      painter: _MarkPainter(ink ?? ci.ink, dot ?? (ci.dark ? ci.brand : ci.teal)),
+    );
+  }
 }
 
 class _MarkPainter extends CustomPainter {
-  _MarkPainter(this.ink, this.dot);
-  final Color ink, dot;
+  _MarkPainter(this.planet, this.ring);
+  final Color planet, ring;
   @override
   void paint(Canvas c, Size s) {
-    // viewBox 8 6 80 86
-    final k = s.height / 86;
+    // viewBox 0 0 78 84 (ze space Figma, "Mark")
+    final k = s.height / 84;
     c.save();
-    c.translate((s.width - 80 * k) / 2 - 8 * k, -6 * k);
+    c.translate((s.width - 78 * k) / 2, 0);
     c.scale(k);
-    final p = Path()
-      ..moveTo(58, 20)
-      ..lineTo(40, 20)
-      ..arcToPoint(const Offset(18, 42), radius: const Radius.circular(22), clockwise: false)
-      ..lineTo(18, 60)
-      ..arcToPoint(const Offset(40, 82), radius: const Radius.circular(22), clockwise: false)
-      ..lineTo(62, 82)
-      ..arcToPoint(const Offset(78, 66), radius: const Radius.circular(16), clockwise: false)
-      ..lineTo(78, 50);
-    c.drawPath(p, Paint()..color = ink..style = PaintingStyle.stroke..strokeWidth = 14);
-    c.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(71, 13, 14, 14), const Radius.circular(2)), Paint()..color = dot);
+    final stroke = Paint()
+      ..color = ring
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 4.68
+      ..strokeCap = StrokeCap.round;
+    final back = Path()
+      ..moveTo(70.9, 34.83)
+      ..cubicTo(72.61, 39.81, 59.71, 48.74, 42.09, 54.77)
+      ..cubicTo(24.47, 60.81, 8.8, 61.66, 7.1, 56.69)
+      ..cubicTo(5.39, 51.71, 18.29, 42.78, 35.91, 36.75)
+      ..cubicTo(53.53, 30.71, 69.2, 29.86, 70.9, 34.83)
+      ..close();
+    c.drawPath(back, stroke);
+    c.drawCircle(const Offset(39, 45.76), 19.5, Paint()..color = planet);
+    final front = Path()
+      ..moveTo(70.9, 34.83)
+      ..cubicTo(72.62, 39.81, 59.71, 48.74, 42.09, 54.78)
+      ..cubicTo(24.47, 60.81, 8.8, 61.67, 7.1, 56.7);
+    c.drawPath(front, stroke);
+    c.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(62.9, 1.66, 13.54, 13.54), const Radius.circular(1.94)), Paint()..color = ring);
     c.restore();
   }
 
   @override
-  bool shouldRepaint(_MarkPainter o) => o.ink != ink || o.dot != dot;
+  bool shouldRepaint(_MarkPainter o) => o.planet != planet || o.ring != ring;
+}
+
+/// The "ZE SPACE" wordmark (custom Blade lettering, viewBox 192.8 x 20). [height] is the letter height.
+class CiWordmark extends StatelessWidget {
+  const CiWordmark({super.key, this.height = 14, this.color, this.accent});
+  final double height;
+  final Color? color, accent;
+  @override
+  Widget build(BuildContext context) {
+    final ci = context.ci;
+    return Semantics(
+      label: 'ze space',
+      child: CustomPaint(
+        size: Size(height * 192.8 / 20, height),
+        painter: _WordmarkPainter(color ?? ci.ink, accent ?? (ci.dark ? const Color(0xFF9DCCDC) : ci.brand)),
+      ),
+    );
+  }
+}
+
+class _WordmarkPainter extends CustomPainter {
+  _WordmarkPainter(this.ink, this.accent);
+  final Color ink, accent;
+  static const _letters = [
+    'M3.2 0H22V4.4L7.2 15.6H22V16.8L18.8 20H0V15.6L14.8 4.4H0V3.2L3.2 0Z',
+    'M30.4 0H49.2V4.4H31.6V7.8H45.6V12.2H31.6V15.6H49.2V16.8L46 20H27.2V3.2L30.4 0Z',
+    'M65.2 0H84V4.4H66.4V7.8H80.8L84 11V16.8L80.8 20H62V15.6H79.6V12.2H65.2L62 9V3.2L65.2 0Z',
+    'M92.4 0H108L111.2 3.2V9L108 12.2H93.6V20H89.2V3.2L92.4 0ZM93.6 4.4V7.8H106.8V4.4H93.6Z',
+    'M119.6 0H135.2L138.4 3.2V20H134V12.8H120.8V20H116.4V3.2L119.6 0ZM120.8 4.4V8.4H134V4.4H120.8Z',
+    'M146.8 0H165.6V4.4H148V15.6H165.6V16.8L162.4 20H146.8L143.6 16.8V3.2L146.8 0Z',
+    'M174 0H192.8V4.4H175.2V7.8H189.2V12.2H175.2V15.6H192.8V16.8L189.6 20H170.8V3.2L174 0Z',
+  ];
+  static final Path _path = () {
+    final p = Path()..fillType = PathFillType.evenOdd;
+    for (final d in _letters) {
+      _addSvg(p, d);
+    }
+    return p;
+  }();
+
+  /// Absolute M/L/H/V/Z commands only (all the wordmark needs).
+  static void _addSvg(Path p, String d) {
+    final re = RegExp(r'([MLHVZ])([^MLHVZ]*)');
+    double x = 0, y = 0;
+    for (final m in re.allMatches(d)) {
+      final cmd = m.group(1)!;
+      final n = RegExp(r'-?[0-9.]+').allMatches(m.group(2)!).map((e) => double.parse(e.group(0)!)).toList();
+      switch (cmd) {
+        case 'M':
+          x = n[0]; y = n[1]; p.moveTo(x, y);
+          for (var i = 2; i + 1 < n.length; i += 2) { x = n[i]; y = n[i + 1]; p.lineTo(x, y); }
+        case 'L':
+          for (var i = 0; i + 1 < n.length; i += 2) { x = n[i]; y = n[i + 1]; p.lineTo(x, y); }
+        case 'H':
+          for (final v in n) { x = v; p.lineTo(x, y); }
+        case 'V':
+          for (final v in n) { y = v; p.lineTo(x, y); }
+        case 'Z':
+          p.close();
+      }
+    }
+  }
+
+  @override
+  void paint(Canvas c, Size s) {
+    final k = s.height / 20;
+    c.save();
+    c.scale(k);
+    c.drawPath(_path, Paint()..color = ink);
+    c.drawPath(Path()..moveTo(0, 0)..lineTo(3.2, 0)..lineTo(0, 3.2)..close(), Paint()..color = accent);
+    c.restore();
+  }
+
+  @override
+  bool shouldRepaint(_WordmarkPainter o) => o.ink != ink || o.accent != accent;
+}
+
+/// Mark + wordmark side by side (always left-to-right).
+class CiLogo extends StatelessWidget {
+  const CiLogo({super.key, this.height = 28});
+  final double height;
+  @override
+  Widget build(BuildContext context) => Directionality(
+        textDirection: TextDirection.ltr,
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          CiMark(size: height),
+          SizedBox(width: height * .3),
+          CiWordmark(height: height * .4),
+        ]),
+      );
 }
 
 /// Brand line icons (code-it-assets/icons), coloured like text.
