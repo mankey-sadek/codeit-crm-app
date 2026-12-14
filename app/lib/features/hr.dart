@@ -99,13 +99,13 @@ class _PunchCardState extends State<PunchCard>
           borderRadius: BorderRadius.circular(BrandRadius.xl),
           border: Border.all(
             color: done
-                ? context.ci.success.withValues(alpha: 0.3)
+                ? context.ci.success.withOpacity(0.3)
                 : context.ci.line,
             width: 1.5,
           ),
           boxShadow: [
             BoxShadow(
-              color: context.ci.ink.withValues(alpha: 0.04),
+              color: context.ci.ink.withOpacity(0.04),
               blurRadius: 16,
               offset: const Offset(0, 6),
               spreadRadius: -2,
@@ -124,8 +124,8 @@ class _PunchCardState extends State<PunchCard>
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: done
-                        ? context.ci.success.withValues(alpha: 0.1)
-                        : SectionColors.hr.withValues(alpha: 0.1),
+                        ? context.ci.success.withOpacity(0.1)
+                        : SectionColors.hr.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(BrandRadius.md),
                   ),
                   child: Icon(
@@ -238,7 +238,7 @@ class _PunchCardState extends State<PunchCard>
                   foregroundColor: Colors.white,
                   elevation: 2,
                   shadowColor: (canCheckOut ? context.ci.ink : SectionColors.hr)
-                      .withValues(alpha: 0.4),
+                      .withOpacity(0.4),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(BrandRadius.lg),
                   ),
@@ -325,15 +325,15 @@ class _TimeStampCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: hasTime
             ? (isWarning
-                  ? context.ci.attn.withValues(alpha: 0.08)
-                  : SectionColors.hr.withValues(alpha: 0.06))
+                  ? context.ci.attn.withOpacity(0.08)
+                  : SectionColors.hr.withOpacity(0.06))
             : context.ci.sunken,
         borderRadius: BorderRadius.circular(BrandRadius.lg),
         border: Border.all(
           color: hasTime
               ? (isWarning
-                    ? context.ci.attn.withValues(alpha: 0.3)
-                    : SectionColors.hr.withValues(alpha: 0.2))
+                    ? context.ci.attn.withOpacity(0.3)
+                    : SectionColors.hr.withOpacity(0.2))
               : context.ci.line,
           width: 1,
         ),
@@ -375,7 +375,7 @@ class _TimeStampCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
-                color: context.ci.attn.withValues(alpha: 0.15),
+                color: context.ci.attn.withOpacity(0.15),
                 borderRadius: BorderRadius.circular(BrandRadius.sm),
               ),
               child: Text(
@@ -507,7 +507,7 @@ class EmployeeFile extends StatelessWidget {
             border: Border.all(color: context.ci.line, width: 1),
             boxShadow: [
               BoxShadow(
-                color: context.ci.ink.withValues(alpha: 0.04),
+                color: context.ci.ink.withOpacity(0.04),
                 blurRadius: 24,
                 offset: const Offset(0, 8),
                 spreadRadius: -4,
@@ -533,7 +533,7 @@ class EmployeeFile extends StatelessWidget {
                             end: Alignment.bottomRight,
                             colors: [
                               SectionColors.hr,
-                              SectionColors.hr.withValues(alpha: 0.6),
+                              SectionColors.hr.withOpacity(0.6),
                             ],
                           ),
                         ),
@@ -550,7 +550,7 @@ class EmployeeFile extends StatelessWidget {
                               height: 64,
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
-                                color: SectionColors.hr.withValues(alpha: 0.12),
+                                color: SectionColors.hr.withOpacity(0.12),
                                 shape: BoxShape.circle,
                               ),
                               child: Text(
@@ -645,7 +645,7 @@ class EmployeeFile extends StatelessWidget {
                           Container(
                             padding: const EdgeInsets.all(6),
                             decoration: BoxDecoration(
-                              color: SectionColors.hr.withValues(alpha: 0.15),
+                              color: SectionColors.hr.withOpacity(0.15),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Icon(
@@ -696,7 +696,7 @@ class EmployeeFile extends StatelessWidget {
                           Container(
                             padding: const EdgeInsets.all(6),
                             decoration: BoxDecoration(
-                              color: SectionColors.hr.withValues(alpha: 0.15),
+                              color: SectionColors.hr.withOpacity(0.15),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Icon(
@@ -760,7 +760,7 @@ class EmployeeFile extends StatelessWidget {
                       onPressed: () => call(e.s('phone')),
                       style: OutlinedButton.styleFrom(
                         side: BorderSide(
-                          color: SectionColors.hr.withValues(alpha: 0.3),
+                          color: SectionColors.hr.withOpacity(0.3),
                         ),
                         padding: EdgeInsets.symmetric(vertical: 12),
                       ),
@@ -783,7 +783,7 @@ class EmployeeFile extends StatelessWidget {
                       onPressed: () => email(e.s('email')),
                       style: OutlinedButton.styleFrom(
                         side: BorderSide(
-                          color: SectionColors.hr.withValues(alpha: 0.3),
+                          color: SectionColors.hr.withOpacity(0.3),
                         ),
                         padding: EdgeInsets.symmetric(vertical: 12),
                       ),
@@ -808,9 +808,9 @@ class EmployeeFile extends StatelessWidget {
               begin: AlignmentDirectional.centerStart,
               end: AlignmentDirectional.centerEnd,
               colors: [
-                context.ci.line.withValues(alpha: 0.05),
-                context.ci.line.withValues(alpha: 0.1),
-                context.ci.line.withValues(alpha: 0.05),
+                context.ci.line.withOpacity(0.05),
+                context.ci.line.withOpacity(0.1),
+                context.ci.line.withOpacity(0.05),
               ],
             ),
             borderRadius: BorderRadius.circular(BrandRadius.md),
@@ -886,15 +886,15 @@ class EmployeeFile extends StatelessWidget {
               begin: AlignmentDirectional.topStart,
               end: AlignmentDirectional.bottomEnd,
               colors: [
-                SectionColors.hr.withValues(alpha: 0.1),
-                SectionColors.hr.withValues(alpha: 0.05),
+                SectionColors.hr.withOpacity(0.1),
+                SectionColors.hr.withOpacity(0.05),
               ],
             ),
             borderRadius: BorderRadius.circular(BrandRadius.lg),
-            border: Border.all(color: SectionColors.hr.withValues(alpha: 0.2)),
+            border: Border.all(color: SectionColors.hr.withOpacity(0.2)),
             boxShadow: [
               BoxShadow(
-                color: SectionColors.hr.withValues(alpha: 0.08),
+                color: SectionColors.hr.withOpacity(0.08),
                 blurRadius: 12,
                 offset: const Offset(0, 4),
               ),
@@ -910,8 +910,8 @@ class EmployeeFile extends StatelessWidget {
                     decoration: BoxDecoration(
                       gradient: RadialGradient(
                         colors: [
-                          SectionColors.hr.withValues(alpha: 0.2),
-                          SectionColors.hr.withValues(alpha: 0.1),
+                          SectionColors.hr.withOpacity(0.2),
+                          SectionColors.hr.withOpacity(0.1),
                         ],
                       ),
                       borderRadius: BorderRadius.circular(BrandRadius.md),
@@ -957,7 +957,7 @@ class EmployeeFile extends StatelessWidget {
                   borderRadius: BorderRadius.circular(BrandRadius.md),
                   boxShadow: [
                     BoxShadow(
-                      color: context.ci.line.withValues(alpha: 0.1),
+                      color: context.ci.line.withOpacity(0.1),
                       blurRadius: 4,
                       offset: const Offset(0, 2),
                     ),
@@ -985,10 +985,10 @@ class EmployeeFile extends StatelessWidget {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: context.ci.success.withValues(alpha: 0.1),
+                      color: context.ci.success.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(BrandRadius.xs),
                       border: Border.all(
-                        color: context.ci.success.withValues(alpha: 0.3),
+                        color: context.ci.success.withOpacity(0.3),
                       ),
                     ),
                     child: Text(
@@ -1007,10 +1007,10 @@ class EmployeeFile extends StatelessWidget {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: context.ci.warning.withValues(alpha: 0.1),
+                        color: context.ci.warning.withOpacity(0.1),
                         borderRadius: BorderRadius.circular(BrandRadius.xs),
                         border: Border.all(
-                          color: context.ci.warning.withValues(alpha: 0.3),
+                          color: context.ci.warning.withOpacity(0.3),
                         ),
                       ),
                       child: Row(
@@ -1144,9 +1144,9 @@ class _Legend extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: EdgeInsets.all(BrandSpacing.md),
     decoration: BoxDecoration(
-      color: context.ci.control.withValues(alpha: 0.5),
+      color: context.ci.control.withOpacity(0.5),
       borderRadius: BorderRadius.circular(BrandRadius.md),
-      border: Border.all(color: context.ci.line.withValues(alpha: 0.5)),
+      border: Border.all(color: context.ci.line.withOpacity(0.5)),
     ),
     child: Wrap(
       spacing: 16,
@@ -1171,7 +1171,7 @@ class _Legend extends StatelessWidget {
                   borderRadius: BorderRadius.circular(BrandRadius.xs),
                   boxShadow: [
                     BoxShadow(
-                      color: attColor(context, k).withValues(alpha: 0.3),
+                      color: attColor(context, k).withOpacity(0.3),
                       blurRadius: 4,
                       spreadRadius: 1,
                     ),
@@ -1207,13 +1207,13 @@ class MonthCalendar extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [context.ci.bg, context.ci.control.withValues(alpha: 0.3)],
+          colors: [context.ci.bg, context.ci.control.withOpacity(0.3)],
         ),
         borderRadius: BorderRadius.circular(BrandRadius.lg),
-        border: Border.all(color: context.ci.line.withValues(alpha: 0.5)),
+        border: Border.all(color: context.ci.line.withOpacity(0.5)),
         boxShadow: [
           BoxShadow(
-            color: context.ci.line.withValues(alpha: 0.1),
+            color: context.ci.line.withOpacity(0.1),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -1228,9 +1228,9 @@ class MonthCalendar extends StatelessWidget {
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  context.ci.line.withValues(alpha: 0.05),
-                  context.ci.line.withValues(alpha: 0.1),
-                  context.ci.line.withValues(alpha: 0.05),
+                  context.ci.line.withOpacity(0.05),
+                  context.ci.line.withOpacity(0.1),
+                  context.ci.line.withOpacity(0.05),
                 ],
               ),
               borderRadius: BorderRadius.circular(BrandRadius.sm),
@@ -1308,26 +1308,26 @@ class _DayCell extends StatelessWidget {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    col.withValues(alpha: 0.15),
-                    col.withValues(alpha: 0.08),
+                    col.withOpacity(0.15),
+                    col.withOpacity(0.08),
                   ],
                 ),
           color: col == Colors.transparent
-              ? context.ci.control.withValues(alpha: 0.3)
+              ? context.ci.control.withOpacity(0.3)
               : null,
           borderRadius: BorderRadius.circular(BrandRadius.md),
           border: Border.all(
             color: isToday
                 ? SectionColors.hr
                 : (col == Colors.transparent
-                      ? context.ci.line.withValues(alpha: 0.3)
-                      : col.withValues(alpha: 0.3)),
+                      ? context.ci.line.withOpacity(0.3)
+                      : col.withOpacity(0.3)),
             width: isToday ? 2 : 1,
           ),
           boxShadow: isToday
               ? [
                   BoxShadow(
-                    color: SectionColors.hr.withValues(alpha: 0.2),
+                    color: SectionColors.hr.withOpacity(0.2),
                     blurRadius: 8,
                     spreadRadius: 1,
                   ),
@@ -1359,7 +1359,7 @@ class _DayCell extends StatelessWidget {
                     ? null
                     : [
                         BoxShadow(
-                          color: col.withValues(alpha: 0.5),
+                          color: col.withOpacity(0.5),
                           blurRadius: 4,
                           spreadRadius: 1,
                         ),
@@ -1618,7 +1618,7 @@ class _NewLeaveScreenState extends State<NewLeaveScreen> {
           children: [
             Panel(
               color: c.ci.brandSoft,
-              border: c.ci.brand.withValues(alpha: .25),
+              border: c.ci.brand.withOpacity(.25),
               child: Row(
                 children: [
                   Text(

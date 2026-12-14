@@ -1,11 +1,13 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart' hide GlobalMaterialLocalizations, GlobalCupertinoLocalizations;
+import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
 import 'package:material_ui/material_ui.dart';
 
+import 'core/api.dart';
+import 'core/api_cache.dart';
 import 'core/push.dart';
 import 'core/session.dart';
 import 'core/theme.dart';
-import 'core/api_cache.dart';
 import 'core/image_cache.dart';
 import 'features/home.dart';
 import 'router.dart';
@@ -40,7 +42,47 @@ Future<void> main() async {
   // Boot Session
   await Session.I.boot();
   
+  // Prefetch critical data after session is ready
+  if (Session.I.signedIn) {
+    _prefetchCriticalData();
+  }
+  
   runApp(const CodeItApp());
+}
+
+/// Prefetch critical data in background for instant UI
+Future<void> _prefetchCriticalData() async {
+  // Don't await - run in background
+  Future.microtask(() async {
+    try {
+      // Prefetch home data
+      final home = await Api.I.get('home');
+      await ApiCache.I.set(
+        CacheKeys.home(),
+        home.j,
+        ttl: const Duration(minutes: 2),
+      );
+
+      // Prefetch chat conversations
+      final chat = await Api.I.get('chat');
+      await ApiCache.I.set(
+        CacheKeys.chat(),
+        chat.j,
+        ttl: const Duration(seconds: 30),
+      );
+      
+      // Prefetch leads board
+      final leads = await Api.I.get('leads/board');
+      await ApiCache.I.set(
+        CacheKeys.leads(),
+        leads.j,
+        ttl: const Duration(minutes: 1),
+      );
+    } catch (e) {
+      // Silent fail - cache will be populated on demand
+      debugPrint('Prefetch failed: $e');
+    }
+  });
 }
 
 class CodeItApp extends StatelessWidget {

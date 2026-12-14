@@ -173,7 +173,7 @@ class _PremiumBackground extends StatelessWidget {
               end: Alignment.bottomRight,
               colors: [
                 ci.surface,
-                ci.sunken.withValues(alpha: 0.3),
+                ci.sunken.withOpacity(0.3),
                 ci.surface,
               ],
             ),
@@ -199,8 +199,8 @@ class _PremiumBackground extends StatelessWidget {
             decoration: BoxDecoration(
               gradient: RadialGradient(
                 colors: [
-                  ci.brand.withValues(alpha: 0.15),
-                  ci.brand.withValues(alpha: 0.05),
+                  ci.brand.withOpacity(0.15),
+                  ci.brand.withOpacity(0.05),
                   Colors.transparent,
                 ],
               ),
@@ -219,8 +219,8 @@ class _PremiumBackground extends StatelessWidget {
             decoration: BoxDecoration(
               gradient: RadialGradient(
                 colors: [
-                  ci.brand.withValues(alpha: 0.1),
-                  ci.brand.withValues(alpha: 0.03),
+                  ci.brand.withOpacity(0.1),
+                  ci.brand.withOpacity(0.03),
                   Colors.transparent,
                 ],
               ),
@@ -246,7 +246,7 @@ class _PremiumGrid extends CustomPainter {
         ..shader = RadialGradient(
           center: const Alignment(0, -1.2),
           radius: 1.3,
-          colors: [glow, glow.withValues(alpha: 0)],
+          colors: [glow, glow.withOpacity(0)],
         ).createShader(Offset.zero & s),
     );
 
@@ -284,21 +284,21 @@ class _PremiumLogoSection extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [ci.surface, ci.sunken.withValues(alpha: 0.5)],
+              colors: [ci.surface, ci.sunken.withOpacity(0.5)],
             ),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: ci.line.withValues(alpha: 0.5),
+              color: ci.line.withOpacity(0.5),
               width: 1.5,
             ),
             boxShadow: [
               BoxShadow(
-                color: ci.brand.withValues(alpha: 0.15),
+                color: ci.brand.withOpacity(0.15),
                 blurRadius: 16,
                 offset: const Offset(0, 4),
               ),
               BoxShadow(
-                color: ci.sunken.withValues(alpha: 0.3),
+                color: ci.sunken.withOpacity(0.3),
                 blurRadius: 8,
                 offset: const Offset(0, 2),
               ),
@@ -353,15 +353,15 @@ class _PremiumTerminalCard extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            ci.sunken.withValues(alpha: 0.6),
-            ci.sunken.withValues(alpha: 0.4),
+            ci.sunken.withOpacity(0.6),
+            ci.sunken.withOpacity(0.4),
           ],
         ),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: ci.line.withValues(alpha: 0.5), width: 1),
+        border: Border.all(color: ci.line.withOpacity(0.5), width: 1),
         boxShadow: [
           BoxShadow(
-            color: ci.sunken.withValues(alpha: 0.3),
+            color: ci.sunken.withOpacity(0.3),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -384,20 +384,20 @@ class _PremiumTerminalCard extends StatelessWidget {
                       gradient: RadialGradient(
                         colors: [
                           [
-                            ci.danger.withValues(alpha: 0.8),
-                            ci.attn.withValues(alpha: 0.8),
-                            ci.success.withValues(alpha: 0.8),
+                            ci.danger.withOpacity(0.8),
+                            ci.attn.withOpacity(0.8),
+                            ci.success.withOpacity(0.8),
                           ][i],
                           [
-                            ci.danger.withValues(alpha: 0.5),
-                            ci.attn.withValues(alpha: 0.5),
-                            ci.success.withValues(alpha: 0.5),
+                            ci.danger.withOpacity(0.5),
+                            ci.attn.withOpacity(0.5),
+                            ci.success.withOpacity(0.5),
                           ][i],
                         ],
                       ),
                       borderRadius: BorderRadius.circular(2.5),
                       border: Border.all(
-                        color: ci.line.withValues(alpha: 0.3),
+                        color: ci.line.withOpacity(0.3),
                         width: 0.5,
                       ),
                     ),
@@ -480,7 +480,7 @@ class _PremiumWelcomeText extends StatelessWidget {
                   color: ci.brand,
                   shadows: [
                     Shadow(
-                      color: ci.brand.withValues(alpha: 0.3),
+                      color: ci.brand.withOpacity(0.3),
                       blurRadius: 12,
                       offset: const Offset(0, 2),
                     ),
@@ -535,18 +535,18 @@ class _PremiumFormCard extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [ci.surface, ci.sunken.withValues(alpha: 0.3)],
+          colors: [ci.surface, ci.sunken.withOpacity(0.3)],
         ),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: ci.line.withValues(alpha: 0.5), width: 1.5),
+        border: Border.all(color: ci.line.withOpacity(0.5), width: 1.5),
         boxShadow: [
           BoxShadow(
-            color: ci.brand.withValues(alpha: 0.08),
+            color: ci.brand.withOpacity(0.08),
             blurRadius: 24,
             offset: const Offset(0, 8),
           ),
           BoxShadow(
-            color: ci.sunken.withValues(alpha: 0.5),
+            color: ci.sunken.withOpacity(0.5),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
@@ -616,13 +616,13 @@ class _PremiumFormCard extends StatelessWidget {
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           colors: [
-                            ci.dangerSoft.withValues(alpha: 0.5),
-                            ci.dangerSoft.withValues(alpha: 0.3),
+                            ci.dangerSoft.withOpacity(0.5),
+                            ci.dangerSoft.withOpacity(0.3),
                           ],
                         ),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: ci.danger.withValues(alpha: 0.3),
+                          color: ci.danger.withOpacity(0.3),
                           width: 1,
                         ),
                       ),
@@ -633,8 +633,8 @@ class _PremiumFormCard extends StatelessWidget {
                             decoration: BoxDecoration(
                               gradient: RadialGradient(
                                 colors: [
-                                  ci.danger.withValues(alpha: 0.2),
-                                  ci.danger.withValues(alpha: 0.1),
+                                  ci.danger.withOpacity(0.2),
+                                  ci.danger.withOpacity(0.1),
                                 ],
                               ),
                               shape: BoxShape.circle,
@@ -699,13 +699,13 @@ class _PremiumFieldLabel extends StatelessWidget {
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [
-                ci.brandSoft.withValues(alpha: 0.5),
-                ci.brandSoft.withValues(alpha: 0.3),
+                ci.brandSoft.withOpacity(0.5),
+                ci.brandSoft.withOpacity(0.3),
               ],
             ),
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
-              color: ci.brand.withValues(alpha: 0.1),
+              color: ci.brand.withOpacity(0.1),
               width: 1,
             ),
           ),
@@ -754,15 +754,15 @@ class _PremiumTextField extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            ci.sunken.withValues(alpha: 0.5),
-            ci.sunken.withValues(alpha: 0.3),
+            ci.sunken.withOpacity(0.5),
+            ci.sunken.withOpacity(0.3),
           ],
         ),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: ci.line.withValues(alpha: 0.5), width: 1),
+        border: Border.all(color: ci.line.withOpacity(0.5), width: 1),
         boxShadow: [
           BoxShadow(
-            color: ci.sunken.withValues(alpha: 0.2),
+            color: ci.sunken.withOpacity(0.2),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -789,7 +789,7 @@ class _PremiumTextField extends StatelessWidget {
         decoration: InputDecoration(
           hintText: hintText,
           hintStyle: TextStyle(
-            color: ci.muted.withValues(alpha: 0.6),
+            color: ci.muted.withOpacity(0.6),
             fontWeight: FontWeight.w400,
           ),
           suffixIcon: suffixIcon,
@@ -826,20 +826,20 @@ class _PremiumSubmitButton extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: busy
-              ? [ci.sunken, ci.sunken.withValues(alpha: 0.7)]
-              : [ci.brand, ci.brand.withValues(alpha: 0.85)],
+              ? [ci.sunken, ci.sunken.withOpacity(0.7)]
+              : [ci.brand, ci.brand.withOpacity(0.85)],
         ),
         borderRadius: BorderRadius.circular(14),
         boxShadow: busy
             ? null
             : [
                 BoxShadow(
-                  color: ci.brand.withValues(alpha: 0.4),
+                  color: ci.brand.withOpacity(0.4),
                   blurRadius: 20,
                   offset: const Offset(0, 8),
                 ),
                 BoxShadow(
-                  color: ci.brand.withValues(alpha: 0.2),
+                  color: ci.brand.withOpacity(0.2),
                   blurRadius: 12,
                   offset: const Offset(0, 4),
                 ),
@@ -901,12 +901,12 @@ class _PremiumFooter extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            ci.sunken.withValues(alpha: 0.3),
-            ci.sunken.withValues(alpha: 0.1),
+            ci.sunken.withOpacity(0.3),
+            ci.sunken.withOpacity(0.1),
           ],
         ),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: ci.line.withValues(alpha: 0.3), width: 1),
+        border: Border.all(color: ci.line.withOpacity(0.3), width: 1),
       ),
       child: Row(
         children: [
@@ -915,8 +915,8 @@ class _PremiumFooter extends StatelessWidget {
             decoration: BoxDecoration(
               gradient: RadialGradient(
                 colors: [
-                  ci.muted.withValues(alpha: 0.15),
-                  ci.muted.withValues(alpha: 0.05),
+                  ci.muted.withOpacity(0.15),
+                  ci.muted.withOpacity(0.05),
                 ],
               ),
               shape: BoxShape.circle,

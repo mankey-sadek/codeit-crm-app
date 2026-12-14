@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/api.dart';
+import '../core/api_cache.dart';
 import '../core/fmt.dart' as f;
 import '../core/labels.dart';
 import '../core/obj.dart';
@@ -19,6 +20,22 @@ class HomeScreen extends StatelessWidget {
     return h < 12 ? 'صباح الخير' : (h < 18 ? 'مساء النور' : 'مساء الخير');
   }
 
+  // Background refresh without blocking UI
+  void _refreshInBackground() {
+    Future.delayed(Duration.zero, () async {
+      try {
+        final h = await Api.I.get('home');
+        await ApiCache.I.set(
+          CacheKeys.home(),
+          h.j,
+          ttl: const Duration(minutes: 2),
+        );
+      } catch (_) {
+        // Silent fail - cached data is already shown
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = Session.I;
@@ -28,11 +45,32 @@ class HomeScreen extends StatelessWidget {
         bottom: false,
         child: Loader(
           load: () async {
+            // Aggressive caching: 2 minutes TTL for home screen
+            final cached = await ApiCache.I.get(CacheKeys.home());
+            if (cached != null) {
+              final h = Obj.of(cached);
+              s.setBadges(
+                notices: h.i('notifications_unread'),
+                chat: h.i('chat_unread'),
+              );
+              // Refresh in background after returning cached data
+              _refreshInBackground();
+              return h;
+            }
+
             final h = await Api.I.get('home');
             s.setBadges(
               notices: h.i('notifications_unread'),
               chat: h.i('chat_unread'),
             );
+            
+            // Cache for 2 minutes
+            await ApiCache.I.set(
+              CacheKeys.home(),
+              h.j,
+              ttl: const Duration(minutes: 2),
+            );
+            
             return h;
           },
           padding: const EdgeInsets.fromLTRB(16, 80, 16, 32),
@@ -298,13 +336,13 @@ class _PremiumHeader extends StatelessWidget {
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
-                        context.ci.brand.withValues(alpha: 0.15),
-                        context.ci.brand.withValues(alpha: 0.05),
+                        context.ci.brand.withOpacity(0.15),
+                        context.ci.brand.withOpacity(0.05),
                       ],
                     ),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: context.ci.brand.withValues(alpha: 0.2),
+                      color: context.ci.brand.withOpacity(0.2),
                       width: 1,
                     ),
                   ),
@@ -314,7 +352,7 @@ class _PremiumHeader extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(
-                          color: context.ci.brand.withValues(alpha: 0.15),
+                          color: context.ci.brand.withOpacity(0.15),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
@@ -346,9 +384,11 @@ class _PremiumHeader extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 4),
+                // Name - bold & prominent
                 Text(
                   name,
                   style: context.tt.headlineLarge?.copyWith(
+                    color: context.ci.ink,  // Explicit color for maximum contrast
                     fontWeight: FontWeight.w900,
                     height: 1.1,
                     letterSpacing: -0.8,
@@ -401,17 +441,17 @@ class _PremiumActionButton extends StatelessWidget {
                 end: Alignment.bottomRight,
                 colors: [
                   context.ci.surface,
-                  context.ci.sunken.withValues(alpha: 0.6),
+                  context.ci.sunken.withOpacity(0.6),
                 ],
               ),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: context.ci.line.withValues(alpha: 0.5),
+                color: context.ci.line.withOpacity(0.5),
                 width: 1,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: context.ci.sunken.withValues(alpha: 0.2),
+                  color: context.ci.sunken.withOpacity(0.2),
                   blurRadius: 8,
                   offset: const Offset(0, 4),
                 ),
@@ -435,14 +475,14 @@ class _PremiumActionButton extends StatelessWidget {
                         gradient: RadialGradient(
                           colors: [
                             context.ci.brand,
-                            context.ci.brand.withValues(alpha: 0.85),
+                            context.ci.brand.withOpacity(0.85),
                           ],
                         ),
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(color: context.ci.surface, width: 2),
                         boxShadow: [
                           BoxShadow(
-                            color: context.ci.brand.withValues(alpha: 0.5),
+                            color: context.ci.brand.withOpacity(0.5),
                             blurRadius: 8,
                             spreadRadius: 1,
                           ),
@@ -495,18 +535,18 @@ class _PremiumSentence extends StatelessWidget {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                context.ci.brandSoft.withValues(alpha: 0.4),
-                context.ci.brandSoft.withValues(alpha: 0.15),
+                context.ci.brandSoft.withOpacity(0.4),
+                context.ci.brandSoft.withOpacity(0.15),
               ],
             ),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: context.ci.brand.withValues(alpha: 0.3),
+              color: context.ci.brand.withOpacity(0.3),
               width: 1.5,
             ),
             boxShadow: [
               BoxShadow(
-                color: context.ci.brand.withValues(alpha: 0.1),
+                color: context.ci.brand.withOpacity(0.1),
                 blurRadius: 20,
                 offset: const Offset(0, 8),
               ),
@@ -527,8 +567,8 @@ class _PremiumSentence extends StatelessWidget {
                       shape: BoxShape.circle,
                       gradient: RadialGradient(
                         colors: [
-                          context.ci.brand.withValues(alpha: 0.1),
-                          context.ci.brand.withValues(alpha: 0.0),
+                          context.ci.brand.withOpacity(0.1),
+                          context.ci.brand.withOpacity(0.0),
                         ],
                       ),
                     ),
@@ -551,13 +591,13 @@ class _PremiumSentence extends StatelessWidget {
                             end: Alignment.bottomCenter,
                             colors: [
                               context.ci.brand,
-                              context.ci.brand.withValues(alpha: 0.5),
+                              context.ci.brand.withOpacity(0.5),
                             ],
                           ),
                           borderRadius: BorderRadius.circular(3),
                           boxShadow: [
                             BoxShadow(
-                              color: context.ci.brand.withValues(alpha: 0.5),
+                              color: context.ci.brand.withOpacity(0.5),
                               blurRadius: 8,
                               spreadRadius: 1,
                             ),
@@ -578,8 +618,8 @@ class _PremiumSentence extends StatelessWidget {
                                     begin: Alignment.topLeft,
                                     end: Alignment.bottomRight,
                                     colors: [
-                                      context.ci.brand.withValues(alpha: 0.2),
-                                      context.ci.brand.withValues(alpha: 0.1),
+                                      context.ci.brand.withOpacity(0.2),
+                                      context.ci.brand.withOpacity(0.1),
                                     ],
                                   ),
                                   borderRadius: BorderRadius.circular(12),
@@ -674,18 +714,18 @@ class _PremiumSectionHeader extends StatelessWidget {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  iconColor.withValues(alpha: 0.2),
-                  iconColor.withValues(alpha: 0.08),
+                  iconColor.withOpacity(0.2),
+                  iconColor.withOpacity(0.08),
                 ],
               ),
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                color: iconColor.withValues(alpha: 0.2),
+                color: iconColor.withOpacity(0.2),
                 width: 1,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: iconColor.withValues(alpha: 0.15),
+                  color: iconColor.withOpacity(0.15),
                   blurRadius: 8,
                   offset: const Offset(0, 4),
                 ),
@@ -711,13 +751,13 @@ class _PremiumSectionHeader extends StatelessWidget {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    iconColor.withValues(alpha: 0.2),
-                    iconColor.withValues(alpha: 0.1),
+                    iconColor.withOpacity(0.2),
+                    iconColor.withOpacity(0.1),
                   ],
                 ),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: iconColor.withValues(alpha: 0.3),
+                  color: iconColor.withOpacity(0.3),
                   width: 1,
                 ),
               ),
@@ -745,13 +785,13 @@ class _PremiumSectionHeader extends StatelessWidget {
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
-                        context.ci.brandSoft.withValues(alpha: 0.6),
-                        context.ci.brandSoft.withValues(alpha: 0.4),
+                        context.ci.brandSoft.withOpacity(0.6),
+                        context.ci.brandSoft.withOpacity(0.4),
                       ],
                     ),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: context.ci.brand.withValues(alpha: 0.2),
+                      color: context.ci.brand.withOpacity(0.2),
                       width: 1,
                     ),
                   ),
@@ -849,8 +889,8 @@ class _PremiumKpiCard extends StatelessWidget {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      data.color.withValues(alpha: 0.18),
-                      data.color.withValues(alpha: 0.08),
+                      data.color.withOpacity(0.18),
+                      data.color.withOpacity(0.08),
                     ],
                   )
                 : LinearGradient(
@@ -858,27 +898,27 @@ class _PremiumKpiCard extends StatelessWidget {
                     end: Alignment.bottomRight,
                     colors: [
                       context.ci.surface,
-                      context.ci.sunken.withValues(alpha: 0.4),
+                      context.ci.sunken.withOpacity(0.4),
                     ],
                   ),
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
               color: data.highlight
-                  ? data.color.withValues(alpha: 0.4)
-                  : context.ci.line.withValues(alpha: 0.5),
+                  ? data.color.withOpacity(0.4)
+                  : context.ci.line.withOpacity(0.5),
               width: data.highlight ? 1.5 : 1,
             ),
             boxShadow: data.highlight
                 ? [
                     BoxShadow(
-                      color: data.color.withValues(alpha: 0.2),
+                      color: data.color.withOpacity(0.2),
                       blurRadius: 12,
                       offset: const Offset(0, 6),
                     ),
                   ]
                 : [
                     BoxShadow(
-                      color: context.ci.sunken.withValues(alpha: 0.15),
+                      color: context.ci.sunken.withOpacity(0.15),
                       blurRadius: 8,
                       offset: const Offset(0, 4),
                     ),
@@ -894,14 +934,14 @@ class _PremiumKpiCard extends StatelessWidget {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      data.color.withValues(alpha: 0.2),
-                      data.color.withValues(alpha: 0.1),
+                      data.color.withOpacity(0.2),
+                      data.color.withOpacity(0.1),
                     ],
                   ),
                   borderRadius: BorderRadius.circular(12),
                   boxShadow: [
                     BoxShadow(
-                      color: data.color.withValues(alpha: 0.2),
+                      color: data.color.withOpacity(0.2),
                       blurRadius: 8,
                       offset: const Offset(0, 2),
                     ),
@@ -963,18 +1003,18 @@ class _PremiumEmptyState extends StatelessWidget {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              effectiveColor.withValues(alpha: 0.15),
-              effectiveColor.withValues(alpha: 0.05),
+              effectiveColor.withOpacity(0.15),
+              effectiveColor.withOpacity(0.05),
             ],
           ),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: effectiveColor.withValues(alpha: 0.3),
+            color: effectiveColor.withOpacity(0.3),
             width: 1.5,
           ),
           boxShadow: [
             BoxShadow(
-              color: effectiveColor.withValues(alpha: 0.1),
+              color: effectiveColor.withOpacity(0.1),
               blurRadius: 16,
               offset: const Offset(0, 6),
             ),
@@ -989,14 +1029,14 @@ class _PremiumEmptyState extends StatelessWidget {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    effectiveColor.withValues(alpha: 0.25),
-                    effectiveColor.withValues(alpha: 0.15),
+                    effectiveColor.withOpacity(0.25),
+                    effectiveColor.withOpacity(0.15),
                   ],
                 ),
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: effectiveColor.withValues(alpha: 0.3),
+                    color: effectiveColor.withOpacity(0.3),
                     blurRadius: 12,
                     offset: const Offset(0, 4),
                   ),
@@ -1044,18 +1084,18 @@ class _PremiumApprovalsAlert extends StatelessWidget {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  context.ci.warningSoft.withValues(alpha: 0.8),
-                  context.ci.warningSoft.withValues(alpha: 0.4),
+                  context.ci.warningSoft.withOpacity(0.8),
+                  context.ci.warningSoft.withOpacity(0.4),
                 ],
               ),
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: context.ci.warning.withValues(alpha: 0.4),
+                color: context.ci.warning.withOpacity(0.4),
                 width: 1.5,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: context.ci.warning.withValues(alpha: 0.2),
+                  color: context.ci.warning.withOpacity(0.2),
                   blurRadius: 16,
                   offset: const Offset(0, 6),
                 ),
@@ -1070,14 +1110,14 @@ class _PremiumApprovalsAlert extends StatelessWidget {
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                       colors: [
-                        context.ci.warning.withValues(alpha: 0.3),
-                        context.ci.warning.withValues(alpha: 0.2),
+                        context.ci.warning.withOpacity(0.3),
+                        context.ci.warning.withOpacity(0.2),
                       ],
                     ),
                     borderRadius: BorderRadius.circular(14),
                     boxShadow: [
                       BoxShadow(
-                        color: context.ci.warning.withValues(alpha: 0.3),
+                        color: context.ci.warning.withOpacity(0.3),
                         blurRadius: 8,
                         offset: const Offset(0, 2),
                       ),
@@ -1136,12 +1176,12 @@ class _PremiumBanner extends StatelessWidget {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              color.withValues(alpha: 0.18),
-              color.withValues(alpha: 0.1),
+              color.withOpacity(0.18),
+              color.withOpacity(0.1),
             ],
           ),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: color.withValues(alpha: 0.35), width: 1.5),
+          border: Border.all(color: color.withOpacity(0.35), width: 1.5),
         ),
         child: Row(
           children: [
@@ -1150,8 +1190,8 @@ class _PremiumBanner extends StatelessWidget {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    color.withValues(alpha: 0.2),
-                    color.withValues(alpha: 0.1),
+                    color.withOpacity(0.2),
+                    color.withOpacity(0.1),
                   ],
                 ),
                 borderRadius: BorderRadius.circular(10),
@@ -1192,17 +1232,17 @@ class _PremiumActivitiesCard extends StatelessWidget {
             end: Alignment.bottomRight,
             colors: [
               context.ci.surface,
-              context.ci.sunken.withValues(alpha: 0.4),
+              context.ci.sunken.withOpacity(0.4),
             ],
           ),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: context.ci.line.withValues(alpha: 0.5),
+            color: context.ci.line.withOpacity(0.5),
             width: 1,
           ),
           boxShadow: [
             BoxShadow(
-              color: context.ci.sunken.withValues(alpha: 0.15),
+              color: context.ci.sunken.withOpacity(0.15),
               blurRadius: 12,
               offset: const Offset(0, 6),
             ),
@@ -1222,13 +1262,13 @@ class _PremiumActivitiesCard extends StatelessWidget {
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         colors: [
-                          context.ci.brandSoft.withValues(alpha: 0.6),
-                          context.ci.brandSoft.withValues(alpha: 0.4),
+                          context.ci.brandSoft.withOpacity(0.6),
+                          context.ci.brandSoft.withOpacity(0.4),
                         ],
                       ),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: context.ci.brand.withValues(alpha: 0.2),
+                        color: context.ci.brand.withOpacity(0.2),
                         width: 1,
                       ),
                     ),
@@ -1254,13 +1294,13 @@ class _PremiumActivitiesCard extends StatelessWidget {
                         end: Alignment.bottomCenter,
                         colors: [
                           context.ci.brand,
-                          context.ci.brand.withValues(alpha: 0.5),
+                          context.ci.brand.withOpacity(0.5),
                         ],
                       ),
                       borderRadius: BorderRadius.circular(2),
                       boxShadow: [
                         BoxShadow(
-                          color: context.ci.brand.withValues(alpha: 0.3),
+                          color: context.ci.brand.withOpacity(0.3),
                           blurRadius: 6,
                           spreadRadius: 1,
                         ),
@@ -1288,10 +1328,10 @@ class _PremiumActivitiesCard extends StatelessWidget {
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: context.ci.info.withValues(alpha: 0.12),
+                            color: context.ci.info.withOpacity(0.12),
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
-                              color: context.ci.info.withValues(alpha: 0.2),
+                              color: context.ci.info.withOpacity(0.2),
                               width: 1,
                             ),
                           ),
@@ -1348,17 +1388,17 @@ class _PremiumPipelineCard extends StatelessWidget {
                 end: Alignment.bottomRight,
                 colors: [
                   context.ci.surface,
-                  context.ci.sunken.withValues(alpha: 0.4),
+                  context.ci.sunken.withOpacity(0.4),
                 ],
               ),
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: context.ci.line.withValues(alpha: 0.5),
+                color: context.ci.line.withOpacity(0.5),
                 width: 1,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: context.ci.sunken.withValues(alpha: 0.15),
+                  color: context.ci.sunken.withOpacity(0.15),
                   blurRadius: 12,
                   offset: const Offset(0, 6),
                 ),
@@ -1376,14 +1416,14 @@ class _PremiumPipelineCard extends StatelessWidget {
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                           colors: [
-                            context.ci.success.withValues(alpha: 0.2),
-                            context.ci.success.withValues(alpha: 0.1),
+                            context.ci.success.withOpacity(0.2),
+                            context.ci.success.withOpacity(0.1),
                           ],
                         ),
                         borderRadius: BorderRadius.circular(12),
                         boxShadow: [
                           BoxShadow(
-                            color: context.ci.success.withValues(alpha: 0.2),
+                            color: context.ci.success.withOpacity(0.2),
                             blurRadius: 8,
                             offset: const Offset(0, 2),
                           ),
@@ -1455,7 +1495,7 @@ class _PremiumPipelineCard extends StatelessWidget {
                                   end: Alignment.centerRight,
                                   colors: [
                                     context.ci.brand,
-                                    context.ci.brand.withValues(alpha: 0.7),
+                                    context.ci.brand.withOpacity(0.7),
                                   ],
                                 ),
                                 borderRadius: BorderRadius.circular(4),
@@ -1482,13 +1522,13 @@ class _PremiumPipelineCard extends StatelessWidget {
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             colors: [
-                              context.ci.brandSoft.withValues(alpha: 0.6),
-                              context.ci.brandSoft.withValues(alpha: 0.4),
+                              context.ci.brandSoft.withOpacity(0.6),
+                              context.ci.brandSoft.withOpacity(0.4),
                             ],
                           ),
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
-                            color: context.ci.brand.withValues(alpha: 0.2),
+                            color: context.ci.brand.withOpacity(0.2),
                             width: 1,
                           ),
                         ),
@@ -1527,7 +1567,7 @@ class _PremiumCardWrapper extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: context.ci.sunken.withValues(alpha: 0.15),
+            color: context.ci.sunken.withOpacity(0.15),
             blurRadius: 12,
             offset: const Offset(0, 6),
           ),
@@ -1584,25 +1624,25 @@ class TaskTile extends StatelessWidget {
                   end: Alignment.bottomRight,
                   colors: [
                     context.ci.surface,
-                    context.ci.sunken.withValues(alpha: 0.3),
+                    context.ci.sunken.withOpacity(0.3),
                   ],
                 ),
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(
                   color: late
-                      ? context.ci.danger.withValues(alpha: 0.45)
-                      : context.ci.line.withValues(alpha: 0.5),
+                      ? context.ci.danger.withOpacity(0.45)
+                      : context.ci.line.withOpacity(0.5),
                   width: late ? 1.5 : 1,
                 ),
                 boxShadow: [
                   if (late)
                     BoxShadow(
-                      color: context.ci.danger.withValues(alpha: 0.15),
+                      color: context.ci.danger.withOpacity(0.15),
                       blurRadius: 12,
                       offset: const Offset(0, 4),
                     ),
                   BoxShadow(
-                    color: context.ci.sunken.withValues(alpha: 0.1),
+                    color: context.ci.sunken.withOpacity(0.1),
                     blurRadius: 8,
                     offset: const Offset(0, 4),
                   ),
@@ -1622,25 +1662,25 @@ class TaskTile extends StatelessWidget {
                         colors: late
                             ? [
                                 context.ci.danger,
-                                context.ci.danger.withValues(alpha: 0.6),
+                                context.ci.danger.withOpacity(0.6),
                               ]
                             : [
                                 toneColors(context, taskTone(status)).$1,
                                 toneColors(
                                   context,
                                   taskTone(status),
-                                ).$1.withValues(alpha: 0.6),
+                                ).$1.withOpacity(0.6),
                               ],
                       ),
                       borderRadius: BorderRadius.circular(3),
                       boxShadow: [
                         BoxShadow(
                           color: late
-                              ? context.ci.danger.withValues(alpha: 0.4)
+                              ? context.ci.danger.withOpacity(0.4)
                               : toneColors(
                                   context,
                                   taskTone(status),
-                                ).$1.withValues(alpha: 0.4),
+                                ).$1.withOpacity(0.4),
                           blurRadius: 8,
                           offset: const Offset(0, 2),
                         ),
@@ -1669,7 +1709,7 @@ class TaskTile extends StatelessWidget {
                                         : toneColors(
                                             context,
                                             taskTone(status),
-                                          ).$1.withValues(alpha: 0.15),
+                                          ).$1.withOpacity(0.15),
                                     late
                                         ? context.ci.danger.withValues(
                                             alpha: 0.08,
@@ -1677,7 +1717,7 @@ class TaskTile extends StatelessWidget {
                                         : toneColors(
                                             context,
                                             taskTone(status),
-                                          ).$1.withValues(alpha: 0.08),
+                                          ).$1.withOpacity(0.08),
                                   ],
                                 ),
                                 borderRadius: BorderRadius.circular(8),
@@ -1759,19 +1799,19 @@ class TaskTile extends StatelessWidget {
                           end: Alignment.bottomRight,
                           colors: late
                               ? [
-                                  context.ci.danger.withValues(alpha: 0.15),
-                                  context.ci.danger.withValues(alpha: 0.08),
+                                  context.ci.danger.withOpacity(0.15),
+                                  context.ci.danger.withOpacity(0.08),
                                 ]
                               : [
                                   context.ci.sunken,
-                                  context.ci.sunken.withValues(alpha: 0.5),
+                                  context.ci.sunken.withOpacity(0.5),
                                 ],
                         ),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
                           color: late
-                              ? context.ci.danger.withValues(alpha: 0.35)
-                              : context.ci.line.withValues(alpha: 0.5),
+                              ? context.ci.danger.withOpacity(0.35)
+                              : context.ci.line.withOpacity(0.5),
                           width: 1,
                         ),
                       ),
@@ -1846,10 +1886,10 @@ class _PremiumPill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [colors.$2, colors.$2.withValues(alpha: 0.5)],
+          colors: [colors.$2, colors.$2.withOpacity(0.5)],
         ),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: colors.$1.withValues(alpha: 0.35), width: 1),
+        border: Border.all(color: colors.$1.withOpacity(0.35), width: 1),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -1891,12 +1931,12 @@ class _InfoChip extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            color.withValues(alpha: 0.15),
-            color.withValues(alpha: 0.08),
+            color.withOpacity(0.15),
+            color.withOpacity(0.08),
           ],
         ),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: color.withValues(alpha: 0.2), width: 1),
+        border: Border.all(color: color.withOpacity(0.2), width: 1),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -1965,17 +2005,17 @@ class TicketTile extends StatelessWidget {
                   end: Alignment.bottomRight,
                   colors: [
                     context.ci.surface,
-                    context.ci.sunken.withValues(alpha: 0.3),
+                    context.ci.sunken.withOpacity(0.3),
                   ],
                 ),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: context.ci.line.withValues(alpha: 0.5),
+                  color: context.ci.line.withOpacity(0.5),
                   width: 1,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: context.ci.sunken.withValues(alpha: 0.12),
+                    color: context.ci.sunken.withOpacity(0.12),
                     blurRadius: 8,
                     offset: const Offset(0, 4),
                   ),
@@ -1996,12 +2036,12 @@ class TicketTile extends StatelessWidget {
                           gradient: LinearGradient(
                             colors: [
                               context.ci.sunken,
-                              context.ci.sunken.withValues(alpha: 0.5),
+                              context.ci.sunken.withOpacity(0.5),
                             ],
                           ),
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
-                            color: context.ci.line.withValues(alpha: 0.3),
+                            color: context.ci.line.withOpacity(0.3),
                             width: 1,
                           ),
                         ),
@@ -2049,7 +2089,7 @@ class TicketTile extends StatelessWidget {
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
                               color: slaMin < 0
-                                  ? context.ci.danger.withValues(alpha: 0.35)
+                                  ? context.ci.danger.withOpacity(0.35)
                                   : (slaMin < 60
                                         ? context.ci.attn.withValues(
                                             alpha: 0.35,
@@ -2099,7 +2139,7 @@ class TicketTile extends StatelessWidget {
                         Container(
                           padding: const EdgeInsets.all(4),
                           decoration: BoxDecoration(
-                            color: context.ci.muted.withValues(alpha: 0.1),
+                            color: context.ci.muted.withOpacity(0.1),
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Icon(
@@ -2183,15 +2223,15 @@ class _SearchScreenState extends State<SearchScreen> {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                context.ci.sunken.withValues(alpha: 0.5),
-                context.ci.sunken.withValues(alpha: 0.2),
+                context.ci.sunken.withOpacity(0.5),
+                context.ci.sunken.withOpacity(0.2),
               ],
             ),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: context.ci.sunken, width: 1),
             boxShadow: [
               BoxShadow(
-                color: context.ci.ink.withValues(alpha: 0.05),
+                color: context.ci.ink.withOpacity(0.05),
                 blurRadius: 12,
                 offset: const Offset(0, 4),
               ),
@@ -2262,17 +2302,17 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           gradient: LinearGradient(
             colors: [
               context.ci.brandSoft,
-              context.ci.brandSoft.withValues(alpha: 0.6),
+              context.ci.brandSoft.withOpacity(0.6),
             ],
           ),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: context.ci.brand.withValues(alpha: 0.15),
+            color: context.ci.brand.withOpacity(0.15),
             width: 1,
           ),
           boxShadow: [
             BoxShadow(
-              color: context.ci.brand.withValues(alpha: 0.1),
+              color: context.ci.brand.withOpacity(0.1),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
@@ -2335,8 +2375,8 @@ class _PremiumNotificationTile extends StatelessWidget {
             end: Alignment.bottomRight,
             colors: isRead
                 ? [
-                    context.ci.sunken.withValues(alpha: 0.5),
-                    context.ci.sunken.withValues(alpha: 0.2),
+                    context.ci.sunken.withOpacity(0.5),
+                    context.ci.sunken.withOpacity(0.2),
                   ]
                 : [
                     context.ci.brandSoft.withValues(
@@ -2351,14 +2391,14 @@ class _PremiumNotificationTile extends StatelessWidget {
           border: Border.all(
             color: isRead
                 ? context.ci.sunken
-                : context.ci.brand.withValues(alpha: 0.2),
+                : context.ci.brand.withOpacity(0.2),
             width: 1,
           ),
           boxShadow: [
             BoxShadow(
               color: isRead
-                  ? context.ci.ink.withValues(alpha: 0.03)
-                  : context.ci.brand.withValues(alpha: 0.08),
+                  ? context.ci.ink.withOpacity(0.03)
+                  : context.ci.brand.withOpacity(0.08),
               blurRadius: 8,
               offset: const Offset(0, 3),
             ),
@@ -2390,7 +2430,7 @@ class _PremiumNotificationTile extends StatelessWidget {
                           : RadialGradient(
                               colors: [
                                 context.ci.brand,
-                                context.ci.brand.withValues(alpha: 0.5),
+                                context.ci.brand.withOpacity(0.5),
                               ],
                             ),
                       color: isRead ? context.ci.line : null,
@@ -2399,7 +2439,7 @@ class _PremiumNotificationTile extends StatelessWidget {
                           ? null
                           : [
                               BoxShadow(
-                                color: context.ci.brand.withValues(alpha: 0.5),
+                                color: context.ci.brand.withOpacity(0.5),
                                 blurRadius: 6,
                                 spreadRadius: 1,
                               ),
@@ -2447,8 +2487,8 @@ class _PremiumNotificationTile extends StatelessWidget {
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         colors: [
-                          context.ci.sunken.withValues(alpha: 0.5),
-                          context.ci.sunken.withValues(alpha: 0.3),
+                          context.ci.sunken.withOpacity(0.5),
+                          context.ci.sunken.withOpacity(0.3),
                         ],
                       ),
                       borderRadius: BorderRadius.circular(10),
@@ -2490,8 +2530,8 @@ class _PremiumSearchEmpty extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            context.ci.sunken.withValues(alpha: 0.5),
-            context.ci.sunken.withValues(alpha: 0.2),
+            context.ci.sunken.withOpacity(0.5),
+            context.ci.sunken.withOpacity(0.2),
           ],
         ),
         borderRadius: BorderRadius.circular(20),
@@ -2505,8 +2545,8 @@ class _PremiumSearchEmpty extends StatelessWidget {
             decoration: BoxDecoration(
               gradient: RadialGradient(
                 colors: [
-                  context.ci.muted.withValues(alpha: 0.15),
-                  context.ci.muted.withValues(alpha: 0.05),
+                  context.ci.muted.withOpacity(0.15),
+                  context.ci.muted.withOpacity(0.05),
                 ],
               ),
               shape: BoxShape.circle,
@@ -2556,17 +2596,17 @@ class _PremiumSearchSectionHeader extends StatelessWidget {
               gradient: LinearGradient(
                 colors: [
                   context.ci.brandSoft,
-                  context.ci.brandSoft.withValues(alpha: 0.6),
+                  context.ci.brandSoft.withOpacity(0.6),
                 ],
               ),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: context.ci.brand.withValues(alpha: 0.1),
+                color: context.ci.brand.withOpacity(0.1),
                 width: 1,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: context.ci.brand.withValues(alpha: 0.1),
+                  color: context.ci.brand.withOpacity(0.1),
                   blurRadius: 8,
                   offset: const Offset(0, 2),
                 ),
@@ -2588,13 +2628,13 @@ class _PremiumSearchSectionHeader extends StatelessWidget {
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  context.ci.brandSoft.withValues(alpha: 0.5),
-                  context.ci.brandSoft.withValues(alpha: 0.3),
+                  context.ci.brandSoft.withOpacity(0.5),
+                  context.ci.brandSoft.withOpacity(0.3),
                 ],
               ),
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
-                color: context.ci.brand.withValues(alpha: 0.15),
+                color: context.ci.brand.withOpacity(0.15),
                 width: 1,
               ),
             ),
@@ -2634,15 +2674,15 @@ class _PremiumSearchResultTile extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            context.ci.sunken.withValues(alpha: 0.5),
-            context.ci.sunken.withValues(alpha: 0.2),
+            context.ci.sunken.withOpacity(0.5),
+            context.ci.sunken.withOpacity(0.2),
           ],
         ),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: context.ci.sunken, width: 1),
         boxShadow: [
           BoxShadow(
-            color: context.ci.ink.withValues(alpha: 0.03),
+            color: context.ci.ink.withOpacity(0.03),
             blurRadius: 6,
             offset: const Offset(0, 2),
           ),
@@ -2663,7 +2703,7 @@ class _PremiumSearchResultTile extends StatelessWidget {
                     gradient: LinearGradient(
                       colors: [
                         context.ci.sunken,
-                        context.ci.sunken.withValues(alpha: 0.6),
+                        context.ci.sunken.withOpacity(0.6),
                       ],
                     ),
                     borderRadius: BorderRadius.circular(10),
@@ -2702,7 +2742,7 @@ class _PremiumSearchResultTile extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
-                    color: context.ci.sunken.withValues(alpha: 0.5),
+                    color: context.ci.sunken.withOpacity(0.5),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Icon(

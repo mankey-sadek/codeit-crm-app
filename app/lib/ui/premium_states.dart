@@ -110,7 +110,7 @@ class SkeletonListItem extends StatelessWidget {
           color: context.ci.sunken,
           borderRadius: BorderRadius.circular(BrandRadius.lg),
           border: Border.all(
-            color: context.ci.line.withValues(alpha: 0.3),
+            color: context.ci.line.withOpacity(0.3),
             width: 1,
           ),
         ),
@@ -146,7 +146,7 @@ class SkeletonListItem extends StatelessWidget {
                       height: 12,
                       width: i == lines - 1 ? 150.0 : double.infinity,
                       decoration: BoxDecoration(
-                        color: context.ci.line.withValues(alpha: 0.5),
+                        color: context.ci.line.withOpacity(0.5),
                         borderRadius: BorderRadius.circular(4),
                       ),
                     ),
@@ -175,7 +175,7 @@ class SkeletonCard extends StatelessWidget {
           color: context.ci.sunken,
           borderRadius: BorderRadius.circular(BrandRadius.lg),
           border: Border.all(
-            color: context.ci.line.withValues(alpha: 0.3),
+            color: context.ci.line.withOpacity(0.3),
             width: 1,
           ),
         ),
@@ -204,7 +204,7 @@ class SkeletonCard extends StatelessWidget {
               height: 12,
               width: 80,
               decoration: BoxDecoration(
-                color: context.ci.line.withValues(alpha: 0.5),
+                color: context.ci.line.withOpacity(0.5),
                 borderRadius: BorderRadius.circular(4),
               ),
             ),
@@ -288,9 +288,9 @@ class PremiumEmptyState extends StatelessWidget {
                   gradient: RadialGradient(
                     colors: [
                       (illustrationColor ?? context.ci.brand)
-                          .withValues(alpha: 0.15),
+                          .withOpacity(0.15),
                       (illustrationColor ?? context.ci.brand)
-                          .withValues(alpha: 0.05),
+                          .withOpacity(0.05),
                       Colors.transparent,
                     ],
                   ),
@@ -387,13 +387,13 @@ class CompactEmptyState extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            context.ci.sunken.withValues(alpha: 0.5),
-            context.ci.sunken.withValues(alpha: 0.2),
+            context.ci.sunken.withOpacity(0.5),
+            context.ci.sunken.withOpacity(0.2),
           ],
         ),
         borderRadius: BorderRadius.circular(BrandRadius.lg),
         border: Border.all(
-          color: context.ci.line.withValues(alpha: 0.3),
+          color: context.ci.line.withOpacity(0.3),
           width: 1,
         ),
       ),
@@ -404,8 +404,8 @@ class CompactEmptyState extends StatelessWidget {
             decoration: BoxDecoration(
               gradient: RadialGradient(
                 colors: [
-                  (color ?? context.ci.muted).withValues(alpha: 0.15),
-                  (color ?? context.ci.muted).withValues(alpha: 0.05),
+                  (color ?? context.ci.muted).withOpacity(0.15),
+                  (color ?? context.ci.muted).withOpacity(0.05),
                 ],
               ),
               shape: BoxShape.circle,

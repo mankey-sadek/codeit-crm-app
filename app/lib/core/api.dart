@@ -55,9 +55,9 @@ class Api {
       Dio(
           BaseOptions(
             baseUrl: kApiBase.endsWith('/') ? kApiBase : '$kApiBase/',
-            connectTimeout: const Duration(seconds: 8), // تقليل من 15 إلى 8
-            receiveTimeout: const Duration(seconds: 15), // تقليل من 30 إلى 15
-            sendTimeout: const Duration(seconds: 10), // إضافة send timeout
+            connectTimeout: const Duration(seconds: 5), // Aggressive: 5s max
+            receiveTimeout: const Duration(seconds: 8), // Aggressive: 8s max
+            sendTimeout: const Duration(seconds: 6), // Aggressive: 6s max
             headers: {
               'Accept': 'application/json',
               'X-Locale': 'ar',

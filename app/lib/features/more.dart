@@ -103,7 +103,7 @@ class _ProfileHeader extends StatelessWidget {
         border: Border.all(color: context.ci.line, width: 1),
         boxShadow: [
           BoxShadow(
-            color: context.ci.ink.withValues(alpha: 0.04),
+            color: context.ci.ink.withOpacity(0.04),
             blurRadius: 16,
             offset: const Offset(0, 4),
             spreadRadius: -2,
@@ -122,7 +122,7 @@ class _ProfileHeader extends StatelessWidget {
                 end: Alignment.bottomRight,
                 colors: [
                   context.ci.brand,
-                  context.ci.brand.withValues(alpha: 0.7),
+                  context.ci.brand.withOpacity(0.7),
                 ],
               ),
               borderRadius: BorderRadius.circular(14),
@@ -137,7 +137,7 @@ class _ProfileHeader extends StatelessWidget {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(10),
                 child: Container(
-                  color: context.ci.brand.withValues(alpha: 0.1),
+                  color: context.ci.brand.withOpacity(0.1),
                   child: Center(
                     child: Text(
                       _getInitials(me?.s('name') ?? ''),
@@ -175,7 +175,7 @@ class _ProfileHeader extends StatelessWidget {
                     vertical: 2,
                   ),
                   decoration: BoxDecoration(
-                    color: context.ci.brandSoft.withValues(alpha: 0.3),
+                    color: context.ci.brandSoft.withOpacity(0.3),
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
@@ -246,7 +246,7 @@ class _SectionHeader extends StatelessWidget {
                 end: Alignment.bottomCenter,
                 colors: [
                   context.ci.brand,
-                  context.ci.brand.withValues(alpha: 0.5),
+                  context.ci.brand.withOpacity(0.5),
                 ],
               ),
               borderRadius: BorderRadius.circular(2),
@@ -327,7 +327,7 @@ class _ModuleTile extends StatelessWidget {
             border: Border.all(color: context.ci.line, width: 1),
             boxShadow: [
               BoxShadow(
-                color: context.ci.ink.withValues(alpha: 0.02),
+                color: context.ci.ink.withOpacity(0.02),
                 blurRadius: 8,
                 offset: const Offset(0, 2),
               ),
@@ -344,8 +344,8 @@ class _ModuleTile extends StatelessWidget {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      context.ci.brand.withValues(alpha: 0.1),
-                      context.ci.brand.withValues(alpha: 0.05),
+                      context.ci.brand.withOpacity(0.1),
+                      context.ci.brand.withOpacity(0.05),
                     ],
                   ),
                   borderRadius: BorderRadius.circular(12),
@@ -421,7 +421,7 @@ class GeneralSettingsScreen extends StatelessWidget {
                 title: 'الملف الشخصي',
                 subtitle: s.me?.s('name') ?? '',
                 trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () => context.push('/me'),
+                onTap: () => context.go('/me'),  // Use go() instead of push()
               ),
               _SettingsTile(
                 icon: Icons.logout_rounded,
@@ -546,7 +546,7 @@ class _SettingsTile extends StatelessWidget {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: (iconColor ?? context.ci.brand).withValues(alpha: 0.1),
+                  color: (iconColor ?? context.ci.brand).withOpacity(0.1),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(

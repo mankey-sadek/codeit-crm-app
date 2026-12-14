@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/api.dart';
+import '../core/api_cache.dart';
 import '../core/brand_system.dart';
 import '../core/constants.dart';
 import '../core/fmt.dart' as f;
@@ -49,6 +50,21 @@ class _LeadsBoardScreenState extends State<LeadsBoardScreen> {
   int stage = -1;
   String q = '';
 
+  void _refreshLeadsInBackground() {
+    Future.delayed(Duration.zero, () async {
+      try {
+        final data = await Api.I.get('leads/board', {if (q.isNotEmpty) 'q': q});
+        await ApiCache.I.set(
+          CacheKeys.leads(),
+          data.j,
+          ttl: const Duration(minutes: 1),
+        );
+      } catch (_) {
+        // Silent fail - cached data already shown
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) => CiPage(
     title: 'الفرص',
@@ -63,7 +79,26 @@ class _LeadsBoardScreenState extends State<LeadsBoardScreen> {
           ),
     body: Loader(
       key: _boardKey,
-      load: () => Api.I.get('leads/board', {if (q.isNotEmpty) 'q': q}),
+      load: () async {
+        // Aggressive cache for leads board (1 minute)
+        final cached = await ApiCache.I.get(CacheKeys.leads());
+        if (cached != null) {
+          // Return cached immediately, refresh in background
+          _refreshLeadsInBackground();
+          return Obj.of(cached);
+        }
+
+        final data = await Api.I.get('leads/board', {if (q.isNotEmpty) 'q': q});
+        
+        // Cache for 1 minute
+        await ApiCache.I.set(
+          CacheKeys.leads(),
+          data.j,
+          ttl: const Duration(minutes: 1),
+        );
+        
+        return data;
+      },
       builder: (c, d, reload) {
         final stages = d.l('stages');
         if (stages.isEmpty) {
@@ -85,68 +120,77 @@ class _LeadsBoardScreenState extends State<LeadsBoardScreen> {
             : stage;
         final cur = stages[sel.clamp(0, stages.length - 1)];
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
+        return CustomScrollView(
+          slivers: [
             // Premium KPI Cards
-            _PremiumKpiRow(
-              items: [
-                _KpiData(
-                  label: 'في الطريق',
-                  value: f.money(pipeValue, short: true),
-                  icon: Icons.trending_up_rounded,
-                  color: SectionColors.salesPrimary,
-                ),
-                _KpiData(
-                  label: 'فرص مفتوحة',
-                  value: '${open.fold<int>(0, (a, s) => a + s.i('count'))}',
-                  icon: Icons.folder_open_rounded,
-                  color: c.ci.brand,
-                ),
-                _KpiData(
-                  label: 'اتكسبت',
-                  value: f.money(won?.d('value') ?? 0, short: true),
-                  icon: Icons.check_circle_rounded,
-                  color: c.ci.success,
-                ),
-              ],
+            SliverToBoxAdapter(
+              child: _PremiumKpiRow(
+                items: [
+                  _KpiData(
+                    label: 'في الطريق',
+                    value: f.money(pipeValue, short: true),
+                    icon: Icons.trending_up_rounded,
+                    color: SectionColors.salesPrimary,
+                  ),
+                  _KpiData(
+                    label: 'فرص مفتوحة',
+                    value: '${open.fold<int>(0, (a, s) => a + s.i('count'))}',
+                    icon: Icons.folder_open_rounded,
+                    color: c.ci.brand,
+                  ),
+                  _KpiData(
+                    label: 'اتكسبت',
+                    value: f.money(won?.d('value') ?? 0, short: true),
+                    icon: Icons.check_circle_rounded,
+                    color: c.ci.success,
+                  ),
+                ],
+              ),
             ),
 
-            SizedBox(height: Spacing.lg),
+            SliverToBoxAdapter(child: SizedBox(height: Spacing.lg)),
 
             // Premium Pipeline Visualization
-            _PremiumPipelineCard(
-              stages: stages,
-              currentStage: cur,
-              onStageSelected: (index) => setState(() => stage = index),
+            SliverToBoxAdapter(
+              child: _PremiumPipelineCard(
+                stages: stages,
+                currentStage: cur,
+                onStageSelected: (index) => setState(() => stage = index),
+              ),
             ),
 
-            SizedBox(height: Spacing.md),
+            SliverToBoxAdapter(child: SizedBox(height: Spacing.md)),
 
             // Leads list
-            _PremiumSectionHeader(
-              title: stageName(cur),
-              count: cur.i('count'),
-              color: stageColor(c, cur.s('code')),
+            SliverToBoxAdapter(
+              child: _PremiumSectionHeader(
+                title: stageName(cur),
+                count: cur.i('count'),
+                color: stageColor(c, cur.s('code')),
+              ),
             ),
 
-            Expanded(
-              child: cur.l('leads').isEmpty
-                  ? PremiumEmptyState(
+            cur.l('leads').isEmpty
+                ? SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: PremiumEmptyState(
                       icon: Icons.inbox_rounded,
                       title: 'مفيش فرص هنا',
                       subtitle: 'مفيش فرص في المرحلة دي حالياً',
                       illustrationColor: stageColor(c, cur.s('code')),
-                    )
-                  : ListView.builder(
-                      padding: EdgeInsets.only(bottom: Spacing.lg),
-                      itemCount: cur.l('leads').length,
-                      itemBuilder: (context, index) => Padding(
-                          padding: EdgeInsets.only(bottom: Spacing.sm),
-                          child: _PremiumLeadTile(cur.l('leads')[index]),
-                        ),
+                    ),
+                  )
+                : SliverList(
+                    delegate: SliverChildBuilderDelegate(
+                      (context, index) => Padding(
+                        padding: EdgeInsets.only(bottom: Spacing.sm),
+                        child: _PremiumLeadTile(cur.l('leads')[index]),
                       ),
-            ),
+                      childCount: cur.l('leads').length,
+                    ),
+                  ),
+            
+            SliverToBoxAdapter(child: SizedBox(height: Spacing.lg)),
           ],
         );
       },
@@ -215,17 +259,17 @@ class _PremiumKpiCard extends StatelessWidget {
             end: Alignment.bottomRight,
             colors: [
               context.ci.surface,
-              context.ci.sunken.withValues(alpha: 0.3),
+              context.ci.sunken.withOpacity(0.3),
             ],
           ),
           borderRadius: BorderRadius.circular(BrandRadius.lg),
           border: Border.all(
-            color: context.ci.line.withValues(alpha: 0.5),
+            color: context.ci.line.withOpacity(0.5),
             width: 1,
           ),
           boxShadow: [
             BoxShadow(
-              color: data.color.withValues(alpha: 0.08),
+              color: data.color.withOpacity(0.08),
               blurRadius: 12,
               offset: const Offset(0, 4),
             ),
@@ -239,13 +283,13 @@ class _PremiumKpiCard extends StatelessWidget {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    data.color.withValues(alpha: 0.15),
-                    data.color.withValues(alpha: 0.08),
+                    data.color.withOpacity(0.15),
+                    data.color.withOpacity(0.08),
                   ],
                 ),
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
-                  color: data.color.withValues(alpha: 0.2),
+                  color: data.color.withOpacity(0.2),
                   width: 1,
                 ),
               ),
@@ -303,12 +347,12 @@ class _PremiumPipelineCard extends StatelessWidget {
           end: Alignment.bottomRight,
           colors: [
             context.ci.surface,
-            context.ci.sunken.withValues(alpha: 0.3),
+            context.ci.sunken.withOpacity(0.3),
           ],
         ),
         borderRadius: BorderRadius.circular(BrandRadius.lg),
         border: Border.all(
-          color: context.ci.line.withValues(alpha: 0.5),
+          color: context.ci.line.withOpacity(0.5),
           width: 1,
         ),
         boxShadow: BrandShadows.medium(context.ci.sunken),
@@ -323,13 +367,13 @@ class _PremiumPipelineCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
-                      SectionColors.salesPrimary.withValues(alpha: 0.15),
-                      SectionColors.salesPrimary.withValues(alpha: 0.08),
+                      SectionColors.salesPrimary.withOpacity(0.15),
+                      SectionColors.salesPrimary.withOpacity(0.08),
                     ],
                   ),
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                    color: SectionColors.salesPrimary.withValues(alpha: 0.2),
+                    color: SectionColors.salesPrimary.withOpacity(0.2),
                     width: 1,
                   ),
                 ),
@@ -415,13 +459,13 @@ class _PremiumFunnelRow extends StatelessWidget {
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             colors: [
-                              context.ci.sunken.withValues(alpha: 0.5),
-                              context.ci.sunken.withValues(alpha: 0.3),
+                              context.ci.sunken.withOpacity(0.5),
+                              context.ci.sunken.withOpacity(0.3),
                             ],
                           ),
                           borderRadius: BorderRadius.circular(BrandRadius.sm),
                           border: Border.all(
-                            color: context.ci.line.withValues(alpha: 0.3),
+                            color: context.ci.line.withOpacity(0.3),
                             width: 1,
                           ),
                         ),
@@ -438,10 +482,10 @@ class _PremiumFunnelRow extends StatelessWidget {
                                 decoration: BoxDecoration(
                                   gradient: LinearGradient(
                                     colors: isActive
-                                        ? [color, color.withValues(alpha: 0.8)]
+                                        ? [color, color.withOpacity(0.8)]
                                         : [
-                                            color.withValues(alpha: 0.4),
-                                            color.withValues(alpha: 0.3),
+                                            color.withOpacity(0.4),
+                                            color.withOpacity(0.3),
                                           ],
                                   ),
                                   borderRadius: BorderRadius.circular(
@@ -450,7 +494,7 @@ class _PremiumFunnelRow extends StatelessWidget {
                                   boxShadow: isActive
                                       ? [
                                           BoxShadow(
-                                            color: color.withValues(alpha: 0.3),
+                                            color: color.withOpacity(0.3),
                                             blurRadius: 8,
                                             offset: const Offset(0, 2),
                                           ),
@@ -472,13 +516,13 @@ class _PremiumFunnelRow extends StatelessWidget {
                       ? BoxDecoration(
                           gradient: LinearGradient(
                             colors: [
-                              color.withValues(alpha: 0.2),
-                              color.withValues(alpha: 0.1),
+                              color.withOpacity(0.2),
+                              color.withOpacity(0.1),
                             ],
                           ),
                           borderRadius: BorderRadius.circular(BrandRadius.sm),
                           border: Border.all(
-                            color: color.withValues(alpha: 0.3),
+                            color: color.withOpacity(0.3),
                             width: 1,
                           ),
                         )
@@ -526,12 +570,12 @@ class _PremiumSectionHeader extends StatelessWidget {
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  color.withValues(alpha: 0.15),
-                  color.withValues(alpha: 0.08),
+                  color.withOpacity(0.15),
+                  color.withOpacity(0.08),
                 ],
               ),
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: color.withValues(alpha: 0.2), width: 1),
+              border: Border.all(color: color.withOpacity(0.2), width: 1),
             ),
             child: Icon(Icons.folder_rounded, size: 18, color: color),
           ),
@@ -552,12 +596,12 @@ class _PremiumSectionHeader extends StatelessWidget {
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  color.withValues(alpha: 0.2),
-                  color.withValues(alpha: 0.1),
+                  color.withOpacity(0.2),
+                  color.withOpacity(0.1),
                 ],
               ),
               borderRadius: BorderRadius.circular(BrandRadius.sm),
-              border: Border.all(color: color.withValues(alpha: 0.3), width: 1),
+              border: Border.all(color: color.withOpacity(0.3), width: 1),
             ),
             child: Text(
               '$count',
@@ -590,25 +634,25 @@ class _PremiumLeadTile extends StatelessWidget {
             end: Alignment.bottomRight,
             colors: [
               context.ci.surface,
-              context.ci.sunken.withValues(alpha: 0.3),
+              context.ci.sunken.withOpacity(0.3),
             ],
           ),
           borderRadius: BorderRadius.circular(BrandRadius.lg),
           border: Border.all(
             color: rotten
-                ? context.ci.attn.withValues(alpha: 0.3)
-                : context.ci.line.withValues(alpha: 0.5),
+                ? context.ci.attn.withOpacity(0.3)
+                : context.ci.line.withOpacity(0.5),
             width: rotten ? 1.5 : 1,
           ),
           boxShadow: [
             if (rotten)
               BoxShadow(
-                color: context.ci.attn.withValues(alpha: 0.1),
+                color: context.ci.attn.withOpacity(0.1),
                 blurRadius: 12,
                 offset: const Offset(0, 4),
               ),
             BoxShadow(
-              color: context.ci.sunken.withValues(alpha: 0.2),
+              color: context.ci.sunken.withOpacity(0.2),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
@@ -690,15 +734,15 @@ class _PremiumLeadTile extends StatelessWidget {
                             decoration: BoxDecoration(
                               gradient: LinearGradient(
                                 colors: [
-                                  context.ci.attnSoft.withValues(alpha: 0.5),
-                                  context.ci.attnSoft.withValues(alpha: 0.3),
+                                  context.ci.attnSoft.withOpacity(0.5),
+                                  context.ci.attnSoft.withOpacity(0.3),
                                 ],
                               ),
                               borderRadius: BorderRadius.circular(
                                 BrandRadius.sm,
                               ),
                               border: Border.all(
-                                color: context.ci.attn.withValues(alpha: 0.3),
+                                color: context.ci.attn.withOpacity(0.3),
                                 width: 1,
                               ),
                             ),

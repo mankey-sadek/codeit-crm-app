@@ -247,7 +247,7 @@ class Avatar extends StatelessWidget {
             width: size,
             height: size,
             alignment: Alignment.center,
-            decoration: BoxDecoration(color: fg.withValues(alpha: context.ci.dark ? .12 : .14), borderRadius: BorderRadius.circular(size * .28), border: Border.all(color: fg.withValues(alpha: .28))),
+            decoration: BoxDecoration(color: fg.withValues(alpha: context.ci.dark ? .12 : .14), borderRadius: BorderRadius.circular(size * .28), border: Border.all(color: fg.withOpacity(.28))),
             child: group
                 ? Icon(Icons.tag_rounded, size: size * .5, color: fg)
                 : Text(f.initials(name), style: TextStyle(fontFamily: kFont, fontWeight: FontWeight.w700, fontSize: size * .36, color: fg, height: 1)),
@@ -446,7 +446,7 @@ class CiChip extends StatelessWidget {
       selected: selected,
       child: Material(
         color: selected ? c.brandSoft : c.sunken,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6), side: BorderSide(color: selected ? c.brand.withValues(alpha: .55) : c.line)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6), side: BorderSide(color: selected ? c.brand.withOpacity(.55) : c.line)),
         child: InkWell(
           borderRadius: BorderRadius.circular(6),
           onTap: () => onSelected(!selected),

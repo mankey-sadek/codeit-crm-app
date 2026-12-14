@@ -19,7 +19,13 @@ import 'features/work.dart';
 import 'ui/desktop.dart';
 import 'ui/kit.dart';
 
+// Navigator keys - defined once at top level to avoid duplicates
 final rootKey = GlobalKey<NavigatorState>();
+final _shellKeyHome = GlobalKey<NavigatorState>(debugLabel: 'shell-home');
+final _shellKeyTasks = GlobalKey<NavigatorState>(debugLabel: 'shell-tasks');
+final _shellKeyChat = GlobalKey<NavigatorState>(debugLabel: 'shell-chat');
+final _shellKeyMe = GlobalKey<NavigatorState>(debugLabel: 'shell-me');
+final _shellKeyMore = GlobalKey<NavigatorState>(debugLabel: 'shell-more');
 
 GoRoute _r(
   String path,
@@ -27,8 +33,15 @@ GoRoute _r(
   TransitionType transition = TransitionType.fadeThrough,
 }) => GoRoute(
   path: path,
-  parentNavigatorKey: rootKey,
-  pageBuilder: (c, s) => buildPageWithTransition(child: b(s), type: transition),
+  pageBuilder: (c, s) {
+    // Generate unique key based on full location to avoid duplicates
+    final location = s.uri.toString();
+    return buildPageWithTransition(
+      child: b(s), 
+      type: transition,
+      key: ValueKey(location), // Unique key per route location
+    );
+  },
 );
 
 int _id(GoRouterState s, [String k = 'id']) =>
@@ -53,26 +66,31 @@ final router = GoRouter(
       builder: (c, s, shell) => AppShell(shell: shell),
       branches: [
         StatefulShellBranch(
+          navigatorKey: _shellKeyHome,
           routes: [
             GoRoute(path: '/home', builder: (c, s) => const HomeScreen()),
           ],
         ),
         StatefulShellBranch(
+          navigatorKey: _shellKeyTasks,
           routes: [
             GoRoute(path: '/tasks', builder: (c, s) => const TasksScreen()),
           ],
         ),
         StatefulShellBranch(
+          navigatorKey: _shellKeyChat,
           routes: [
             GoRoute(path: '/chat', builder: (c, s) => const ChatListScreen()),
           ],
         ),
         StatefulShellBranch(
+          navigatorKey: _shellKeyMe,
           routes: [
             GoRoute(path: '/me', builder: (c, s) => const MyFileScreen()),
           ],
         ),
         StatefulShellBranch(
+          navigatorKey: _shellKeyMore,
           routes: [
             GoRoute(path: '/more', builder: (c, s) => const MoreScreen()),
           ],

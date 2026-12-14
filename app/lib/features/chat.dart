@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/api.dart';
+import '../core/api_cache.dart';
 import '../core/fmt.dart' as f;
 import '../core/obj.dart';
 import '../core/session.dart';
@@ -48,8 +49,28 @@ class _ChatListScreenState extends State<ChatListScreen> {
 
   Future<void> _load() async {
     try {
+      // Try cache first (instant load)
+      final cached = await ApiCache.I.get(CacheKeys.chat());
+      if (cached != null && convs == null) {
+        final list = Obj.of(cached).l('conversations')
+          ..sort(
+            (a, b) => (b.t('at') ?? DateTime(2000)).compareTo(
+              a.t('at') ?? DateTime(2000),
+            ),
+          );
+        Session.I.setBadges(chat: list.fold<int>(0, (s, c) => s + c.i('unread')));
+        if (mounted) {
+          setState(() {
+            convs = list;
+            error = null;
+          });
+        }
+      }
+
+      // Always fetch fresh data in background
       final r = await Api.I.get('chat');
       if (!mounted) return;
+      
       final list = r.l('conversations')
         ..sort(
           (a, b) => (b.t('at') ?? DateTime(2000)).compareTo(
@@ -57,6 +78,14 @@ class _ChatListScreenState extends State<ChatListScreen> {
           ),
         );
       Session.I.setBadges(chat: list.fold<int>(0, (s, c) => s + c.i('unread')));
+      
+      // Cache for 30 seconds (chat needs frequent updates)
+      await ApiCache.I.set(
+        CacheKeys.chat(),
+        r.j,
+        ttl: const Duration(seconds: 30),
+      );
+      
       setState(() {
         convs = list;
         error = null;
@@ -96,7 +125,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
                 : Column(
                     children: [
                       SizedBox(height: BrandSpacing.md),
-                      Expanded(child: SkeletonLoader(itemCount: 8)),
+                      Expanded(child: SkeletonLoader(itemCount: 4)),
                     ],
                   ))
           : RefreshIndicator(
@@ -741,7 +770,7 @@ class _Bubble extends StatelessWidget {
           color: mine ? context.ci.brandSoft : context.ci.surface,
           border: Border.all(
             color: mine
-                ? context.ci.brand.withValues(alpha: .25)
+                ? context.ci.brand.withOpacity(.25)
                 : context.ci.line,
           ),
           borderRadius: BorderRadiusDirectional.only(
