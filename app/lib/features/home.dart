@@ -15,13 +15,16 @@ import 'hr.dart' show PunchCard;
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
+  // GlobalKey for accessing LoaderState
+  static final _loaderKey = GlobalKey<LoaderState>();
+
   String _hello() {
     final h = DateTime.now().hour;
     return h < 12 ? 'صباح الخير' : (h < 18 ? 'مساء النور' : 'مساء الخير');
   }
 
   // Background refresh with UI update
-  void _refreshInBackground(BuildContext context) {
+  void _refreshInBackground() {
     Future.delayed(Duration.zero, () async {
       try {
         final h = await Api.I.get('home');
@@ -31,11 +34,8 @@ class HomeScreen extends StatelessWidget {
           ttl: const Duration(minutes: 2),
         );
         
-        // Update UI with fresh data if still mounted
-        if (context.mounted) {
-          final loaderState = context.findAncestorStateOfType<LoaderState>();
-          loaderState?.updateData(h);
-        }
+        // Update UI with fresh data using GlobalKey
+        _loaderKey.currentState?.updateData(h);
       } catch (_) {
         // Silent fail - cached data is already shown
       }
@@ -50,6 +50,7 @@ class HomeScreen extends StatelessWidget {
       body: SafeArea(
         bottom: false,
         child: Loader(
+          key: _loaderKey,
           load: () async {
             // Try cache first (instant load)
             final cached = await ApiCache.I.get(CacheKeys.home());
@@ -60,7 +61,7 @@ class HomeScreen extends StatelessWidget {
                 chat: h.i('chat_unread'),
               );
               // Refresh in background and update UI
-              _refreshInBackground(context);
+              _refreshInBackground();
               return h;
             }
 
