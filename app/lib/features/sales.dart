@@ -50,15 +50,21 @@ class _LeadsBoardScreenState extends State<LeadsBoardScreen> {
   int stage = -1;
   String q = '';
 
-  void _refreshLeadsInBackground() {
+  void _refreshLeadsInBackground(String q, BuildContext context) {
     Future.delayed(Duration.zero, () async {
       try {
         final data = await Api.I.get('leads/board', {if (q.isNotEmpty) 'q': q});
+        final cacheKey = q.isEmpty ? CacheKeys.leads() : 'leads_search_$q';
         await ApiCache.I.set(
-          CacheKeys.leads(),
+          cacheKey,
           data.j,
           ttl: const Duration(minutes: 1),
         );
+        
+        // Update UI with fresh data
+        if (context.mounted) {
+          _boardKey.currentState?.updateData(data);
+        }
       } catch (_) {
         // Silent fail - cached data already shown
       }
@@ -81,10 +87,13 @@ class _LeadsBoardScreenState extends State<LeadsBoardScreen> {
       key: _boardKey,
       load: () async {
         // Aggressive cache for leads board (1 minute)
-        final cached = await ApiCache.I.get(CacheKeys.leads());
+        // Different cache key for search vs full board
+        final cacheKey = q.isEmpty ? CacheKeys.leads() : 'leads_search_$q';
+        final cached = await ApiCache.I.get(cacheKey);
+        
         if (cached != null) {
           // Return cached immediately, refresh in background
-          _refreshLeadsInBackground();
+          _refreshLeadsInBackground(q, context);
           return Obj.of(cached);
         }
 
@@ -92,7 +101,7 @@ class _LeadsBoardScreenState extends State<LeadsBoardScreen> {
         
         // Cache for 1 minute
         await ApiCache.I.set(
-          CacheKeys.leads(),
+          cacheKey,
           data.j,
           ttl: const Duration(minutes: 1),
         );

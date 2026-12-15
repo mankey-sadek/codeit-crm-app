@@ -20,8 +20,8 @@ class HomeScreen extends StatelessWidget {
     return h < 12 ? 'صباح الخير' : (h < 18 ? 'مساء النور' : 'مساء الخير');
   }
 
-  // Background refresh without blocking UI
-  void _refreshInBackground() {
+  // Background refresh with UI update
+  void _refreshInBackground(BuildContext context) {
     Future.delayed(Duration.zero, () async {
       try {
         final h = await Api.I.get('home');
@@ -30,6 +30,12 @@ class HomeScreen extends StatelessWidget {
           h.j,
           ttl: const Duration(minutes: 2),
         );
+        
+        // Update UI with fresh data if still mounted
+        if (context.mounted) {
+          final loaderState = context.findAncestorStateOfType<LoaderState>();
+          loaderState?.updateData(h);
+        }
       } catch (_) {
         // Silent fail - cached data is already shown
       }
@@ -45,7 +51,7 @@ class HomeScreen extends StatelessWidget {
         bottom: false,
         child: Loader(
           load: () async {
-            // Aggressive caching: 2 minutes TTL for home screen
+            // Try cache first (instant load)
             final cached = await ApiCache.I.get(CacheKeys.home());
             if (cached != null) {
               final h = Obj.of(cached);
@@ -53,11 +59,12 @@ class HomeScreen extends StatelessWidget {
                 notices: h.i('notifications_unread'),
                 chat: h.i('chat_unread'),
               );
-              // Refresh in background after returning cached data
-              _refreshInBackground();
+              // Refresh in background and update UI
+              _refreshInBackground(context);
               return h;
             }
 
+            // No cache: fetch fresh data
             final h = await Api.I.get('home');
             s.setBadges(
               notices: h.i('notifications_unread'),

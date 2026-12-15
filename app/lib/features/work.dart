@@ -42,7 +42,7 @@ class _TasksScreenState extends State<TasksScreen> {
 
   static const _cols = ['todo', 'doing', 'review', 'done'];
 
-  void _refreshTasksInBackground(String who, String cacheKey) {
+  void _refreshTasksInBackground(String who, String cacheKey, BuildContext context) {
     Future.delayed(Duration.zero, () async {
       try {
         final data = await Api.I.get('tasks', {'who': who == 'mine' ? null : who});
@@ -51,6 +51,11 @@ class _TasksScreenState extends State<TasksScreen> {
           data.j,
           ttl: const Duration(seconds: 30),
         );
+        
+        // Update UI with fresh data
+        if (context.mounted) {
+          _key.currentState?.updateData(data);
+        }
       } catch (_) {
         // Silent fail
       }
@@ -96,7 +101,7 @@ class _TasksScreenState extends State<TasksScreen> {
         
         if (cached != null) {
           // Return cached immediately
-          _refreshTasksInBackground(who, cacheKey);
+          _refreshTasksInBackground(who, cacheKey, context);
           return Obj.of(cached);
         }
 
@@ -111,7 +116,6 @@ class _TasksScreenState extends State<TasksScreen> {
         
         return data;
       },
-      cache: false,
       skeletonRows: 2,
       builder: (c, d, reload) {
         final cols = d.o('columns');

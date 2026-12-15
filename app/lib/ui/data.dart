@@ -20,8 +20,7 @@ class Loader extends StatefulWidget {
     this.cacheKey,
   });
   final Future<Obj> Function() load;
-  final Widget Function(BuildContext, Obj, Future<void> Function() reload)
-  builder;
+  final Widget Function(BuildContext, Obj, Future<void> Function() reload) builder;
   final int skeletonRows;
   final EdgeInsets padding;
   final bool cache;
@@ -78,7 +77,13 @@ class LoaderState extends State<Loader> {
     }
   }
 
+  /// Force refresh (invalidates cache) - for use after mutations or pull-to-refresh
   Future<void> reload() async {
+    // Invalidate cache if exists
+    if (widget.cache && widget.cacheKey != null) {
+      await ApiCache.I.remove(widget.cacheKey!);
+    }
+    
     try {
       final d = await widget.load();
       if (mounted) {
@@ -86,7 +91,8 @@ class LoaderState extends State<Loader> {
           data = d;
           error = null;
         });
-        // حفظ في الـ cache
+        
+        // Save to cache
         if (widget.cache && widget.cacheKey != null) {
           ApiCache.I.set(widget.cacheKey!, d.j);
         }
@@ -95,6 +101,16 @@ class LoaderState extends State<Loader> {
       if (mounted) {
         setState(() => error = e.message);
       }
+    }
+  }
+
+  /// Update UI with new data (for background refresh without full reload)
+  void updateData(Obj newData) {
+    if (mounted) {
+      setState(() {
+        data = newData;
+        error = null;
+      });
     }
   }
 

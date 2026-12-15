@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api.dart';
+import 'api_cache.dart';
 import 'obj.dart';
 import 'push.dart';
 
@@ -103,6 +104,10 @@ class Session extends ChangeNotifier {
     try {
       await Api.I.post('auth/logout');
     } catch (_) {}
+    
+    // Clear all cached API data to prevent data leakage between users
+    await Api.I.clearCache();
+    
     await Api.I.saveToken(null);
     if (Api.demo && !kDemo) {
       Api.demo = false;

@@ -46,3 +46,26 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Backup files
+*.backup
+*.backup.*
+*_backup.*
+
+# Temporary files
+temp_input.txt
+*.tmp
+*.temp
+
+# Android build artifacts
+android/build/
+android/app/build/
+android/.gradle/
+
+# Reports (commit important ones manually in PR description)
+PERFORMANCE_OPTIMIZATION_REPORT.md
+PROFESSIONAL_CODE_AUDIT.md
+OCEAN_THEME_SUMMARY.md
+SPEED_IMPROVEMENTS_SUMMARY.md
+CODE_REVIEW_REPORT.md
+COMPLETE_IMPLEMENTATION_REPORT.md

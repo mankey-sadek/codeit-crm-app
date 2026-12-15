@@ -55,9 +55,9 @@ class Api {
       Dio(
           BaseOptions(
             baseUrl: kApiBase.endsWith('/') ? kApiBase : '$kApiBase/',
-            connectTimeout: const Duration(seconds: 5), // Aggressive: 5s max
-            receiveTimeout: const Duration(seconds: 8), // Aggressive: 8s max
-            sendTimeout: const Duration(seconds: 6), // Aggressive: 6s max
+            connectTimeout: const Duration(seconds: 10), // Reasonable: 10s for connection
+            receiveTimeout: const Duration(seconds: 20), // Reasonable: 20s for response
+            // No sendTimeout - let file uploads take as long as needed
             headers: {
               'Accept': 'application/json',
               'X-Locale': 'ar',

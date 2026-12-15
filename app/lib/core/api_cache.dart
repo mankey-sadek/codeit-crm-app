@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'session.dart';
 
 /// API Response Cache Manager
 /// Provides intelligent caching for API responses with TTL support
@@ -184,22 +185,28 @@ class _CacheEntry {
       );
 }
 
-/// Cache Key Builder
+/// Cache Key Builder with user isolation
 class CacheKeys {
-  static String home() => 'home';
-  static String tasks(String who) => 'tasks_$who';
-  static String task(int id) => 'task_$id';
-  static String tickets(String? status) => 'tickets_${status ?? 'all'}';
-  static String ticket(int id) => 'ticket_$id';
-  static String leads() => 'leads';
-  static String lead(int id) => 'lead_$id';
-  static String chat() => 'chat';
-  static String conversation(int id) => 'conversation_$id';
-  static String hrMe(String month) => 'hr_me_$month';
-  static String hrEmployee(int id, String month) => 'hr_employee_${id}_$month';
-  static String mail(String folder) => 'mail_$folder';
-  static String projects() => 'projects';
-  static String project(int id) => 'project_$id';
+  /// Get current user ID for cache isolation
+  static String _userId() {
+    final userId = Session.I.me?.i('id');
+    return userId != null ? 'u${userId}_' : '';
+  }
+
+  static String home() => '${_userId()}home';
+  static String tasks(String who) => '${_userId()}tasks_$who';
+  static String task(int id) => '${_userId()}task_$id';
+  static String tickets(String? status) => '${_userId()}tickets_${status ?? 'all'}';
+  static String ticket(int id) => '${_userId()}ticket_$id';
+  static String leads() => '${_userId()}leads';
+  static String lead(int id) => '${_userId()}lead_$id';
+  static String chat() => '${_userId()}chat';
+  static String conversation(int id) => '${_userId()}conversation_$id';
+  static String hrMe(String month) => '${_userId()}hr_me_$month';
+  static String hrEmployee(int id, String month) => '${_userId()}hr_employee_${id}_$month';
+  static String mail(String folder) => '${_userId()}mail_$folder';
+  static String projects() => '${_userId()}projects';
+  static String project(int id) => '${_userId()}project_$id';
 }
 
 /// Cache Strategy Mixin
