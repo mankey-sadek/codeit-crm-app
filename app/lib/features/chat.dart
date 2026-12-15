@@ -99,7 +99,7 @@ class _ConvRow extends StatelessWidget {
     } else if (last.s('kind') == 'system') {
       preview = 'تحديث في الجروب';
     } else {
-      final body = last.has('body') ? last.s('body') : (last.has('file') ? '📎 ملف' : '');
+      final body = last.has('body') ? last.s('body') : (last.has('file') ? 'ملف مرفق' : '');
       final who = last.i('user_id') == Session.I.me?.i('id') ? 'إنت' : (group ? last.s('sender').split(' ').first : '');
       preview = who.isEmpty ? body : '$who: $body';
     }
@@ -570,7 +570,7 @@ class _MonitorRow extends StatelessWidget {
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(title, style: context.tt.titleSmall, maxLines: 1, overflow: TextOverflow.ellipsis),
             if (last != null)
-              Text('${names[last.i('user_id')] ?? ''}: ${last.b('deleted') ? 'رسالة اتمسحت' : last.on('file') != null ? '📎 ${last.o('file').s('name')}' : last.s('body')}',
+              Text('${names[last.i('user_id')] ?? ''}: ${last.b('deleted') ? 'رسالة اتمسحت' : last.on('file') != null ? 'ملف: ${last.o('file').s('name')}' : last.s('body')}',
                   style: context.tt.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
           ])),
           const SizedBox(width: 8),

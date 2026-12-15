@@ -88,7 +88,7 @@ class HomeScreen extends StatelessWidget {
           ('مراجعة', '${t.i('review')}', null),
         ]),
         const SizedBox(height: 10),
-        if (t.l('next').isEmpty) Panel(child: Text('مفيش مهام مفتوحة. 👌', style: c.tt.bodyMedium!.copyWith(color: c.ci.muted))),
+        if (t.l('next').isEmpty) Panel(child: Text('مفيش مهام مفتوحة.', style: c.tt.bodyMedium!.copyWith(color: c.ci.muted))),
         for (final x in t.l('next')) Padding(padding: const EdgeInsets.only(bottom: 8), child: TaskTile(x)),
       ];
 
