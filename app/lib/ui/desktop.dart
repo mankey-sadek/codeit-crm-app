@@ -31,13 +31,9 @@ class _DesktopFrameState extends State<DesktopFrame> {
   // the router tells about a new page while it is still building it: redraw the sidebar after that frame
   void _changed() {
     if (!mounted) return;
-    if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
-      SchedulerBinding.instance.addPostFrameCallback((_) {
-        if (mounted) setState(() {});
-      });
-    } else {
-      setState(() {});
-    }
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() {});
+    });
   }
 
   @override

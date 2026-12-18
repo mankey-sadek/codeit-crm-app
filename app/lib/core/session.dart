@@ -85,11 +85,28 @@ class Session extends ChangeNotifier {
     Push.register();
   }
 
+  Future<void> signOut() async {
+    await logout();
+  }
+
+  bool get darkMode => themeMode == ThemeMode.dark;
+  
+  Future<void> setDarkMode(bool dark) async {
+    themeMode = dark ? ThemeMode.dark : ThemeMode.light;
+    final p = await SharedPreferences.getInstance();
+    await p.setString('theme', dark ? 'dark' : 'light');
+    notifyListeners();
+  }
+
   Future<void> logout() async {
     await Push.unregister();
     try {
       await Api.I.post('auth/logout');
     } catch (_) {}
+    
+    // Clear all cached API data to prevent data leakage between users
+    await Api.I.clearCache();
+    
     await Api.I.saveToken(null);
     if (Api.demo && !kDemo) {
       Api.demo = false;
