@@ -126,14 +126,18 @@ class Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (fg, bg) = toneColors(context, tone);
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: dense ? 6 : 8, vertical: dense ? 2 : 3.5),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(5)),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Container(width: 5, height: 5, decoration: BoxDecoration(color: fg, borderRadius: BorderRadius.circular(1))),
-        const SizedBox(width: 6),
-        Text(text, style: TextStyle(fontFamily: kFont, fontSize: dense ? 11 : 12, fontWeight: FontWeight.w600, color: fg, height: 1.2)),
-      ]),
+    return Semantics(
+      label: 'الحالة: $text',
+      value: text,
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: dense ? 6 : 8, vertical: dense ? 2 : 3.5),
+        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(5)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Container(width: 5, height: 5, decoration: BoxDecoration(color: fg, borderRadius: BorderRadius.circular(1))),
+          const SizedBox(width: 6),
+          Text(text, style: TextStyle(fontFamily: kFont, fontSize: dense ? 11 : 12, fontWeight: FontWeight.w600, color: fg, height: 1.2)),
+        ]),
+      ),
     );
   }
 }
@@ -147,23 +151,52 @@ Tone invoiceTone(String s) => switch (s) { 'paid' => Tone.success, 'partial' => 
 /* ------------------------------------------------------------------ surfaces */
 
 class Panel extends StatelessWidget {
-  const Panel({super.key, required this.child, this.padding = const EdgeInsets.all(16), this.onTap, this.color, this.border});
+  const Panel({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(16),
+    this.onTap,
+    this.color,
+    this.border,
+    this.semanticLabel,
+    this.isButton = false,
+  });
   final Widget child;
   final EdgeInsets padding;
   final VoidCallback? onTap;
   final Color? color, border;
+  final String? semanticLabel;
+  final bool isButton;
+  
   @override
   Widget build(BuildContext context) {
     final r = BorderRadius.circular(12);
-    return Material(
+    final panel = Material(
       color: color ?? context.ci.surface,
       shape: RoundedRectangleBorder(borderRadius: r, side: BorderSide(color: border ?? context.ci.line)),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(onTap: onTap == null ? null : () {
-        HapticFeedback.selectionClick();
-        onTap!();
-      }, child: Padding(padding: padding, child: child)),
+      child: InkWell(
+        onTap: onTap == null
+            ? null
+            : () {
+                HapticFeedback.selectionClick();
+                onTap!();
+              },
+        child: Padding(padding: padding, child: child),
+      ),
     );
+    
+    // Add semantics if tappable
+    if (onTap != null) {
+      return Semantics(
+        label: semanticLabel,
+        button: isButton,
+        onTap: onTap,
+        child: panel,
+      );
+    }
+    
+    return panel;
   }
 }
 
@@ -196,22 +229,36 @@ class Avatar extends StatelessWidget {
     final hue = name.runes.fold<int>(0, (a, b) => a + b) % 5;
     final palette = [context.ci.brand, context.ci.teal, context.ci.info, context.ci.attn, context.ci.warning];
     final fg = palette[hue];
-    return SizedBox(
-      width: size,
-      height: size,
-      child: Stack(clipBehavior: Clip.none, children: [
-        Container(
-          width: size,
-          height: size,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(color: fg.withValues(alpha: context.ci.dark ? .12 : .14), borderRadius: BorderRadius.circular(size * .28), border: Border.all(color: fg.withValues(alpha: .28))),
-          child: group
-              ? Icon(Icons.tag_rounded, size: size * .5, color: fg)
-              : Text(f.initials(name), style: TextStyle(fontFamily: kFont, fontWeight: FontWeight.w700, fontSize: size * .36, color: fg, height: 1)),
-        ),
-        if (online)
-          PositionedDirectional(end: -1, bottom: -1, child: Container(width: size * .3, height: size * .3, decoration: BoxDecoration(color: context.ci.brand, borderRadius: BorderRadius.circular(3), border: Border.all(color: context.ci.surface, width: 2)))),
-      ]),
+    
+    // Build semantic label
+    String semanticLabel = group ? 'مجموعة $name' : name;
+    if (online) {
+      semanticLabel += ' متصل الآن';
+    }
+    
+    return Semantics(
+      label: semanticLabel,
+      image: true,
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: Stack(clipBehavior: Clip.none, children: [
+          Container(
+            width: size,
+            height: size,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: fg.withValues(alpha: context.ci.dark ? .12 : .14), borderRadius: BorderRadius.circular(size * .28), border: Border.all(color: fg.withOpacity(.28))),
+            child: group
+                ? Icon(Icons.tag_rounded, size: size * .5, color: fg)
+                : Text(f.initials(name), style: TextStyle(fontFamily: kFont, fontWeight: FontWeight.w700, fontSize: size * .36, color: fg, height: 1)),
+          ),
+          if (online)
+            Semantics(
+              label: 'متصل',
+              child: PositionedDirectional(end: -1, bottom: -1, child: Container(width: size * .3, height: size * .3, decoration: BoxDecoration(color: context.ci.brand, borderRadius: BorderRadius.circular(3), border: Border.all(color: context.ci.surface, width: 2)))),
+            ),
+        ]),
+      ),
     );
   }
 }
@@ -399,7 +446,7 @@ class CiChip extends StatelessWidget {
       selected: selected,
       child: Material(
         color: selected ? c.brandSoft : c.sunken,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6), side: BorderSide(color: selected ? c.brand.withValues(alpha: .55) : c.line)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6), side: BorderSide(color: selected ? c.brand.withOpacity(.55) : c.line)),
         child: InkWell(
           borderRadius: BorderRadius.circular(6),
           onTap: () => onSelected(!selected),

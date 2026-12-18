@@ -1,3 +1,4 @@
+// cSpell:words codeit Readex FiraCode Poppins
 import 'dart:convert';
 import 'dart:io';
 

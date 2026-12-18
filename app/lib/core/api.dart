@@ -7,8 +7,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'obj.dart';
+import 'api_cache.dart';
 
-const kApiBase = String.fromEnvironment('API', defaultValue: 'https://crm.coditvision.com/api/mobile/v1');
+const kApiBase = String.fromEnvironment(
+  'API',
+  defaultValue: 'https://crm.coditvision.com/api/mobile/v1',
+);
 const kDemo = bool.fromEnvironment('DEMO');
 
 /// The store reviewers' sign-in: opens the demo (made-up data bundled in the app, nothing reaches the CRM).
@@ -17,7 +21,12 @@ const kReviewPassword = 'CodeIt-Review-2026';
 const kAppBuild = int.fromEnvironment('BUILD', defaultValue: 1);
 
 class ApiError implements Exception {
-  ApiError(this.message, {this.code = '', this.status = 0, this.details = const {}});
+  ApiError(
+    this.message, {
+    this.code = '',
+    this.status = 0,
+    this.details = const {},
+  });
   final String message, code;
   final int status;
   final Map<String, dynamic> details;
@@ -36,23 +45,39 @@ class Api {
   static bool demo = kDemo;
 
   // on the Mac: the login keychain, which needs no paid Apple team to sign the app
-  final _store = const FlutterSecureStorage(mOptions: MacOsOptions(usesDataProtectionKeychain: false));
+  final _store = const FlutterSecureStorage(
+    mOptions: MacOsOptions(usesDataProtectionKeychain: false),
+  );
   String? _token;
   void Function()? onUnauthorized;
 
-  late final Dio dio = Dio(BaseOptions(
-    baseUrl: kApiBase.endsWith('/') ? kApiBase : '$kApiBase/', // dio just glues baseUrl + path
-    connectTimeout: const Duration(seconds: 15),
-    receiveTimeout: const Duration(seconds: 30),
-    headers: {'Accept': 'application/json', 'X-Locale': 'ar', 'X-App-Build': '$kAppBuild'},
-  ))
-    ..interceptors.add(InterceptorsWrapper(onRequest: (o, h) {
-      if (_token != null) o.headers['Authorization'] = 'Bearer $_token';
-      if (demo) return h.resolve(_demo(o));
-      h.next(o);
-    }));
+  late final Dio dio =
+      Dio(
+          BaseOptions(
+            baseUrl: kApiBase.endsWith('/') ? kApiBase : '$kApiBase/',
+            connectTimeout: const Duration(seconds: 10), // Reasonable: 10s for connection
+            receiveTimeout: const Duration(seconds: 20), // Reasonable: 20s for response
+            // No sendTimeout - let file uploads take as long as needed
+            headers: {
+              'Accept': 'application/json',
+              'X-Locale': 'ar',
+              'X-App-Build': '$kAppBuild',
+            },
+          ),
+        )
+        ..interceptors.add(
+          InterceptorsWrapper(
+            onRequest: (o, h) {
+              if (_token != null) o.headers['Authorization'] = 'Bearer $_token';
+              if (demo) return h.resolve(_demo(o));
+              h.next(o);
+            },
+          ),
+        );
 
-  Map<String, String> get authHeaders => {if (_token != null) 'Authorization': 'Bearer $_token'};
+  Map<String, String> get authHeaders => {
+    if (_token != null) 'Authorization': 'Bearer $_token',
+  };
   bool get hasToken => _token != null;
 
   Future<void> load() async {
@@ -83,17 +108,64 @@ class Api {
     }
   }
 
-  Future<Obj> get(String path, [Map<String, dynamic>? q]) => _wrap(() => dio.get(path, queryParameters: _clean(q)));
-  Future<Obj> post(String path, [Object? body]) => _wrap(() => dio.post(path, data: body));
-  Future<Obj> put(String path, [Object? body]) => _wrap(() => dio.put(path, data: body));
+  Future<Obj> get(String path, [Map<String, dynamic>? q]) =>
+      _wrap(() => dio.get(path, queryParameters: _clean(q)));
+  Future<Obj> post(String path, [Object? body]) =>
+      _wrap(() => dio.post(path, data: body));
+  Future<Obj> put(String path, [Object? body]) =>
+      _wrap(() => dio.put(path, data: body));
   Future<Obj> delete(String path) => _wrap(() => dio.delete(path));
 
-  Map<String, dynamic>? _clean(Map<String, dynamic>? q) => q == null ? null : (Map.of(q)..removeWhere((k, v) => v == null || v == ''));
+  /// GET with caching support
+  Future<Obj> getCached(
+    String path, {
+    Map<String, dynamic>? query,
+    String? cacheKey,
+    Duration? ttl,
+    bool forceRefresh = false,
+  }) async {
+    final key = cacheKey ?? _buildCacheKey(path, query);
+
+    if (!forceRefresh) {
+      final cached = await ApiCache.I.get(key);
+      if (cached != null) {
+        return Obj.of(cached);
+      }
+    }
+
+    final result = await get(path, query);
+    await ApiCache.I.set(key, result.j, ttl: ttl);
+    return result;
+  }
+
+  /// Invalidate cache for a specific key
+  Future<void> invalidateCache(String key) async {
+    await ApiCache.I.remove(key);
+  }
+
+  /// Clear all cache
+  Future<void> clearCache() async {
+    await ApiCache.I.clear();
+  }
+
+  String _buildCacheKey(String path, Map<String, dynamic>? query) {
+    if (query == null || query.isEmpty) return path;
+    final sorted = Map.fromEntries(
+      query.entries.toList()..sort((a, b) => a.key.compareTo(b.key)),
+    );
+    return '$path?${Uri(queryParameters: sorted.map((k, v) => MapEntry(k, v.toString()))).query}';
+  }
+
+  Map<String, dynamic>? _clean(Map<String, dynamic>? q) => q == null
+      ? null
+      : (Map.of(q)..removeWhere((k, v) => v == null || v == ''));
 
   Future<Obj> _wrap(Future<Response> Function() f) async {
     try {
       final r = await f();
-      final data = r.data is String && (r.data as String).isNotEmpty ? jsonDecode(r.data) : r.data;
+      final data = r.data is String && (r.data as String).isNotEmpty
+          ? jsonDecode(r.data)
+          : r.data;
       return Obj.of(data);
     } on DioException catch (e) {
       final status = e.response?.statusCode ?? 0;
@@ -104,8 +176,11 @@ class Api {
       if (body is Map && body['error'] is Map) {
         msg = '${body['error']['message'] ?? msg}';
         code = '${body['error']['code'] ?? ''}';
-        if (body['error']['details'] is Map) details = Map<String, dynamic>.from(body['error']['details']);
-      } else if (e.type == DioExceptionType.connectionError || e.type == DioExceptionType.connectionTimeout) {
+        if (body['error']['details'] is Map) {
+          details = Map<String, dynamic>.from(body['error']['details']);
+        }
+      } else if (e.type == DioExceptionType.connectionError ||
+          e.type == DioExceptionType.connectionTimeout) {
         msg = 'مفيش اتصال بالسيرفر. اتأكد من النت.';
         code = 'offline';
       } else if (status == 429) {
@@ -113,7 +188,9 @@ class Api {
       } else {
         // say what happened, so a screenshot is enough to find the cause
         msg = 'حصلت مشكلة (${status > 0 ? status : e.type.name}). جرّب تاني.';
-        debugPrint('api ${e.requestOptions.method} ${e.requestOptions.path}: $status ${e.type} ${e.error}');
+        debugPrint(
+          'api ${e.requestOptions.method} ${e.requestOptions.path}: $status ${e.type} ${e.error}',
+        );
       }
       if (status == 401 && !demo) {
         await saveToken(null);
@@ -139,9 +216,18 @@ class Api {
     if (data == null && o.method == 'GET') {
       // list endpoints: ignore query; detail: fall back to the first recorded id of that kind
       final base = path.replaceAll(RegExp(r'/\d+(?=/|$)'), '/{id}');
-      data = _fixtures?.entries.firstWhere((e) => e.key.replaceAll(RegExp(r'/\d+(?=/|$)'), '/{id}') == 'GET $base', orElse: () => const MapEntry('', null)).value;
+      data = _fixtures?.entries
+          .firstWhere(
+            (e) =>
+                e.key.replaceAll(RegExp(r'/\d+(?=/|$)'), '/{id}') ==
+                'GET $base',
+            orElse: () => const MapEntry('', null),
+          )
+          .value;
     }
-    data ??= o.method == 'GET' ? {'data': []} : {'ok': true, 'message': 'تم (نسخة العرض).'};
+    data ??= o.method == 'GET'
+        ? {'data': []}
+        : {'ok': true, 'message': 'تم (نسخة العرض).'};
     if (kDebugMode) debugPrint('[demo] $key');
     return Response(requestOptions: o, statusCode: 200, data: data);
   }
