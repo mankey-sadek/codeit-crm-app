@@ -117,7 +117,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
         label: 'محادثة جديدة',
         onPressed: () => context.push('/chat/new').then((_) => _load()),
         backgroundColor: SectionColors.chat,
-        foregroundColor: Colors.white,
+        foregroundColor: SectionColors.on,
       ),
       body: convs == null
           ? (error != null

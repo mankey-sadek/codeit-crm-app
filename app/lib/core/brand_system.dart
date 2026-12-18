@@ -28,23 +28,23 @@ class BrandColors {
   static const Color secondaryLight = Color(0xFF072B43); // ze space navy surface
 
   // Accent Colors by Section
-  static const Color sales = Color(0xFFA855F7); // Purple
-  static const Color salesSoft = Color(0xFFFAF5FF);
+  static const Color sales = Color(0xFF3FE0FF); // ze space brand (one identity)
+  static const Color salesSoft = Color(0xFFE6EEF3);
 
-  static const Color hr = Color(0xFF3B82F6); // Blue
-  static const Color hrSoft = Color(0xFFEFF6FF);
+  static const Color hr = Color(0xFF3FE0FF); // ze space brand (one identity)
+  static const Color hrSoft = Color(0xFFE6EEF3);
 
-  static const Color tasks = Color(0xFFF97316); // Orange
-  static const Color tasksSoft = Color(0xFFFFF7ED);
+  static const Color tasks = Color(0xFF3FE0FF); // ze space brand (one identity)
+  static const Color tasksSoft = Color(0xFFE6EEF3);
 
-  static const Color projects = Color(0xFF6366F1); // Indigo
-  static const Color projectsSoft = Color(0xFFEEF2FF);
+  static const Color projects = Color(0xFF3FE0FF); // ze space brand (one identity)
+  static const Color projectsSoft = Color(0xFFE6EEF3);
 
-  static const Color tickets = Color(0xFFEC4899); // Pink
-  static const Color ticketsSoft = Color(0xFFFDF2F8);
+  static const Color tickets = Color(0xFF3FE0FF); // ze space brand (one identity)
+  static const Color ticketsSoft = Color(0xFFE6EEF3);
 
-  static const Color chat = Color(0xFF14B8A6); // Teal
-  static const Color chatSoft = Color(0xFFF0FDFA);
+  static const Color chat = Color(0xFF3FE0FF); // ze space brand (one identity)
+  static const Color chatSoft = Color(0xFFE6EEF3);
 
   // Status Colors
   static const Color success = Color(0xFF10B981); // Emerald

@@ -90,7 +90,7 @@ class _TasksScreenState extends State<TasksScreen> {
               if (ok == true) _key.currentState?.reload();
             },
             backgroundColor: SectionColors.tasks,
-            foregroundColor: Colors.white,
+            foregroundColor: SectionColors.on,
           ),
     body: Loader(
       key: _key,
@@ -1406,7 +1406,7 @@ class _TicketsScreenState extends State<TicketsScreen> {
                   .then((_) => _ticketsKey.currentState?.refresh());
             },
             backgroundColor: SectionColors.tickets,
-            foregroundColor: Colors.white,
+            foregroundColor: SectionColors.on,
           ),
     body: PagedList(
       key: _ticketsKey,
