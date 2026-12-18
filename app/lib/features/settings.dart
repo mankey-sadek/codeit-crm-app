@@ -622,7 +622,7 @@ class SimpleSettingsScreen extends StatefulWidget {
 }
 
 const _tagColors = [
-  '#2BFF88',
+  '#3FE0FF',
   '#3DD9C1',
   '#4C9AFF',
   '#A06BFF',

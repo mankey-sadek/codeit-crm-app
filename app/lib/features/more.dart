@@ -436,6 +436,8 @@ class GeneralSettingsScreen extends StatelessWidget {
           const SizedBox(height: 20),
           
           // App Info
+          const Center(child: CiLogo(height: 20)),
+          const SizedBox(height: 8),
           Center(
             child: Text(
               'الإصدار 1.0.0',

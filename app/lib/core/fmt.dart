@@ -1,4 +1,4 @@
-// Arabic labels with Western digits (123), as everywhere in code it.
+// Arabic labels with Western digits (123), as everywhere in ze space.
 
 const _months = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 const _days = ['الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت', 'الأحد'];

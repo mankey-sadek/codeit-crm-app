@@ -117,7 +117,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
         label: 'محادثة جديدة',
         onPressed: () => context.push('/chat/new').then((_) => _load()),
         backgroundColor: SectionColors.chat,
-        foregroundColor: Colors.white,
+        foregroundColor: SectionColors.on,
       ),
       body: convs == null
           ? (error != null
@@ -181,7 +181,7 @@ class _ConvRow extends StatelessWidget {
     } else {
       final body = last.has('body')
           ? last.s('body')
-          : (last.has('file') ? '📎 ملف' : '');
+          : (last.has('file') ? 'ملف مرفق' : '');
       final who = last.i('user_id') == Session.I.me?.i('id')
           ? 'إنت'
           : (group ? last.s('sender').split(' ').first : '');
@@ -959,7 +959,7 @@ class _MonitorRow extends StatelessWidget {
                       '${names[last.i('user_id')] ?? ''}: ${last.b('deleted')
                           ? 'رسالة اتمسحت'
                           : last.on('file') != null
-                          ? '📎 ${last.o('file').s('name')}'
+                          ? 'ملف: ${last.o('file').s('name')}'
                           : last.s('body')}',
                       style: context.tt.bodySmall,
                       maxLines: 1,

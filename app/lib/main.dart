@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/api.dart';
 import 'core/api_cache.dart';
+import 'core/constants.dart';
 import 'core/push.dart';
 import 'core/session.dart';
 import 'core/theme.dart';
@@ -94,6 +95,7 @@ class CodeItApp extends StatelessWidget {
         builder: (context, _) {
           final dark = Session.I.themeMode == ThemeMode.dark ||
               (Session.I.themeMode == ThemeMode.system && MediaQuery.platformBrightnessOf(context) == Brightness.dark);
+          SectionColors.dark = dark;
           
           // Set system UI only when theme changes
           SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle(
@@ -105,7 +107,7 @@ class CodeItApp extends StatelessWidget {
           ));
           
           return MaterialApp.router(
-            title: 'code it CRM',
+            title: 'ze space CRM',
             debugShowCheckedModeBanner: false,
             theme: buildTheme(Ci.lightTokens),
             darkTheme: buildTheme(Ci.darkTokens),

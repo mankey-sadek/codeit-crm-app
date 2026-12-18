@@ -1,4 +1,4 @@
-/// A JSON object from the code it mobile API, read with forgiving typed getters.
+/// A JSON object from the ze space mobile API, read with forgiving typed getters.
 /// Screens read the API keys directly, so a new server field never breaks an old app.
 class Obj {
   const Obj(this.j);

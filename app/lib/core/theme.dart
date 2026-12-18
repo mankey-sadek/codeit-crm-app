@@ -1,20 +1,18 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// **code it CRM Design System**
-/// 
-/// Ocean-inspired enterprise color palette & theme configuration
+/// **ze space CRM design system**
+///
+/// ze space tokens (Figma "ze space": navy surfaces, cyan brand in dark, navy brand in light)
 /// 
 /// **Design Principles:**
 /// - WCAG AA accessibility compliance (minimum 4.5:1 contrast)
-/// - Sophisticated navy & blue-gray palette for professional aesthetics
 /// - Consistent visual hierarchy across light & dark ocean themes
-/// - Calming blue tones reduce eye strain during extended use
 /// 
 /// **Color Architecture:**
 /// - **Surfaces**: Ocean depth layers (dark navy → deep blue → medium blue)
 /// - **Typography**: Blue-toned hierarchy (navy ink → blue-gray muted → light blue subtle)
-/// - **Brand**: Professional deep blue (#194D61) with medium blue accents
+/// - **Brand**: cyan #3FE0FF on dark, navy #054568 on light
 /// - **Semantic**: 5-state system (success, info, attention, warning, danger)
 /// 
 /// **Usage:**
@@ -64,43 +62,29 @@ class Ci extends ThemeExtension<Ci> {
   /// Sophisticated navy palette inspired by enterprise dashboards
   /// Refined blue tones for extended professional use
   static const darkTokens = Ci(
-    // Foundational surfaces - deep ocean layers
-    bg: Color(0xFF0C3B4D),           // Dark navy base - sophisticated depth
-    surface: Color(0xFF194D61),      // Deep blue surface - primary layer
-    sunken: Color(0xFF082F3D),       // Deeper navy - input wells & recessed
-    raised: Color(0xFF1F5569),       // Darker elevated blue - better contrast (was #236074)
-    
-    // Structural elements - refined blue-gray tones
-    line: Color(0xFF3D6B7D),         // Blue-gray borders - subtle separation
-    control: Color(0xFF6B9FB0),      // Medium blue - interactive controls
-    
-    // Typography hierarchy - optimal blue-on-dark contrast (WCAG AA)
-    ink: Color(0xFFF5F9FA),          // Near-white - maximum legibility (17.8:1)
-    muted: Color(0xFFD1D4D7),        // Light gray - secondary text (10.5:1)
-    subtle: Color(0xFFB5D8E4),       // Lighter blue - tertiary text (8.1:1 on raised)
-    
-    // Brand identity - bright accessible blue
-    brand: Color(0xFF95CDD9),        // Even brighter blue - WCAG AA (5.5:1 on raised)
-    brandSoft: Color(0xFF0A2E39),    // Darker blue - brand backgrounds
-    onBrand: Color(0xFF0A2832),      // Very dark on brand - strong contrast (5.8:1)
-    teal: Color(0xFF7BC0CF),         // Light teal - harmonious accent
-    
-    // Semantic colors - ocean-themed states
-    success: Color(0xFF10B981),      // Emerald - positive feedback
-    successSoft: Color(0xFF0A2E23),  // Deep emerald surface
-    
-    attn: Color(0xFFFBBF24),         // Amber - attention
-    attnSoft: Color(0xFF2E2510),     // Deep amber surface
-    
-    info: Color(0xFF95CDD9),         // Bright blue - matches brand
-    infoSoft: Color(0xFF0A2E39),     // Deep blue surface
-    
-    danger: Color(0xFFF87171),       // Red - urgent
-    dangerSoft: Color(0xFF2E0F14),   // Deep red surface
-    
-    warning: Color(0xFFFCD34D),      // Yellow - caution
-    warningSoft: Color(0xFF2E2510),  // Deep yellow surface
-    
+    bg: Color(0xFF02151F),
+    surface: Color(0xFF072B43),
+    sunken: Color(0xFF041C2B),
+    raised: Color(0xFF0A3A58),
+    line: Color(0xFF134B6E),
+    control: Color(0xFF5692AA),
+    ink: Color(0xFFEAF0F3),
+    muted: Color(0xFFA6B1B8),
+    subtle: Color(0xFF96A2AA),
+    brand: Color(0xFF3FE0FF),
+    brandSoft: Color(0xFF0A3A58),
+    onBrand: Color(0xFF04202E),
+    teal: Color(0xFF5692AA),
+    success: Color(0xFF4ADE80),
+    successSoft: Color(0xFF0E2A1B),
+    attn: Color(0xFFFF9F45),
+    attnSoft: Color(0xFF3A230C),
+    info: Color(0xFF6CB8FF),
+    infoSoft: Color(0xFF10263D),
+    danger: Color(0xFFFF5C6C),
+    dangerSoft: Color(0xFF3A1218),
+    warning: Color(0xFFFFC857),
+    warningSoft: Color(0xFF33290A),
     dark: true,
   );
 
@@ -108,43 +92,29 @@ class Ci extends ThemeExtension<Ci> {
   /// Clean, airy design with sophisticated blue-gray palette
   /// WCAG AA compliant with professional enterprise aesthetics
   static const lightTokens = Ci(
-    // Foundational surfaces - clean & spacious with blue undertones
-    bg: Color(0xFFF5F9FA),           // Very light blue-gray - gentle background
-    surface: Color(0xFFFFFFFF),      // Pure white - crisp cards & modals
-    sunken: Color(0xFFE8F4F7),       // Light blue tint - input wells with depth
-    raised: Color(0xFFFFFFFF),       // Elevated white - floating elements
-    
-    // Structural elements - blue-gray minimalism
-    line: Color(0xFFD1D4D7),         // Soft gray - gentle borders
-    control: Color(0xFF4A7A8A),      // Darker blue - interactive controls (WCAG AA)
-    
-    // Typography hierarchy - optimal dark-on-light readability (WCAG AA)
-    ink: Color(0xFF0C3B4D),          // Dark navy - primary text (12.8:1 on bg)
-    muted: Color(0xFF194D61),        // Deep blue - secondary text (8.4:1)
-    subtle: Color(0xFF2F5F72),       // Darker blue-gray - tertiary (5.8:1 on bg)
-    
-    // Brand identity - sophisticated ocean blue (WCAG AA compliant)
-    brand: Color(0xFF194D61),        // Deep blue - accessible primary (8.4:1 on white)
-    brandSoft: Color(0xFFE0EFF3),    // Very light blue - soft backgrounds
-    onBrand: Color(0xFFFFFFFF),      // White on brand - crisp contrast
-    teal: Color(0xFF0C3B4D),         // Dark navy - strong accent
-    
-    // Semantic colors - WCAG AA compliant with blue harmony
-    success: Color(0xFF047857),      // Emerald 700 - positive (5.21:1)
-    successSoft: Color(0xFFD1FAE5),  // Emerald 100 - light background
-    
-    attn: Color(0xFFB45309),         // Amber 700 - attention (5.84:1)
-    attnSoft: Color(0xFFFEF9C3),     // Amber 100 - warm background
-    
-    info: Color(0xFF194D61),         // Deep blue - matches brand
-    infoSoft: Color(0xFFE0EFF3),     // Light blue - info surface
-    
-    danger: Color(0xFFB91C1C),       // Red 700 - urgent (6.63:1)
-    dangerSoft: Color(0xFFFECDD3),   // Red 100 - danger surface
-    
-    warning: Color(0xFFA16207),      // Yellow 700 - caution (5.37:1)
-    warningSoft: Color(0xFFFEFCE8),  // Yellow 50 - warning surface
-    
+    bg: Color(0xFFF6F7F8),
+    surface: Color(0xFFFFFFFF),
+    sunken: Color(0xFFEEF0F2),
+    raised: Color(0xFFFFFFFF),
+    line: Color(0xFFDCE0E3),
+    control: Color(0xFFAAB3B8),
+    ink: Color(0xFF072B43),
+    muted: Color(0xFF464E53),
+    subtle: Color(0xFF626B70),
+    brand: Color(0xFF054568),
+    brandSoft: Color(0xFFE6EEF3),
+    onBrand: Color(0xFFFFFFFF),
+    teal: Color(0xFF0096C7),
+    success: Color(0xFF15803D),
+    successSoft: Color(0xFFDCFCE7),
+    attn: Color(0xFFB04A00),
+    attnSoft: Color(0xFFFDEEDF),
+    info: Color(0xFF1E63B8),
+    infoSoft: Color(0xFFE3EEFB),
+    danger: Color(0xFFC0262D),
+    dangerSoft: Color(0xFFFDE8EA),
+    warning: Color(0xFF8A5A00),
+    warningSoft: Color(0xFFFFF3D6),
     dark: false,
   );
 
@@ -160,9 +130,9 @@ extension CiX on BuildContext {
   TextTheme get tt => Theme.of(this).textTheme;
 }
 
-const kFont = 'Readex';
+const kFont = 'Tajawal';
 const kMono = 'FiraCode';
-const kDisplay = 'Poppins';
+const kDisplay = 'Tajawal';
 
 ThemeData buildTheme(Ci c) {
   final base = c.dark ? ThemeData.dark(useMaterial3: true) : ThemeData.light(useMaterial3: true);

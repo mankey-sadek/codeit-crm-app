@@ -148,37 +148,35 @@ class AnimDuration {
 class SectionColors {
   SectionColors._();
 
-  // Sales Section - Purple accent
-  static const Color salesPrimary = Color(0xFFA855F7); // Purple
-  static const Color salesSoft = Color(0xFFFAF5FF); // Light purple
+  /// ze space: one identity, so every section uses the brand colour (Mahmoud, 2026-12-18).
+  /// Cyan on dark, navy on light; set from the app root whenever the theme changes.
+  static bool dark = true;
 
-  // HR Section - Blue accent
-  static const Color hrPrimary = Color(0xFF3B82F6); // Blue
-  static const Color hrSoft = Color(0xFFEFF6FF); // Light blue
+  static Color get _brand => dark ? const Color(0xFF3FE0FF) : const Color(0xFF054568);
+  /// Text/icons on a brand-coloured fill.
+  static Color get on => dark ? const Color(0xFF04202E) : const Color(0xFFFFFFFF);
+  static Color get _soft => dark ? const Color(0xFF0A3A58) : const Color(0xFFE6EEF3);
 
-  // Tasks Section - Orange accent
-  static const Color tasksPrimary = Color(0xFFF97316); // Orange
-  static const Color tasksSoft = Color(0xFFFFF7ED); // Light orange
-
-  // Projects Section - Indigo accent
-  static const Color projectsPrimary = Color(0xFF6366F1); // Indigo
-  static const Color projectsSoft = Color(0xFFEEF2FF); // Light indigo
-
-  // Tickets Section - Pink accent
-  static const Color ticketsPrimary = Color(0xFFEC4899); // Pink
-  static const Color ticketsSoft = Color(0xFFFDF2F8); // Light pink
-
-  // Chat Section - Teal accent
-  static const Color chatPrimary = Color(0xFF14B8A6); // Teal
-  static const Color chatSoft = Color(0xFFF0FDFA); // Light teal
+  static Color get salesPrimary => _brand;
+  static Color get salesSoft => _soft;
+  static Color get hrPrimary => _brand;
+  static Color get hrSoft => _soft;
+  static Color get tasksPrimary => _brand;
+  static Color get tasksSoft => _soft;
+  static Color get projectsPrimary => _brand;
+  static Color get projectsSoft => _soft;
+  static Color get ticketsPrimary => _brand;
+  static Color get ticketsSoft => _soft;
+  static Color get chatPrimary => _brand;
+  static Color get chatSoft => _soft;
 
   // Aliases for shorter access (compatibility)
-  static const Color sales = salesPrimary;
-  static const Color hr = hrPrimary;
-  static const Color tasks = tasksPrimary;
-  static const Color projects = projectsPrimary;
-  static const Color tickets = ticketsPrimary;
-  static const Color chat = chatPrimary;
+  static Color get sales => _brand;
+  static Color get hr => _brand;
+  static Color get tasks => _brand;
+  static Color get projects => _brand;
+  static Color get tickets => _brand;
+  static Color get chat => _brand;
 }
 
 // ============================================================================

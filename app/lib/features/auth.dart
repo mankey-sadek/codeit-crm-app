@@ -311,15 +311,14 @@ class _PremiumLogoSection extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'code it CRM',
-                style: TextStyle(
-                  fontFamily: kDisplay,
-                  fontSize: isSmallScreen ? 17 : 19,
-                  fontWeight: FontWeight.w700,
-                  color: ci.ink,
-                  letterSpacing: -0.5,
-                ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                textDirection: TextDirection.ltr,
+                children: [
+                  CiWordmark(height: isSmallScreen ? 12 : 13),
+                  const SizedBox(width: 8),
+                  Text('CRM', style: TextStyle(fontFamily: kMono, fontSize: 12, color: ci.subtle)),
+                ],
               ),
               const SizedBox(height: 2),
               Text(
@@ -419,7 +418,7 @@ class _PremiumTerminalCard extends StatelessWidget {
                     ),
                   ),
                   TextSpan(
-                    text: 'login --team code-it',
+                    text: 'login --team ze-space',
                     style: mono(
                       context,
                       size: isSmallScreen ? 12.5 : 13.5,

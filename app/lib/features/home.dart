@@ -189,7 +189,7 @@ class HomeScreen extends StatelessWidget {
     if (t.l('next').isEmpty)
       const _PremiumEmptyState(
         icon: Icons.check_circle_rounded,
-        message: 'مفيش مهام مفتوحة 👌',
+        message: 'مفيش مهام مفتوحة',
         color: null,
       )
     else

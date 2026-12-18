@@ -235,7 +235,7 @@ class _PunchCardState extends State<PunchCard>
                   backgroundColor: canCheckOut
                       ? context.ci.ink
                       : SectionColors.hr,
-                  foregroundColor: Colors.white,
+                  foregroundColor: canCheckOut ? context.ci.bg : SectionColors.on,
                   elevation: 2,
                   shadowColor: (canCheckOut ? context.ci.ink : SectionColors.hr)
                       .withOpacity(0.4),

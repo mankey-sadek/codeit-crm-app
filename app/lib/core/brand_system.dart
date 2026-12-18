@@ -19,32 +19,32 @@ class BrandColors {
   BrandColors._();
 
   // Primary Brand Colors
-  static const Color primary = Color(0xFF06B6D4); // Cyan - main brand
-  static const Color primaryDark = Color(0xFF0891B2); // Darker cyan
-  static const Color primaryLight = Color(0xFF22D3EE); // Lighter cyan
+  static const Color primary = Color(0xFF3FE0FF); // ze space cyan - main brand
+  static const Color primaryDark = Color(0xFF054568); // ze space navy brand (light mode)
+  static const Color primaryLight = Color(0xFF9DCCDC); // ze space ice
 
   // Secondary Brand Colors
-  static const Color secondary = Color(0xFF0B1120); // Navy Deep
-  static const Color secondaryLight = Color(0xFF131B2E); // Lighter navy
+  static const Color secondary = Color(0xFF02151F); // ze space navy deep
+  static const Color secondaryLight = Color(0xFF072B43); // ze space navy surface
 
   // Accent Colors by Section
-  static const Color sales = Color(0xFFA855F7); // Purple
-  static const Color salesSoft = Color(0xFFFAF5FF);
+  static const Color sales = Color(0xFF3FE0FF); // ze space brand (one identity)
+  static const Color salesSoft = Color(0xFFE6EEF3);
 
-  static const Color hr = Color(0xFF3B82F6); // Blue
-  static const Color hrSoft = Color(0xFFEFF6FF);
+  static const Color hr = Color(0xFF3FE0FF); // ze space brand (one identity)
+  static const Color hrSoft = Color(0xFFE6EEF3);
 
-  static const Color tasks = Color(0xFFF97316); // Orange
-  static const Color tasksSoft = Color(0xFFFFF7ED);
+  static const Color tasks = Color(0xFF3FE0FF); // ze space brand (one identity)
+  static const Color tasksSoft = Color(0xFFE6EEF3);
 
-  static const Color projects = Color(0xFF6366F1); // Indigo
-  static const Color projectsSoft = Color(0xFFEEF2FF);
+  static const Color projects = Color(0xFF3FE0FF); // ze space brand (one identity)
+  static const Color projectsSoft = Color(0xFFE6EEF3);
 
-  static const Color tickets = Color(0xFFEC4899); // Pink
-  static const Color ticketsSoft = Color(0xFFFDF2F8);
+  static const Color tickets = Color(0xFF3FE0FF); // ze space brand (one identity)
+  static const Color ticketsSoft = Color(0xFFE6EEF3);
 
-  static const Color chat = Color(0xFF14B8A6); // Teal
-  static const Color chatSoft = Color(0xFFF0FDFA);
+  static const Color chat = Color(0xFF3FE0FF); // ze space brand (one identity)
+  static const Color chatSoft = Color(0xFFE6EEF3);
 
   // Status Colors
   static const Color success = Color(0xFF10B981); // Emerald
@@ -53,14 +53,14 @@ class BrandColors {
   static const Color info = Color(0xFF3B82F6); // Blue
 
   // Neutral Colors (Dark Mode)
-  static const Color darkBg = Color(0xFF0B1120);
-  static const Color darkSurface = Color(0xFF131B2E);
-  static const Color darkLine = Color(0xFF2D3E5C);
+  static const Color darkBg = Color(0xFF02151F);
+  static const Color darkSurface = Color(0xFF072B43);
+  static const Color darkLine = Color(0xFF134B6E);
 
   // Neutral Colors (Light Mode)
-  static const Color lightBg = Color(0xFFF1F5F9);
+  static const Color lightBg = Color(0xFFF6F7F8);
   static const Color lightSurface = Color(0xFFFFFFFF);
-  static const Color lightLine = Color(0xFFE2E8F0);
+  static const Color lightLine = Color(0xFFDCE0E3);
 }
 
 // ============================================================================
@@ -72,8 +72,8 @@ class BrandTypography {
   BrandTypography._();
 
   // Font Families
-  static const String primary = 'Readex'; // Body text
-  static const String display = 'Poppins'; // Headlines
+  static const String primary = 'Tajawal'; // Body text
+  static const String display = 'Tajawal'; // Headlines
   static const String mono = 'FiraCode'; // Code/Numbers
 
   // Font Sizes
