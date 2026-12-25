@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- status bar icon for push: the ze space arrow + star, white on transparent (Android tints it) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="556.8" android:viewportHeight="556.8">
+    <group android:translateY="50.76">
+        <path android:fillColor="#FFFFFFFF" android:pathData="M270.8,0L0,402.8L270.8,222.8ZM286,0L556.8,402.8L286,222.8Z"/>
+        <path android:fillColor="#FFFFFFFF" android:pathData="M278.4,319.28C299.84,373.68 291,364.16 341.4,387.28C291,410.4 299.84,400.88 278.4,455.28C257,400.88 265.8,410.4 215.4,387.28C265.8,364.16 257,373.68 278.4,319.28Z"/>
+    </group>
+</vector>
