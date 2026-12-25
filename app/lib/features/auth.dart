@@ -304,7 +304,7 @@ class _PremiumLogoSection extends StatelessWidget {
               ),
             ],
           ),
-          child: CiMark(size: isSmallScreen ? 28 : 32),
+          child: CiMark(size: isSmallScreen ? 23 : 26),
         ),
         const SizedBox(width: 14),
         Expanded(

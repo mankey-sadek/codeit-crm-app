@@ -1,11 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- status bar icon for push: the ze space planet + ring + square dot, white on transparent (Android tints it) -->
+<!-- status bar icon for push: the ze space arrow + star, white on transparent (Android tints it) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp" android:height="24dp" android:viewportWidth="84" android:viewportHeight="84">
-    <group android:translateX="3">
-        <path android:fillColor="#FFFFFFFF" android:pathData="M58.5,45.76C58.5,56.53 49.77,65.26 39,65.26C28.23,65.26 19.5,56.53 19.5,45.76C19.5,34.99 28.23,26.26 39,26.26C49.77,26.26 58.5,34.99 58.5,45.76Z"/>
-        <path android:strokeColor="#FFFFFFFF" android:strokeWidth="5.5" android:strokeLineCap="round" android:fillColor="#00000000"
-            android:pathData="M70.9036,34.8278C72.6144,39.8098 59.7082,48.7398 42.0926,54.7746C24.4676,60.8094 8.79781,61.6648 7.09641,56.6922C5.38561,51.7102 18.2918,42.7802 35.9074,36.7454C53.5324,30.7106 69.2022,29.8552 70.9036,34.8278Z"/>
-        <path android:fillColor="#FFFFFFFF" android:pathData="M64.83,1.66H74.5C75.57,1.66 76.44,2.53 76.44,3.6V13.27C76.44,14.34 75.57,15.21 74.5,15.21H64.83C63.76,15.21 62.9,14.34 62.9,13.27V3.6C62.9,2.53 63.76,1.66 64.83,1.66Z"/>
+    android:width="24dp" android:height="24dp" android:viewportWidth="556.8" android:viewportHeight="556.8">
+    <group android:translateY="50.76">
+        <path android:fillColor="#FFFFFFFF" android:pathData="M270.8,0L0,402.8L270.8,222.8ZM286,0L556.8,402.8L286,222.8Z"/>
+        <path android:fillColor="#FFFFFFFF" android:pathData="M278.4,319.28C299.84,373.68 291,364.16 341.4,387.28C291,410.4 299.84,400.88 278.4,455.28C257,400.88 265.8,410.4 215.4,387.28C265.8,364.16 257,373.68 278.4,319.28Z"/>
     </group>
 </vector>
