@@ -7,8 +7,8 @@ import '../core/theme.dart';
 
 /* ------------------------------------------------------------------ brand */
 
-/// The ze space mark (planet with a ring and the square dot), drawn so it takes the theme's colours.
-/// [size] is the height; the mark is a little narrower than tall (78 x 84).
+/// The ze space mark (two arrow blades and a four-point star), drawn so it takes the theme's colours.
+/// [size] is the height; the mark is wider than tall (556.8 x 455.28).
 class CiMark extends StatelessWidget {
   const CiMark({super.key, this.size = 28, this.ink, this.dot});
   final double size;
@@ -17,47 +17,45 @@ class CiMark extends StatelessWidget {
   Widget build(BuildContext context) {
     final ci = context.ci;
     return CustomPaint(
-      size: Size(size * 78 / 84, size),
-      painter: _MarkPainter(ink ?? ci.ink, dot ?? (ci.dark ? ci.brand : ci.teal)),
+      size: Size(size * 556.8 / 455.28, size),
+      painter: _MarkPainter(ink ?? ci.ink, dot ?? const Color(0xFF3FE0FF)),
     );
   }
 }
 
 class _MarkPainter extends CustomPainter {
-  _MarkPainter(this.planet, this.ring);
-  final Color planet, ring;
+  _MarkPainter(this.blades, this.star);
+  final Color blades, star;
   @override
   void paint(Canvas c, Size s) {
-    // viewBox 0 0 78 84 (ze space Figma, "Mark")
-    final k = s.height / 84;
+    // viewBox 0 0 556.8 455.28 (ze space brand, zespace-icon.svg)
+    final k = s.height / 455.28;
     c.save();
-    c.translate((s.width - 78 * k) / 2, 0);
+    c.translate((s.width - 556.8 * k) / 2, 0);
     c.scale(k);
-    final stroke = Paint()
-      ..color = ring
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 4.68
-      ..strokeCap = StrokeCap.round;
-    final back = Path()
-      ..moveTo(70.9, 34.83)
-      ..cubicTo(72.61, 39.81, 59.71, 48.74, 42.09, 54.77)
-      ..cubicTo(24.47, 60.81, 8.8, 61.66, 7.1, 56.69)
-      ..cubicTo(5.39, 51.71, 18.29, 42.78, 35.91, 36.75)
-      ..cubicTo(53.53, 30.71, 69.2, 29.86, 70.9, 34.83)
+    final arrows = Path()
+      ..moveTo(270.8, 0)
+      ..lineTo(0, 402.8)
+      ..lineTo(270.8, 222.8)
+      ..close()
+      ..moveTo(286, 0)
+      ..lineTo(556.8, 402.8)
+      ..lineTo(286, 222.8)
       ..close();
-    c.drawPath(back, stroke);
-    c.drawCircle(const Offset(39, 45.76), 19.5, Paint()..color = planet);
-    final front = Path()
-      ..moveTo(70.9, 34.83)
-      ..cubicTo(72.62, 39.81, 59.71, 48.74, 42.09, 54.78)
-      ..cubicTo(24.47, 60.81, 8.8, 61.67, 7.1, 56.7);
-    c.drawPath(front, stroke);
-    c.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(62.9, 1.66, 13.54, 13.54), const Radius.circular(1.94)), Paint()..color = ring);
+    c.drawPath(arrows, Paint()..color = blades);
+    final st = Path()
+      ..moveTo(278.4, 319.28)
+      ..cubicTo(299.84, 373.68, 291, 364.16, 341.4, 387.28)
+      ..cubicTo(291, 410.4, 299.84, 400.88, 278.4, 455.28)
+      ..cubicTo(257, 400.88, 265.8, 410.4, 215.4, 387.28)
+      ..cubicTo(265.8, 364.16, 257, 373.68, 278.4, 319.28)
+      ..close();
+    c.drawPath(st, Paint()..color = star);
     c.restore();
   }
 
   @override
-  bool shouldRepaint(_MarkPainter o) => o.planet != planet || o.ring != ring;
+  bool shouldRepaint(_MarkPainter o) => o.blades != blades || o.star != star;
 }
 
 /// The "ZE SPACE" wordmark (custom Blade lettering, viewBox 192.8 x 20). [height] is the letter height.
@@ -143,7 +141,7 @@ class CiLogo extends StatelessWidget {
   Widget build(BuildContext context) => Directionality(
         textDirection: TextDirection.ltr,
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          CiMark(size: height),
+          CiMark(size: height * .85),
           SizedBox(width: height * .3),
           CiWordmark(height: height * .4),
         ]),
