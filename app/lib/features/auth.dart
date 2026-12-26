@@ -1156,12 +1156,12 @@ class _ZeSpaceLogoPainter extends CustomPainter {
 
     // Define colors based on theme
     final triangleLeftColor = isDark 
-        ? const Color(0xFFECF1F5)  // Very light gray
-        : Colors.white;              // Pure white for light mode
+        ? Colors.white                  // Pure white for dark mode
+        : Colors.white;                 // Pure white for light mode
     
     final triangleRightColor = isDark 
-        ? const Color(0xFFE0E8ED)  // Slightly darker gray
-        : const Color(0xFFF5F5F5);   // Very light gray for 3D effect
+        ? const Color(0xFFF5F5F5)      // Very light gray for 3D
+        : const Color(0xFFF5F5F5);     // Very light gray for 3D
 
     // Triangle geometry - sharp angles, narrow gap
     final top = size.height * 0.18;           // Start higher
