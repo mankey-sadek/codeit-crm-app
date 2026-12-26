@@ -987,17 +987,17 @@ class _ZeSpaceLogoPainter extends CustomPainter {
 
     // Define colors based on theme
     // Light mode: Navy blue (dark)
-    // Dark mode: Light gray (semi-transparent white)
+    // Dark mode: Very light gray (almost white, subtle)
     final triangleLeftColor = isDark 
-        ? const Color(0xFFE8EEF2)  // Very light gray-blue
+        ? const Color(0xFFECF1F5)  // Very light gray (lighter)
         : const Color(0xFF0A2540);  // Navy blue
     
     final triangleRightColor = isDark 
-        ? const Color(0xFFD4DCE3)  // Slightly darker gray
+        ? const Color(0xFFE0E8ED)  // Slightly darker gray (lighter)
         : const Color(0xFF0D3A5C);  // Darker navy
     
     final dividerColor = isDark 
-        ? const Color(0xFFC0CAD4)  // Medium gray
+        ? const Color(0xFFD5DFE6)  // Light gray (lighter)
         : const Color(0xFF1A4D6E);  // Navy
 
     // Triangle dimensions - taller and open at bottom
