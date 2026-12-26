@@ -1155,31 +1155,30 @@ class _ZeSpaceLogoPainter extends CustomPainter {
     final centerY = size.height / 2;
 
     // Define colors based on theme
-    // Light mode: Navy blue (dark)
-    // Dark mode: Very light gray (almost white, subtle)
     final triangleLeftColor = isDark 
-        ? const Color(0xFFECF1F5)  // Very light gray (lighter)
+        ? const Color(0xFFECF1F5)  // Very light gray
         : const Color(0xFF0A2540);  // Navy blue
     
     final triangleRightColor = isDark 
-        ? const Color(0xFFE0E8ED)  // Slightly darker gray (lighter)
+        ? const Color(0xFFE0E8ED)  // Slightly darker gray
         : const Color(0xFF0D3A5C);  // Darker navy
     
     final dividerColor = isDark 
-        ? const Color(0xFFD5DFE6)  // Light gray (lighter)
+        ? const Color(0xFFD5DFE6)  // Light gray
         : const Color(0xFF1A4D6E);  // Navy
 
-    // Triangle dimensions - taller and open at bottom
-    final top = size.height * 0.08;
-    final bottom = size.height * 0.75;  // Extended down
-    final leftX = size.width * 0.08;    // Wider wings
+    // Triangle dimensions with gap in middle
+    final top = size.height * 0.12;
+    final bottom = size.height * 0.75;
+    final leftX = size.width * 0.08;
     final rightX = size.width * 0.92;
+    final gapWidth = size.width * 0.08; // Gap between triangles
 
-    // Left part of triangle (wing)
+    // Left triangle (wing)
     final leftPath = Path();
-    leftPath.moveTo(centerX, top);
+    leftPath.moveTo(centerX - gapWidth / 2, top);
     leftPath.lineTo(leftX, bottom);
-    leftPath.lineTo(centerX, bottom);
+    leftPath.lineTo(centerX - gapWidth / 2, bottom);
     leftPath.close();
 
     final leftPaint = Paint()
@@ -1188,10 +1187,10 @@ class _ZeSpaceLogoPainter extends CustomPainter {
 
     canvas.drawPath(leftPath, leftPaint);
 
-    // Right part of triangle (wing)
+    // Right triangle (wing)
     final rightPath = Path();
-    rightPath.moveTo(centerX, top);
-    rightPath.lineTo(centerX, bottom);
+    rightPath.moveTo(centerX + gapWidth / 2, top);
+    rightPath.lineTo(centerX + gapWidth / 2, bottom);
     rightPath.lineTo(rightX, bottom);
     rightPath.close();
 
@@ -1201,43 +1200,76 @@ class _ZeSpaceLogoPainter extends CustomPainter {
 
     canvas.drawPath(rightPath, rightPaint);
 
-    // Draw center divider line
+    // Draw center divider lines (from top to gap)
     final dividerPaint = Paint()
       ..color = dividerColor
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.8;
 
+    // Left divider line
     canvas.drawLine(
-      Offset(centerX, top),
-      Offset(centerX, bottom),
+      Offset(centerX - gapWidth / 2, top),
+      Offset(centerX - gapWidth / 2, centerY - size.height * 0.15),
       dividerPaint,
     );
 
-    // Draw 4-pointed star BELOW triangle
-    final starCenterY = size.height * 0.85;  // Below the triangle
-    final starSize = size.width * 0.18;      // Slightly larger
-
-    // Draw glow effect behind star
-    final glowPaint = Paint()
-      ..color = starColor.withOpacity(0.4)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14);
-
-    canvas.drawCircle(
-      Offset(centerX, starCenterY),
-      size.width * 0.24,
-      glowPaint,
+    // Right divider line
+    canvas.drawLine(
+      Offset(centerX + gapWidth / 2, top),
+      Offset(centerX + gapWidth / 2, centerY - size.height * 0.15),
+      dividerPaint,
     );
 
-    // Draw outer glow (softer)
+    // ===== STAR WITH GLOWING CIRCLE IN CENTER =====
+    
+    final starCenterY = centerY;
+    
+    // Draw outer glow (softest, widest)
     final outerGlowPaint = Paint()
-      ..color = starColor.withOpacity(0.2)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 22);
+      ..color = starColor.withOpacity(0.15)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 28);
 
     canvas.drawCircle(
       Offset(centerX, starCenterY),
-      size.width * 0.32,
+      size.width * 0.35,
       outerGlowPaint,
     );
+
+    // Draw middle glow
+    final middleGlowPaint = Paint()
+      ..color = starColor.withOpacity(0.3)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 18);
+
+    canvas.drawCircle(
+      Offset(centerX, starCenterY),
+      size.width * 0.26,
+      middleGlowPaint,
+    );
+
+    // Draw inner glow (brightest)
+    final innerGlowPaint = Paint()
+      ..color = starColor.withOpacity(0.5)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12);
+
+    canvas.drawCircle(
+      Offset(centerX, starCenterY),
+      size.width * 0.2,
+      innerGlowPaint,
+    );
+
+    // Draw glowing circle background
+    final circlePaint = Paint()
+      ..color = starColor.withOpacity(0.25)
+      ..style = PaintingStyle.fill;
+
+    canvas.drawCircle(
+      Offset(centerX, starCenterY),
+      size.width * 0.16,
+      circlePaint,
+    );
+
+    // Draw 4-pointed star
+    final starSize = size.width * 0.14;
 
     final starPaint = Paint()
       ..color = starColor
