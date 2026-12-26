@@ -306,7 +306,11 @@ class _PremiumLogoSection extends StatelessWidget {
               ),
             ],
           ),
-          child: _ZeSpaceLogo(size: isSmallScreen ? 28 : 32, color: ci.brand),
+          child: _ZeSpaceLogo(
+            size: isSmallScreen ? 28 : 32,
+            starColor: ci.brand,
+            isDark: ci.dark,
+          ),
         ),
         const SizedBox(width: 14),
         Expanded(
@@ -949,32 +953,46 @@ class _PremiumFooter extends StatelessWidget {
 
 class _ZeSpaceLogo extends StatelessWidget {
   final double size;
-  final Color color;
+  final Color starColor;
+  final bool isDark;
 
-  const _ZeSpaceLogo({required this.size, required this.color});
+  const _ZeSpaceLogo({
+    required this.size,
+    required this.starColor,
+    required this.isDark,
+  });
 
   @override
   Widget build(BuildContext context) {
     return CustomPaint(
       size: Size(size, size),
-      painter: _ZeSpaceLogoPainter(color: color),
+      painter: _ZeSpaceLogoPainter(
+        starColor: starColor,
+        isDark: isDark,
+      ),
     );
   }
 }
 
 class _ZeSpaceLogoPainter extends CustomPainter {
-  final Color color;
+  final Color starColor;
+  final bool isDark;
 
-  _ZeSpaceLogoPainter({required this.color});
+  _ZeSpaceLogoPainter({required this.starColor, required this.isDark});
 
   @override
   void paint(Canvas canvas, Size size) {
     final centerX = size.width / 2;
     final centerY = size.height / 2;
 
+    // Define colors based on theme
+    final triangleLeftColor = isDark ? Colors.white : const Color(0xFF0A2540);
+    final triangleRightColor = isDark ? const Color(0xFFF5F5F5) : const Color(0xFF0D3A5C);
+    final dividerColor = isDark ? const Color(0xFFE0E0E0) : const Color(0xFF1A4D6E);
+
     // Draw glow effect behind star
     final glowPaint = Paint()
-      ..color = color.withOpacity(0.4)
+      ..color = starColor.withOpacity(0.4)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12);
 
     canvas.drawCircle(
@@ -985,7 +1003,7 @@ class _ZeSpaceLogoPainter extends CustomPainter {
 
     // Draw outer glow (softer)
     final outerGlowPaint = Paint()
-      ..color = color.withOpacity(0.2)
+      ..color = starColor.withOpacity(0.2)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 20);
 
     canvas.drawCircle(
@@ -994,39 +1012,41 @@ class _ZeSpaceLogoPainter extends CustomPainter {
       outerGlowPaint,
     );
 
-    // Draw white triangle (3D effect with two parts)
-    final trianglePaint = Paint()
-      ..color = Colors.white
-      ..style = PaintingStyle.fill;
-
+    // Triangle dimensions
     final top = size.height * 0.12;
     final bottom = centerY + size.height * 0.08;
     final leftX = size.width * 0.15;
     final rightX = size.width * 0.85;
 
-    // Left part of triangle (lighter)
+    // Left part of triangle
     final leftPath = Path();
     leftPath.moveTo(centerX, top);
     leftPath.lineTo(leftX, bottom);
     leftPath.lineTo(centerX, bottom);
     leftPath.close();
-    canvas.drawPath(leftPath, trianglePaint);
 
-    // Right part of triangle (slightly darker for 3D effect)
-    final rightPaint = Paint()
-      ..color = const Color(0xFFF5F5F5)
+    final leftPaint = Paint()
+      ..color = triangleLeftColor
       ..style = PaintingStyle.fill;
 
+    canvas.drawPath(leftPath, leftPaint);
+
+    // Right part of triangle (slightly darker for 3D effect)
     final rightPath = Path();
     rightPath.moveTo(centerX, top);
     rightPath.lineTo(centerX, bottom);
     rightPath.lineTo(rightX, bottom);
     rightPath.close();
+
+    final rightPaint = Paint()
+      ..color = triangleRightColor
+      ..style = PaintingStyle.fill;
+
     canvas.drawPath(rightPath, rightPaint);
 
     // Draw center divider line
     final dividerPaint = Paint()
-      ..color = const Color(0xFFE0E0E0)
+      ..color = dividerColor
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5;
 
@@ -1041,7 +1061,7 @@ class _ZeSpaceLogoPainter extends CustomPainter {
     final starSize = size.width * 0.16;
 
     final starPaint = Paint()
-      ..color = color
+      ..color = starColor
       ..style = PaintingStyle.fill;
 
     final starPath = _create4PointStar(centerX, starCenterY, starSize);
