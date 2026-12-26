@@ -1000,35 +1000,13 @@ class _ZeSpaceLogoPainter extends CustomPainter {
         ? const Color(0xFFC0CAD4)  // Medium gray
         : const Color(0xFF1A4D6E);  // Navy
 
-    // Draw glow effect behind star
-    final glowPaint = Paint()
-      ..color = starColor.withOpacity(0.4)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12);
+    // Triangle dimensions - taller and open at bottom
+    final top = size.height * 0.08;
+    final bottom = size.height * 0.75;  // Extended down
+    final leftX = size.width * 0.08;    // Wider wings
+    final rightX = size.width * 0.92;
 
-    canvas.drawCircle(
-      Offset(centerX, centerY + size.height * 0.08),
-      size.width * 0.22,
-      glowPaint,
-    );
-
-    // Draw outer glow (softer)
-    final outerGlowPaint = Paint()
-      ..color = starColor.withOpacity(0.2)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 20);
-
-    canvas.drawCircle(
-      Offset(centerX, centerY + size.height * 0.08),
-      size.width * 0.3,
-      outerGlowPaint,
-    );
-
-    // Triangle dimensions
-    final top = size.height * 0.12;
-    final bottom = centerY + size.height * 0.08;
-    final leftX = size.width * 0.15;
-    final rightX = size.width * 0.85;
-
-    // Left part of triangle
+    // Left part of triangle (wing)
     final leftPath = Path();
     leftPath.moveTo(centerX, top);
     leftPath.lineTo(leftX, bottom);
@@ -1041,7 +1019,7 @@ class _ZeSpaceLogoPainter extends CustomPainter {
 
     canvas.drawPath(leftPath, leftPaint);
 
-    // Right part of triangle (slightly darker for 3D effect)
+    // Right part of triangle (wing)
     final rightPath = Path();
     rightPath.moveTo(centerX, top);
     rightPath.lineTo(centerX, bottom);
@@ -1058,7 +1036,7 @@ class _ZeSpaceLogoPainter extends CustomPainter {
     final dividerPaint = Paint()
       ..color = dividerColor
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5;
+      ..strokeWidth = 1.8;
 
     canvas.drawLine(
       Offset(centerX, top),
@@ -1066,9 +1044,31 @@ class _ZeSpaceLogoPainter extends CustomPainter {
       dividerPaint,
     );
 
-    // Draw 4-pointed star (cyan/blue)
-    final starCenterY = centerY + size.height * 0.08;
-    final starSize = size.width * 0.16;
+    // Draw 4-pointed star BELOW triangle
+    final starCenterY = size.height * 0.85;  // Below the triangle
+    final starSize = size.width * 0.18;      // Slightly larger
+
+    // Draw glow effect behind star
+    final glowPaint = Paint()
+      ..color = starColor.withOpacity(0.4)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14);
+
+    canvas.drawCircle(
+      Offset(centerX, starCenterY),
+      size.width * 0.24,
+      glowPaint,
+    );
+
+    // Draw outer glow (softer)
+    final outerGlowPaint = Paint()
+      ..color = starColor.withOpacity(0.2)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 22);
+
+    canvas.drawCircle(
+      Offset(centerX, starCenterY),
+      size.width * 0.32,
+      outerGlowPaint,
+    );
 
     final starPaint = Paint()
       ..color = starColor
