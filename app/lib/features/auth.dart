@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/api.dart';
@@ -304,7 +306,7 @@ class _PremiumLogoSection extends StatelessWidget {
               ),
             ],
           ),
-          child: CiMark(size: isSmallScreen ? 28 : 32),
+          child: _ZeSpaceLogo(size: isSmallScreen ? 28 : 32, color: ci.brand),
         ),
         const SizedBox(width: 14),
         Expanded(
@@ -312,7 +314,7 @@ class _PremiumLogoSection extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'code it CRM',
+                'ZE SPACE',
                 style: TextStyle(
                   fontFamily: kDisplay,
                   fontSize: isSmallScreen ? 17 : 19,
@@ -323,7 +325,7 @@ class _PremiumLogoSection extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                'crm.coditvision.com',
+                'crm.zespace.com',
                 style: mono(
                   context,
                   size: isSmallScreen ? 10.5 : 11.5,
@@ -419,7 +421,7 @@ class _PremiumTerminalCard extends StatelessWidget {
                     ),
                   ),
                   TextSpan(
-                    text: 'login --team code-it',
+                    text: 'login --team ze-space',
                     style: mono(
                       context,
                       size: isSmallScreen ? 12.5 : 13.5,
@@ -939,4 +941,89 @@ class _PremiumFooter extends StatelessWidget {
       ),
     );
   }
+}
+
+// ============================================================================
+// ZE SPACE Logo Widget
+// ============================================================================
+
+class _ZeSpaceLogo extends StatelessWidget {
+  final double size;
+  final Color color;
+
+  const _ZeSpaceLogo({required this.size, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      size: Size(size, size),
+      painter: _ZeSpaceLogoPainter(color: color),
+    );
+  }
+}
+
+class _ZeSpaceLogoPainter extends CustomPainter {
+  final Color color;
+
+  _ZeSpaceLogoPainter({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.fill;
+
+    // Draw triangle (pointing up)
+    final trianglePath = Path();
+    final centerX = size.width / 2;
+    final top = size.height * 0.15;
+    final bottom = size.height * 0.85;
+    final leftX = size.width * 0.2;
+    final rightX = size.width * 0.8;
+
+    trianglePath.moveTo(centerX, top); // Top point
+    trianglePath.lineTo(leftX, bottom); // Bottom left
+    trianglePath.lineTo(rightX, bottom); // Bottom right
+    trianglePath.close();
+
+    canvas.drawPath(trianglePath, paint);
+
+    // Draw star (blue/brand color) in center
+    final starPaint = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill;
+
+    final starCenterX = centerX;
+    final starCenterY = size.height * 0.52;
+    final starSize = size.width * 0.18;
+
+    final starPath = _createStarPath(starCenterX, starCenterY, starSize);
+    canvas.drawPath(starPath, starPaint);
+  }
+
+  Path _createStarPath(double centerX, double centerY, double size) {
+    final path = Path();
+    final outerRadius = size;
+    final innerRadius = size * 0.4;
+    final points = 4;
+
+    for (var i = 0; i < points * 2; i++) {
+      final angle = (i * pi) / points - pi / 2;
+      final radius = i.isEven ? outerRadius : innerRadius;
+      final x = centerX + radius * cos(angle);
+      final y = centerY + radius * sin(angle);
+
+      if (i == 0) {
+        path.moveTo(x, y);
+      } else {
+        path.lineTo(x, y);
+      }
+    }
+
+    path.close();
+    return path;
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
