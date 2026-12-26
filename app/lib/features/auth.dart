@@ -108,8 +108,8 @@ class _LoginScreenState extends State<LoginScreen>
 
                           SizedBox(height: isSmallScreen ? 32 : 44),
 
-                          // Premium Terminal Card
-                          _PremiumTerminalCard(
+                          // User Type Selection (Client vs Team)
+                          _UserTypeSelector(
                             ci: ci,
                             isSmallScreen: isSmallScreen,
                           ),
@@ -459,6 +459,191 @@ class _PremiumTerminalCard extends StatelessWidget {
   }
 }
 
+// ============================================================================
+// User Type Selector (Client vs Team)
+// ============================================================================
+
+class _UserTypeSelector extends StatefulWidget {
+  final Ci ci;
+  final bool isSmallScreen;
+
+  const _UserTypeSelector({required this.ci, required this.isSmallScreen});
+
+  @override
+  State<_UserTypeSelector> createState() => _UserTypeSelectorState();
+}
+
+class _UserTypeSelectorState extends State<_UserTypeSelector> {
+  bool isClient = false; // false = Team member, true = Client
+
+  @override
+  Widget build(BuildContext context) {
+    final ci = widget.ci;
+    final isSmallScreen = widget.isSmallScreen;
+
+    return Column(
+      children: [
+        // Toggle buttons
+        Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                ci.sunken.withOpacity(0.4),
+                ci.sunken.withOpacity(0.2),
+              ],
+            ),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: ci.line.withOpacity(0.5), width: 1),
+          ),
+          padding: const EdgeInsets.all(6),
+          child: Row(
+            children: [
+              Expanded(
+                child: _UserTypeButton(
+                  ci: ci,
+                  label: 'أنا من فريق ze space',
+                  isSelected: !isClient,
+                  onTap: () => setState(() => isClient = false),
+                  isSmallScreen: isSmallScreen,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _UserTypeButton(
+                  ci: ci,
+                  label: 'أنا عميل',
+                  isSelected: isClient,
+                  onTap: () => setState(() => isClient = true),
+                  isSmallScreen: isSmallScreen,
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        // Client info message
+        AnimatedSize(
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOut,
+          child: isClient
+              ? Padding(
+                  padding: const EdgeInsets.only(top: 16),
+                  child: Container(
+                    padding: EdgeInsets.all(isSmallScreen ? 12 : 14),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          ci.brandSoft.withOpacity(0.3),
+                          ci.brandSoft.withOpacity(0.15),
+                        ],
+                      ),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: ci.brand.withOpacity(0.2),
+                        width: 1,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            gradient: RadialGradient(
+                              colors: [
+                                ci.brand.withOpacity(0.2),
+                                ci.brand.withOpacity(0.1),
+                              ],
+                            ),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.info_outline_rounded,
+                            size: 18,
+                            color: ci.brand,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            'ستنتقل إلى بوابة الدعم: مشاريعك، وتذاكرك، وفواتيرك، وساعات الدعم.',
+                            style: context.tt.bodySmall?.copyWith(
+                              color: ci.ink,
+                              height: 1.5,
+                              fontSize: isSmallScreen ? 12 : 13,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              : const SizedBox.shrink(),
+        ),
+      ],
+    );
+  }
+}
+
+class _UserTypeButton extends StatelessWidget {
+  final Ci ci;
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+  final bool isSmallScreen;
+
+  const _UserTypeButton({
+    required this.ci,
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+    required this.isSmallScreen,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOut,
+        padding: EdgeInsets.symmetric(
+          vertical: isSmallScreen ? 12 : 14,
+          horizontal: isSmallScreen ? 12 : 16,
+        ),
+        decoration: BoxDecoration(
+          gradient: isSelected
+              ? LinearGradient(
+                  colors: [ci.brand, ci.brand.withOpacity(0.85)],
+                )
+              : null,
+          color: isSelected ? null : Colors.transparent,
+          borderRadius: BorderRadius.circular(10),
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: ci.brand.withOpacity(0.3),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ]
+              : null,
+        ),
+        child: Text(
+          label,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: isSmallScreen ? 13 : 14,
+            fontWeight: FontWeight.w700,
+            color: isSelected ? ci.onBrand : ci.muted,
+            letterSpacing: -0.2,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _PremiumWelcomeText extends StatelessWidget {
   final Ci ci;
   final bool isSmallScreen;
@@ -469,36 +654,20 @@ class _PremiumWelcomeText extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text.rich(
-          TextSpan(
-            style: TextStyle(
-              fontFamily: kDisplay,
-              fontSize: isSmallScreen ? 24 : 30,
-              fontWeight: FontWeight.w900,
-              height: 1.3,
-              letterSpacing: -0.8,
-            ),
-            children: [
-              const TextSpan(text: 'أهلاً بيك.\nسجّل دخولك '),
-              TextSpan(
-                text: 'وكمّل شغلك',
-                style: TextStyle(
-                  color: ci.brand,
-                  shadows: [
-                    Shadow(
-                      color: ci.brand.withOpacity(0.3),
-                      blurRadius: 12,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+        Text(
+          'سجّل الدخول إلى حسابك',
+          style: TextStyle(
+            fontFamily: kDisplay,
+            fontSize: isSmallScreen ? 24 : 30,
+            fontWeight: FontWeight.w900,
+            height: 1.3,
+            letterSpacing: -0.8,
+            color: ci.ink,
           ),
         ),
         const SizedBox(height: 12),
         Text(
-          'نفس الإيميل وكلمة السر بتوع الـ CRM على الويب.',
+          'بوابة دخول واحدة للجميع، ونوجّهك إلى المكان الصحيح.',
           style: context.tt.bodyMedium!.copyWith(
             color: ci.muted,
             height: 1.6,
@@ -871,7 +1040,7 @@ class _PremiumSubmitButton extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        'دخول',
+                        'تسجيل الدخول',
                         style: TextStyle(
                           fontSize: isSmallScreen ? 16 : 17,
                           fontWeight: FontWeight.w700,
@@ -932,7 +1101,7 @@ class _PremiumFooter extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              'نسيت كلمة السر؟ كلّم مدير النظام.',
+              'لست عميلًا بعد؟ تواصل معنا لنبدأ مشروعك',
               style: context.tt.bodySmall?.copyWith(
                 color: ci.muted,
                 height: 1.5,
