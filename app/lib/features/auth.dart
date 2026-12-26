@@ -969,58 +969,116 @@ class _ZeSpaceLogoPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()
+    final centerX = size.width / 2;
+    final centerY = size.height / 2;
+
+    // Draw glow effect behind star
+    final glowPaint = Paint()
+      ..color = color.withOpacity(0.4)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12);
+
+    canvas.drawCircle(
+      Offset(centerX, centerY + size.height * 0.08),
+      size.width * 0.22,
+      glowPaint,
+    );
+
+    // Draw outer glow (softer)
+    final outerGlowPaint = Paint()
+      ..color = color.withOpacity(0.2)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 20);
+
+    canvas.drawCircle(
+      Offset(centerX, centerY + size.height * 0.08),
+      size.width * 0.3,
+      outerGlowPaint,
+    );
+
+    // Draw white triangle (3D effect with two parts)
+    final trianglePaint = Paint()
       ..color = Colors.white
       ..style = PaintingStyle.fill;
 
-    // Draw triangle (pointing up)
-    final trianglePath = Path();
-    final centerX = size.width / 2;
-    final top = size.height * 0.15;
-    final bottom = size.height * 0.85;
-    final leftX = size.width * 0.2;
-    final rightX = size.width * 0.8;
+    final top = size.height * 0.12;
+    final bottom = centerY + size.height * 0.08;
+    final leftX = size.width * 0.15;
+    final rightX = size.width * 0.85;
 
-    trianglePath.moveTo(centerX, top); // Top point
-    trianglePath.lineTo(leftX, bottom); // Bottom left
-    trianglePath.lineTo(rightX, bottom); // Bottom right
-    trianglePath.close();
+    // Left part of triangle (lighter)
+    final leftPath = Path();
+    leftPath.moveTo(centerX, top);
+    leftPath.lineTo(leftX, bottom);
+    leftPath.lineTo(centerX, bottom);
+    leftPath.close();
+    canvas.drawPath(leftPath, trianglePaint);
 
-    canvas.drawPath(trianglePath, paint);
+    // Right part of triangle (slightly darker for 3D effect)
+    final rightPaint = Paint()
+      ..color = const Color(0xFFF5F5F5)
+      ..style = PaintingStyle.fill;
 
-    // Draw star (blue/brand color) in center
+    final rightPath = Path();
+    rightPath.moveTo(centerX, top);
+    rightPath.lineTo(centerX, bottom);
+    rightPath.lineTo(rightX, bottom);
+    rightPath.close();
+    canvas.drawPath(rightPath, rightPaint);
+
+    // Draw center divider line
+    final dividerPaint = Paint()
+      ..color = const Color(0xFFE0E0E0)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+
+    canvas.drawLine(
+      Offset(centerX, top),
+      Offset(centerX, bottom),
+      dividerPaint,
+    );
+
+    // Draw 4-pointed star (cyan/blue)
+    final starCenterY = centerY + size.height * 0.08;
+    final starSize = size.width * 0.16;
+
     final starPaint = Paint()
       ..color = color
       ..style = PaintingStyle.fill;
 
-    final starCenterX = centerX;
-    final starCenterY = size.height * 0.52;
-    final starSize = size.width * 0.18;
-
-    final starPath = _createStarPath(starCenterX, starCenterY, starSize);
+    final starPath = _create4PointStar(centerX, starCenterY, starSize);
     canvas.drawPath(starPath, starPaint);
   }
 
-  Path _createStarPath(double centerX, double centerY, double size) {
+  Path _create4PointStar(double centerX, double centerY, double size) {
     final path = Path();
     final outerRadius = size;
-    final innerRadius = size * 0.4;
-    final points = 4;
+    final innerRadius = size * 0.38;
 
-    for (var i = 0; i < points * 2; i++) {
-      final angle = (i * pi) / points - pi / 2;
-      final radius = i.isEven ? outerRadius : innerRadius;
-      final x = centerX + radius * cos(angle);
-      final y = centerY + radius * sin(angle);
+    // Create 4-pointed star (diamond shape with pointed ends)
+    final points = [
+      // Top point
+      Offset(centerX, centerY - outerRadius),
+      // Top-right inner
+      Offset(centerX + innerRadius * 0.4, centerY - innerRadius * 0.4),
+      // Right point
+      Offset(centerX + outerRadius, centerY),
+      // Bottom-right inner
+      Offset(centerX + innerRadius * 0.4, centerY + innerRadius * 0.4),
+      // Bottom point
+      Offset(centerX, centerY + outerRadius),
+      // Bottom-left inner
+      Offset(centerX - innerRadius * 0.4, centerY + innerRadius * 0.4),
+      // Left point
+      Offset(centerX - outerRadius, centerY),
+      // Top-left inner
+      Offset(centerX - innerRadius * 0.4, centerY - innerRadius * 0.4),
+    ];
 
-      if (i == 0) {
-        path.moveTo(x, y);
-      } else {
-        path.lineTo(x, y);
-      }
+    path.moveTo(points[0].dx, points[0].dy);
+    for (var i = 1; i < points.length; i++) {
+      path.lineTo(points[i].dx, points[i].dy);
     }
-
     path.close();
+
     return path;
   }
 
