@@ -986,9 +986,19 @@ class _ZeSpaceLogoPainter extends CustomPainter {
     final centerY = size.height / 2;
 
     // Define colors based on theme
-    final triangleLeftColor = isDark ? Colors.white : const Color(0xFF0A2540);
-    final triangleRightColor = isDark ? const Color(0xFFF5F5F5) : const Color(0xFF0D3A5C);
-    final dividerColor = isDark ? const Color(0xFFE0E0E0) : const Color(0xFF1A4D6E);
+    // Light mode: Navy blue (dark)
+    // Dark mode: Light gray (semi-transparent white)
+    final triangleLeftColor = isDark 
+        ? const Color(0xFFE8EEF2)  // Very light gray-blue
+        : const Color(0xFF0A2540);  // Navy blue
+    
+    final triangleRightColor = isDark 
+        ? const Color(0xFFD4DCE3)  // Slightly darker gray
+        : const Color(0xFF0D3A5C);  // Darker navy
+    
+    final dividerColor = isDark 
+        ? const Color(0xFFC0CAD4)  // Medium gray
+        : const Color(0xFF1A4D6E);  // Navy
 
     // Draw glow effect behind star
     final glowPaint = Paint()
