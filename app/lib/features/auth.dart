@@ -565,7 +565,7 @@ class _PremiumFormCard extends StatelessWidget {
           _PremiumTextField(
             ci: ci,
             controller: email,
-            hintText: 'name@coditvision.com',
+            hintText: 'name@ze-space.com',
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.next,
             autofillHints: const [AutofillHints.email, AutofillHints.username],
