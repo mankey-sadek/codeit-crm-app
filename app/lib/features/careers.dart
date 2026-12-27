@@ -41,13 +41,15 @@ class CareersScreen extends StatefulWidget {
 
 class _CareersScreenState extends State<CareersScreen> {
   String? status;
+  
   @override
   Widget build(BuildContext context) => CiPage(
     title: 'طلبات التوظيف',
     eyebrow: 'careers',
     body: PagedList(
+      key: ValueKey(status), // Force rebuild when status changes
       path: 'careers',
-      query: {'status': status},
+      query: status == null ? {} : {'status': status},
       searchHint: 'اسم، إيميل أو رقم الطلب',
       empty: 'مفيش طلبات',
       emptyIcon: 'staff',
