@@ -246,10 +246,6 @@ class Api {
             }
             return false;
           }).toList();
-          
-          if (kDebugMode) {
-            debugPrint('[demo] Filtered by status=$statusFilter: ${items.length} items');
-          }
         }
         
         // Apply generic key-value filters for other parameters
@@ -278,7 +274,10 @@ class Api {
       }
     }
     
-    if (kDebugMode) debugPrint('[demo] $key → ${data is Map && data['data'] is List ? '${(data['data'] as List).length} items' : 'data'}');
+    if (kDebugMode) {
+      final itemCount = data is Map && data['data'] is List ? (data['data'] as List).length : 0;
+      debugPrint('[demo] $key → $itemCount items');
+    }
     return Response(requestOptions: o, statusCode: 200, data: data);
   }
 }

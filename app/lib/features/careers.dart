@@ -45,12 +45,10 @@ class _CareersScreenState extends State<CareersScreen> {
   
   void _changeFilter(String? newStatus) {
     if (status != newStatus) {
-      print('🔍 Filter changing: $status -> $newStatus');
       HapticFeedback.selectionClick();
       setState(() {
         status = newStatus;
       });
-      print('✅ Filter changed to: $newStatus');
     }
   }
   

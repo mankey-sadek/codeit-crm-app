@@ -242,12 +242,7 @@ class PagedListState extends State<PagedList> {
     final queryChanged = oldQuery.length != newQuery.length ||
         !oldQuery.keys.every((k) => newQuery.containsKey(k) && oldQuery[k] == newQuery[k]);
     
-    print('🔄 didUpdateWidget: path changed=${oldWidget.path != widget.path}, query changed=$queryChanged');
-    print('   Old query: $oldQuery');
-    print('   New query: $newQuery');
-    
     if (oldWidget.path != widget.path || queryChanged) {
-      print('🔄 Refreshing PagedList...');
       refresh();
     }
   }
@@ -283,13 +278,11 @@ class PagedListState extends State<PagedList> {
       'page': page + 1,
       if (q.isNotEmpty) 'q': q,
     };
-    print('📡 API Request: ${widget.path} with query: $queryToSend');
     
     try {
       final r = await Api.I.get(widget.path, queryToSend);
       final meta = r.o('meta');
       final data = r.l('data');
-      print('✅ API Response: ${data.length} items, page ${meta.i('current_page')}/${meta.i('last_page')}');
       
       if (!mounted) return;
       setState(() {
@@ -299,7 +292,6 @@ class PagedListState extends State<PagedList> {
         total = meta.i('total', items.length);
       });
     } on ApiError catch (e) {
-      print('❌ API Error: ${e.message}');
       if (mounted) setState(() => error = e.message);
     } finally {
       if (mounted) setState(() => loading = false);
