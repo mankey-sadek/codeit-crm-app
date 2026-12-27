@@ -212,11 +212,11 @@ class Api {
   Response _demo(RequestOptions o) {
     final path = o.path.startsWith('/') ? o.path.substring(1) : o.path;
     final key = '${o.method} $path';
-    dynamic data = _fixtures?[key];
-    if (data == null && o.method == 'GET') {
+    dynamic rawData = _fixtures?[key];
+    if (rawData == null && o.method == 'GET') {
       // list endpoints: ignore query; detail: fall back to the first recorded id of that kind
       final base = path.replaceAll(RegExp(r'/\d+(?=/|$)'), '/{id}');
-      data = _fixtures?.entries
+      rawData = _fixtures?.entries
           .firstWhere(
             (e) =>
                 e.key.replaceAll(RegExp(r'/\d+(?=/|$)'), '/{id}') ==
@@ -225,9 +225,14 @@ class Api {
           )
           .value;
     }
-    data ??= o.method == 'GET'
+    rawData ??= o.method == 'GET'
         ? {'data': []}
         : {'ok': true, 'message': 'تم (نسخة العرض).'};
+    
+    // Deep clone to avoid mutating the original fixtures
+    dynamic data = rawData is Map 
+        ? jsonDecode(jsonEncode(rawData))  // Deep clone via JSON
+        : rawData;
     
     // Apply query parameter filtering for demo mode
     if (o.method == 'GET' && o.queryParameters.isNotEmpty && data is Map) {
@@ -282,7 +287,6 @@ class Api {
         });
         
         // Update data with filtered items
-        data = Map<String, dynamic>.from(data);
         data['data'] = items;
         
         // Update meta if it exists
