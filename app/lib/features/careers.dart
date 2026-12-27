@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -41,13 +42,24 @@ class CareersScreen extends StatefulWidget {
 
 class _CareersScreenState extends State<CareersScreen> {
   String? status;
+  int _rebuildKey = 0; // Force rebuild counter
+  
+  void _changeFilter(String? newStatus) {
+    if (status != newStatus) {
+      HapticFeedback.selectionClick();
+      setState(() {
+        status = newStatus;
+        _rebuildKey++; // Increment to force PagedList rebuild
+      });
+    }
+  }
   
   @override
   Widget build(BuildContext context) => CiPage(
     title: 'طلبات التوظيف',
     eyebrow: 'careers',
     body: PagedList(
-      key: ValueKey(status), // Force rebuild when status changes
+      key: ValueKey('careers-$status-$_rebuildKey'), // Unique key for each filter + rebuild
       path: 'careers',
       query: status == null ? {} : {'status': status},
       searchHint: 'اسم، إيميل أو رقم الطلب',
@@ -64,7 +76,7 @@ class _CareersScreenState extends State<CareersScreen> {
                 Padding(
                   padding: const EdgeInsetsDirectional.only(end: 8),
                   child: BouncyButton(
-                    onTap: () => setState(() => status = e.key),
+                    onTap: () => _changeFilter(e.key),
                     child: CiChip(
                       selected: status == e.key,
                       label: e.value,
