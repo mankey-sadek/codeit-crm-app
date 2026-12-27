@@ -448,5 +448,5 @@ This app aims to meet:
 ## 📞 Feedback
 
 If you encounter accessibility issues, please report them:
-- Email: support@coditvision.com
+- Email: support@ze-space.com
 - Include: Device, OS version, screen reader version, description of issue
