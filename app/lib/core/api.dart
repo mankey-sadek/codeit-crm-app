@@ -228,7 +228,57 @@ class Api {
     data ??= o.method == 'GET'
         ? {'data': []}
         : {'ok': true, 'message': 'تم (نسخة العرض).'};
-    if (kDebugMode) debugPrint('[demo] $key');
+    
+    // Apply query parameter filtering for demo mode
+    if (o.method == 'GET' && o.queryParameters.isNotEmpty && data is Map) {
+      final queryParams = o.queryParameters;
+      
+      // Filter the data array if it exists
+      if (data['data'] is List) {
+        var items = List<dynamic>.from(data['data']);
+        
+        // Apply status filter for careers endpoint
+        if (path.contains('careers') && queryParams.containsKey('status')) {
+          final statusFilter = queryParams['status'];
+          items = items.where((item) {
+            if (item is Map && item.containsKey('status')) {
+              return item['status'] == statusFilter;
+            }
+            return false;
+          }).toList();
+          
+          if (kDebugMode) {
+            debugPrint('[demo] Filtered by status=$statusFilter: ${items.length} items');
+          }
+        }
+        
+        // Apply generic key-value filters for other parameters
+        queryParams.forEach((key, value) {
+          if (key != 'page' && key != 'q' && key != 'status') {
+            items = items.where((item) {
+              if (item is Map && item.containsKey(key)) {
+                return item[key].toString() == value.toString();
+              }
+              return false;
+            }).toList();
+          }
+        });
+        
+        // Update data with filtered items
+        data = Map<String, dynamic>.from(data);
+        data['data'] = items;
+        
+        // Update meta if it exists
+        if (data['meta'] is Map) {
+          final meta = Map<String, dynamic>.from(data['meta']);
+          meta['total'] = items.length;
+          meta['last_page'] = (items.length / (meta['per_page'] ?? 15)).ceil();
+          data['meta'] = meta;
+        }
+      }
+    }
+    
+    if (kDebugMode) debugPrint('[demo] $key → ${data is Map && data['data'] is List ? '${(data['data'] as List).length} items' : 'data'}');
     return Response(requestOptions: o, statusCode: 200, data: data);
   }
 }
