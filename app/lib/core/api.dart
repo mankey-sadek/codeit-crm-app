@@ -238,12 +238,6 @@ class Api {
     if (o.method == 'GET' && o.queryParameters.isNotEmpty && data is Map) {
       final queryParams = o.queryParameters;
       
-      if (kDebugMode) {
-        debugPrint('[demo filter] Path: $path');
-        debugPrint('[demo filter] Query params: $queryParams');
-        debugPrint('[demo filter] Original data length: ${data['data'] is List ? (data['data'] as List).length : 0}');
-      }
-      
       // Filter the data array if it exists
       if (data['data'] is List) {
         var items = List<dynamic>.from(data['data']);
@@ -251,27 +245,12 @@ class Api {
         // Apply status filter for careers endpoint
         if (path.contains('careers') && queryParams.containsKey('status')) {
           final statusFilter = queryParams['status'];
-          
-          if (kDebugMode) {
-            debugPrint('[demo filter] Filtering careers by status=$statusFilter');
-            debugPrint('[demo filter] Before filter: ${items.length} items');
-          }
-          
           items = items.where((item) {
             if (item is Map && item.containsKey('status')) {
-              final itemStatus = item['status'];
-              final match = itemStatus == statusFilter;
-              if (kDebugMode) {
-                debugPrint('[demo filter]   Item ${item['name']}: status=$itemStatus, match=$match');
-              }
-              return match;
+              return item['status'] == statusFilter;
             }
             return false;
           }).toList();
-          
-          if (kDebugMode) {
-            debugPrint('[demo filter] After filter: ${items.length} items');
-          }
         }
         
         // Apply generic key-value filters for other parameters
@@ -295,10 +274,6 @@ class Api {
           meta['total'] = items.length;
           meta['last_page'] = (items.length / (meta['per_page'] ?? 15)).ceil();
           data['meta'] = meta;
-        }
-        
-        if (kDebugMode) {
-          debugPrint('[demo filter] Final data length: ${data['data'].length}');
         }
       }
     }
