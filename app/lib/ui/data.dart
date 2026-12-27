@@ -235,8 +235,19 @@ class PagedListState extends State<PagedList> {
   @override
   void didUpdateWidget(PagedList oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.path != widget.path ||
-        oldWidget.query.toString() != widget.query.toString()) {
+    // Deep comparison of query maps
+    final oldQuery = oldWidget.query;
+    final newQuery = widget.query;
+    
+    final queryChanged = oldQuery.length != newQuery.length ||
+        !oldQuery.keys.every((k) => newQuery.containsKey(k) && oldQuery[k] == newQuery[k]);
+    
+    print('🔄 didUpdateWidget: path changed=${oldWidget.path != widget.path}, query changed=$queryChanged');
+    print('   Old query: $oldQuery');
+    print('   New query: $newQuery');
+    
+    if (oldWidget.path != widget.path || queryChanged) {
+      print('🔄 Refreshing PagedList...');
       refresh();
     }
   }
@@ -266,21 +277,29 @@ class PagedListState extends State<PagedList> {
   Future<void> more({bool force = false}) async {
     if (loading || (!force && page >= last)) return;
     setState(() => loading = true);
+    
+    final queryToSend = {
+      ...widget.query,
+      'page': page + 1,
+      if (q.isNotEmpty) 'q': q,
+    };
+    print('📡 API Request: ${widget.path} with query: $queryToSend');
+    
     try {
-      final r = await Api.I.get(widget.path, {
-        ...widget.query,
-        'page': page + 1,
-        if (q.isNotEmpty) 'q': q,
-      });
+      final r = await Api.I.get(widget.path, queryToSend);
       final meta = r.o('meta');
+      final data = r.l('data');
+      print('✅ API Response: ${data.length} items, page ${meta.i('current_page')}/${meta.i('last_page')}');
+      
       if (!mounted) return;
       setState(() {
-        items.addAll(r.l('data'));
+        items.addAll(data);
         page = meta.i('current_page', page + 1);
         last = meta.i('last_page', page);
         total = meta.i('total', items.length);
       });
     } on ApiError catch (e) {
+      print('❌ API Error: ${e.message}');
       if (mounted) setState(() => error = e.message);
     } finally {
       if (mounted) setState(() => loading = false);
