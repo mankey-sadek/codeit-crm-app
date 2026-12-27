@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:material_ui/material_ui.dart';
 
 import '../core/api.dart';
@@ -345,6 +343,9 @@ class _PremiumLogoSection extends StatelessWidget {
   }
 }
 
+/// Legacy terminal card widget - no longer used after UI redesign
+/// Kept for reference or potential future use
+@Deprecated('No longer used in current UI design')
 class _PremiumTerminalCard extends StatelessWidget {
   final Ci ci;
   final bool isSmallScreen;
@@ -1152,7 +1153,6 @@ class _ZeSpaceLogoPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final centerX = size.width / 2;
-    final centerY = size.height / 2;
 
     // Define colors - pure white triangles
     final triangleColor = Colors.white;

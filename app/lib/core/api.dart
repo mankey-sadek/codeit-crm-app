@@ -3,12 +3,11 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-import 'obj.dart';
 import 'api_cache.dart';
 import 'demo_repository.dart';
+import 'obj.dart';
 
 const kApiBase = String.fromEnvironment(
   'API',
