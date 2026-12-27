@@ -40,36 +40,49 @@ class DemoRepository {
     // Try to find by pattern if not found directly
     if (rawData == null && method == 'GET') {
       final base = path.replaceAll(RegExp(r'/\d+(?=/|$)'), '/{id}');
-      rawData = _fixtures?.entries
-          .firstWhere(
-            (e) =>
-                e.key.replaceAll(RegExp(r'/\d+(?=/|$)'), '/{id}') ==
-                '$method $base',
-            orElse: () => const MapEntry('', null),
-          )
-          .value;
+      final entries = _fixtures?.entries;
+      if (entries != null) {
+        rawData = entries
+            .firstWhere(
+              (e) =>
+                  e.key.replaceAll(RegExp(r'/\d+(?=/|$)'), '/{id}') ==
+                  '$method $base',
+              orElse: () => const MapEntry('', null),
+            )
+            .value;
+      }
     }
 
     // Default empty response
-    rawData ??= method == 'GET'
-        ? {'data': []}
-        : {'ok': true, 'message': 'تم (نسخة العرض).'};
+    if (rawData == null) {
+      rawData = method == 'GET'
+          ? {'data': []}
+          : {'ok': true, 'message': 'تم (نسخة العرض).'};
+    }
 
     // Deep clone to avoid mutation
     final data = _deepClone(rawData);
 
     // Apply filtering if query params exist
     if (queryParams != null && queryParams.isNotEmpty && method == 'GET') {
-      return _applyFilters(data, queryParams, path);
+      final filtered = _applyFilters(data, queryParams, path);
+      return filtered is Map<String, dynamic> ? filtered : null;
     }
 
-    return data;
+    return data is Map<String, dynamic> ? data : null;
   }
 
   /// Deep clone data to prevent mutation of original fixtures
   dynamic _deepClone(dynamic data) {
     if (data is Map) {
-      return jsonDecode(jsonEncode(data));
+      try {
+        return jsonDecode(jsonEncode(data)) as Map<String, dynamic>;
+      } catch (e) {
+        if (kDebugMode) {
+          debugPrint('[DemoRepository] Clone failed: $e');
+        }
+        return <String, dynamic>{};
+      }
     }
     return data;
   }

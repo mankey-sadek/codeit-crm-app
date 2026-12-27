@@ -217,12 +217,16 @@ class Api {
     );
     
     if (kDebugMode) {
-      final itemCount = data is Map && data['data'] is List 
+      final itemCount = data != null && data is Map && data['data'] is List 
           ? (data['data'] as List).length 
           : 0;
       debugPrint('[demo] ${o.method} $path → $itemCount items');
     }
     
-    return Response(requestOptions: o, statusCode: 200, data: data);
+    return Response(
+      requestOptions: o,
+      statusCode: 200,
+      data: data ?? {'data': [], 'ok': false},
+    );
   }
 }
