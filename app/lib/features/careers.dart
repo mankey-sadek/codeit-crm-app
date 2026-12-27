@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,7 +10,6 @@ import '../ui/filter_chips.dart';
 import '../ui/filter_state.dart';
 import '../ui/forms.dart';
 import '../ui/kit.dart';
-import '../ui/micro_interactions.dart';
 
 const positions = {
   'designer': 'مصمم UI/UX',

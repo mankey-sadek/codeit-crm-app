@@ -217,10 +217,7 @@ class Api {
     );
     
     if (kDebugMode) {
-      final itemCount = data != null && data is Map && data['data'] is List 
-          ? (data['data'] as List).length 
-          : 0;
-      debugPrint('[demo] ${o.method} $path → $itemCount items');
+      _logDemoResponse(o.method, path, data);
     }
     
     return Response(
@@ -228,5 +225,18 @@ class Api {
       statusCode: 200,
       data: data ?? {'data': [], 'ok': false},
     );
+  }
+
+  /// Log demo response for debugging
+  void _logDemoResponse(String method, String path, Map<String, dynamic>? data) {
+    if (data == null) {
+      debugPrint('[demo] $method $path → null');
+      return;
+    }
+    
+    final itemCount = data['data'] is List 
+        ? (data['data'] as List).length 
+        : 0;
+    debugPrint('[demo] $method $path → $itemCount items');
   }
 }

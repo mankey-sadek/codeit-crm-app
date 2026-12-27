@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter/services.dart' show rootBundle;
 
 /// Repository for demo mode data with filtering support
 /// Follows Repository pattern for clean separation of concerns
@@ -39,25 +39,12 @@ class DemoRepository {
 
     // Try to find by pattern if not found directly
     if (rawData == null && method == 'GET') {
-      final base = path.replaceAll(RegExp(r'/\d+(?=/|$)'), '/{id}');
-      final entries = _fixtures?.entries;
-      if (entries != null) {
-        rawData = entries
-            .firstWhere(
-              (e) =>
-                  e.key.replaceAll(RegExp(r'/\d+(?=/|$)'), '/{id}') ==
-                  '$method $base',
-              orElse: () => const MapEntry('', null),
-            )
-            .value;
-      }
+      rawData = _findByPattern(method, path);
     }
 
     // Default empty response
     if (rawData == null) {
-      rawData = method == 'GET'
-          ? {'data': []}
-          : {'ok': true, 'message': 'تم (نسخة العرض).'};
+      rawData = _defaultResponse(method);
     }
 
     // Deep clone to avoid mutation
@@ -66,10 +53,33 @@ class DemoRepository {
     // Apply filtering if query params exist
     if (queryParams != null && queryParams.isNotEmpty && method == 'GET') {
       final filtered = _applyFilters(data, queryParams, path);
-      return filtered is Map<String, dynamic> ? filtered : null;
+      return filtered;
     }
 
     return data is Map<String, dynamic> ? data : null;
+  }
+
+  /// Find data by pattern matching (for endpoints with IDs)
+  dynamic _findByPattern(String method, String path) {
+    final entries = _fixtures?.entries;
+    if (entries == null) return null;
+
+    final base = path.replaceAll(RegExp(r'/\d+(?=/|$)'), '/{id}');
+    return entries
+        .firstWhere(
+          (e) =>
+              e.key.replaceAll(RegExp(r'/\d+(?=/|$)'), '/{id}') ==
+              '$method $base',
+          orElse: () => const MapEntry('', null),
+        )
+        .value;
+  }
+
+  /// Get default response for empty results
+  Map<String, dynamic> _defaultResponse(String method) {
+    return method == 'GET'
+        ? {'data': [], 'meta': {'total': 0}}
+        : {'ok': true, 'message': 'تم (نسخة العرض).'};
   }
 
   /// Deep clone data to prevent mutation of original fixtures
@@ -93,24 +103,28 @@ class DemoRepository {
     Map<String, dynamic> queryParams,
     String path,
   ) {
-    if (data is! Map || data['data'] is! List) {
-      return data as Map<String, dynamic>;
+    // Early return if data is not in expected format
+    if (data is! Map<String, dynamic> || data['data'] is! List) {
+      return data is Map<String, dynamic> ? data : {};
     }
 
-    var items = List<dynamic>.from(data['data']);
+    var items = List<dynamic>.from(data['data'] as List);
     final originalCount = items.length;
 
-    // Apply each filter
-    queryParams.forEach((key, value) {
+    // Apply each filter efficiently
+    for (final entry in queryParams.entries) {
+      final key = entry.key;
+      final value = entry.value;
+      
       // Skip pagination and search params
-      if (key == 'page' || key == 'q') return;
+      if (key == 'page' || key == 'q') continue;
 
       items = items.where((item) {
-        if (item is! Map) return false;
-        if (!item.containsKey(key)) return false;
-        return item[key].toString() == value.toString();
+        return item is Map<String, dynamic> &&
+            item.containsKey(key) &&
+            item[key].toString() == value.toString();
       }).toList();
-    });
+    }
 
     if (kDebugMode && items.length != originalCount) {
       debugPrint(
@@ -118,20 +132,26 @@ class DemoRepository {
       );
     }
 
-    // Update data with filtered items
-    final result = Map<String, dynamic>.from(data);
-    result['data'] = items;
+    // Create result with updated items and metadata
+    return {
+      ...data,
+      'data': items,
+      if (data.containsKey('meta'))
+        'meta': _updateMeta(data['meta'] as Map<String, dynamic>?, items.length),
+    };
+  }
 
-    // Update metadata
-    if (result['meta'] is Map) {
-      final meta = Map<String, dynamic>.from(result['meta']);
-      meta['total'] = items.length;
-      final perPage = meta['per_page'] ?? 15;
-      meta['last_page'] = perPage > 0 ? (items.length / perPage).ceil() : 1;
-      result['meta'] = meta;
-    }
-
-    return result;
+  /// Update metadata for filtered results
+  Map<String, dynamic> _updateMeta(Map<String, dynamic>? originalMeta, int itemCount) {
+    if (originalMeta == null) return {};
+    
+    final meta = Map<String, dynamic>.from(originalMeta);
+    meta['total'] = itemCount;
+    
+    final perPage = meta['per_page'] as int? ?? 15;
+    meta['last_page'] = perPage > 0 ? (itemCount / perPage).ceil() : 1;
+    
+    return meta;
   }
 
   /// Clear cached fixtures (useful for testing)
