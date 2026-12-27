@@ -223,17 +223,12 @@ class Api {
     return Response(
       requestOptions: o,
       statusCode: 200,
-      data: data ?? {'data': [], 'ok': false},
+      data: data,
     );
   }
 
   /// Log demo response for debugging
-  void _logDemoResponse(String method, String path, Map<String, dynamic>? data) {
-    if (data == null) {
-      debugPrint('[demo] $method $path → null');
-      return;
-    }
-    
+  void _logDemoResponse(String method, String path, Map<String, dynamic> data) {
     final itemCount = data['data'] is List 
         ? (data['data'] as List).length 
         : 0;

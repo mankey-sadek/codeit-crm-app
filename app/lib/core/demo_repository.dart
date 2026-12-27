@@ -29,7 +29,7 @@ class DemoRepository {
   }
 
   /// Get data for a specific endpoint with optional filtering
-  Map<String, dynamic>? getData(
+  Map<String, dynamic> getData(
     String method,
     String path, {
     Map<String, dynamic>? queryParams,
@@ -38,25 +38,20 @@ class DemoRepository {
     dynamic rawData = _fixtures?[key];
 
     // Try to find by pattern if not found directly
-    if (rawData == null && method == 'GET') {
-      rawData = _findByPattern(method, path);
-    }
+    rawData ??= (method == 'GET' ? _findByPattern(method, path) : null);
 
-    // Default empty response
-    if (rawData == null) {
-      rawData = _defaultResponse(method);
-    }
+    // Default empty response if still null
+    rawData ??= _defaultResponse(method);
 
     // Deep clone to avoid mutation
     final data = _deepClone(rawData);
 
     // Apply filtering if query params exist
     if (queryParams != null && queryParams.isNotEmpty && method == 'GET') {
-      final filtered = _applyFilters(data, queryParams, path);
-      return filtered;
+      return _applyFilters(data, queryParams, path);
     }
 
-    return data is Map<String, dynamic> ? data : null;
+    return data;
   }
 
   /// Find data by pattern matching (for endpoints with IDs)
@@ -83,18 +78,17 @@ class DemoRepository {
   }
 
   /// Deep clone data to prevent mutation of original fixtures
-  dynamic _deepClone(dynamic data) {
-    if (data is Map) {
-      try {
-        return jsonDecode(jsonEncode(data)) as Map<String, dynamic>;
-      } catch (e) {
-        if (kDebugMode) {
-          debugPrint('[DemoRepository] Clone failed: $e');
-        }
-        return <String, dynamic>{};
+  Map<String, dynamic> _deepClone(dynamic data) {
+    if (data is! Map) return {};
+    
+    try {
+      return jsonDecode(jsonEncode(data)) as Map<String, dynamic>;
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('[DemoRepository] Clone failed: $e');
       }
+      return {};
     }
-    return data;
   }
 
   /// Apply query parameter filters to data

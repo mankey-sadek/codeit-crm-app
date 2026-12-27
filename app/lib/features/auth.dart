@@ -1228,7 +1228,7 @@ class _ZeSpaceLogoPainter extends CustomPainter {
     // ===== STAR WITH POWERFUL GLOWING CIRCLE =====
     
     // Outer glow (widest, softest) - 5 layers for strong glow
-    final glowLayers = [
+    const glowLayers = [
       {'radius': 0.42, 'opacity': 0.08, 'blur': 32.0},
       {'radius': 0.36, 'opacity': 0.15, 'blur': 26.0},
       {'radius': 0.30, 'opacity': 0.25, 'blur': 20.0},
@@ -1236,14 +1236,14 @@ class _ZeSpaceLogoPainter extends CustomPainter {
       {'radius': 0.18, 'opacity': 0.50, 'blur': 8.0},
     ];
 
-    for (var layer in glowLayers) {
+    for (final layer in glowLayers) {
       final glowPaint = Paint()
-        ..color = starColor.withOpacity(layer['opacity']! as double)
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, layer['blur']! as double);
+        ..color = starColor.withOpacity(layer['opacity'] as double)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, layer['blur'] as double);
 
       canvas.drawCircle(
         Offset(centerX, starCenterY),
-        size.width * (layer['radius']! as double),
+        size.width * (layer['radius'] as double),
         glowPaint,
       );
     }
