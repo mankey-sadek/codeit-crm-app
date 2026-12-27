@@ -8,6 +8,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'obj.dart';
 import 'api_cache.dart';
+import 'demo_repository.dart';
 
 const kApiBase = String.fromEnvironment(
   'API',
@@ -201,87 +202,27 @@ class Api {
   }
 
   /* ---------- demo answers ---------- */
-  static Map<String, dynamic>? _fixtures;
-
+  
   static Future<void> loadDemo() async {
-    if (!demo || _fixtures != null) return;
-    final raw = await rootBundle.loadString('assets/demo/api.json');
-    _fixtures = Map<String, dynamic>.from(jsonDecode(raw));
+    if (!demo) return;
+    await DemoRepository.instance.load();
   }
 
   Response _demo(RequestOptions o) {
     final path = o.path.startsWith('/') ? o.path.substring(1) : o.path;
-    final key = '${o.method} $path';
-    dynamic rawData = _fixtures?[key];
-    if (rawData == null && o.method == 'GET') {
-      // list endpoints: ignore query; detail: fall back to the first recorded id of that kind
-      final base = path.replaceAll(RegExp(r'/\d+(?=/|$)'), '/{id}');
-      rawData = _fixtures?.entries
-          .firstWhere(
-            (e) =>
-                e.key.replaceAll(RegExp(r'/\d+(?=/|$)'), '/{id}') ==
-                'GET $base',
-            orElse: () => const MapEntry('', null),
-          )
-          .value;
-    }
-    rawData ??= o.method == 'GET'
-        ? {'data': []}
-        : {'ok': true, 'message': 'تم (نسخة العرض).'};
-    
-    // Deep clone to avoid mutating the original fixtures
-    dynamic data = rawData is Map 
-        ? jsonDecode(jsonEncode(rawData))  // Deep clone via JSON
-        : rawData;
-    
-    // Apply query parameter filtering for demo mode
-    if (o.method == 'GET' && o.queryParameters.isNotEmpty && data is Map) {
-      final queryParams = o.queryParameters;
-      
-      // Filter the data array if it exists
-      if (data['data'] is List) {
-        var items = List<dynamic>.from(data['data']);
-        
-        // Apply status filter for careers endpoint
-        if (path.contains('careers') && queryParams.containsKey('status')) {
-          final statusFilter = queryParams['status'];
-          items = items.where((item) {
-            if (item is Map && item.containsKey('status')) {
-              return item['status'] == statusFilter;
-            }
-            return false;
-          }).toList();
-        }
-        
-        // Apply generic key-value filters for other parameters
-        queryParams.forEach((key, value) {
-          if (key != 'page' && key != 'q' && key != 'status') {
-            items = items.where((item) {
-              if (item is Map && item.containsKey(key)) {
-                return item[key].toString() == value.toString();
-              }
-              return false;
-            }).toList();
-          }
-        });
-        
-        // Update data with filtered items
-        data['data'] = items;
-        
-        // Update meta if it exists
-        if (data['meta'] is Map) {
-          final meta = Map<String, dynamic>.from(data['meta']);
-          meta['total'] = items.length;
-          meta['last_page'] = (items.length / (meta['per_page'] ?? 15)).ceil();
-          data['meta'] = meta;
-        }
-      }
-    }
+    final data = DemoRepository.instance.getData(
+      o.method,
+      path,
+      queryParams: o.queryParameters,
+    );
     
     if (kDebugMode) {
-      final itemCount = data is Map && data['data'] is List ? (data['data'] as List).length : 0;
-      debugPrint('[demo] $key → $itemCount items');
+      final itemCount = data is Map && data['data'] is List 
+          ? (data['data'] as List).length 
+          : 0;
+      debugPrint('[demo] ${o.method} $path → $itemCount items');
     }
+    
     return Response(requestOptions: o, statusCode: 200, data: data);
   }
 }

@@ -235,16 +235,32 @@ class PagedListState extends State<PagedList> {
   @override
   void didUpdateWidget(PagedList oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // Deep comparison of query maps
-    final oldQuery = oldWidget.query;
-    final newQuery = widget.query;
     
-    final queryChanged = oldQuery.length != newQuery.length ||
-        !oldQuery.keys.every((k) => newQuery.containsKey(k) && oldQuery[k] == newQuery[k]);
+    // Check if path or query changed
+    final pathChanged = oldWidget.path != widget.path;
+    final queryChanged = _hasQueryChanged(oldWidget.query, widget.query);
     
-    if (oldWidget.path != widget.path || queryChanged) {
+    if (pathChanged || queryChanged) {
+      // Cancel any pending debounce timers
+      _deb?.cancel();
+      
+      // Refresh immediately with visual feedback
       refresh();
     }
+  }
+
+  /// Deep comparison of query maps for accurate change detection
+  bool _hasQueryChanged(
+    Map<String, dynamic> oldQuery,
+    Map<String, dynamic> newQuery,
+  ) {
+    // Quick length check
+    if (oldQuery.length != newQuery.length) return true;
+    
+    // Deep equality check
+    return !oldQuery.keys.every(
+      (key) => newQuery.containsKey(key) && oldQuery[key] == newQuery[key],
+    );
   }
 
   @override
@@ -265,7 +281,8 @@ class PagedListState extends State<PagedList> {
         loading = true;
       });
     }
-    // Now fetch the new data
+    
+    // Fetch new data
     await more(force: true);
   }
 

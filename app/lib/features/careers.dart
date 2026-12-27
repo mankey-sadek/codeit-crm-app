@@ -7,6 +7,8 @@ import '../core/fmt.dart' as f;
 import '../core/labels.dart';
 import '../core/theme.dart';
 import '../ui/data.dart';
+import '../ui/filter_chips.dart';
+import '../ui/filter_state.dart';
 import '../ui/forms.dart';
 import '../ui/kit.dart';
 import '../ui/micro_interactions.dart';
@@ -41,46 +43,44 @@ class CareersScreen extends StatefulWidget {
 }
 
 class _CareersScreenState extends State<CareersScreen> {
-  String? status;
-  
-  void _changeFilter(String? newStatus) {
-    if (status != newStatus) {
-      HapticFeedback.selectionClick();
-      setState(() {
-        status = newStatus;
-      });
-    }
+  late final FilterState<String> _filterState;
+
+  @override
+  void initState() {
+    super.initState();
+    _filterState = FilterState<String>();
+    _filterState.addListener(_onFilterChanged);
   }
-  
+
+  @override
+  void dispose() {
+    _filterState.removeListener(_onFilterChanged);
+    _filterState.dispose();
+    super.dispose();
+  }
+
+  void _onFilterChanged() {
+    // Trigger rebuild when filter changes
+    setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) => CiPage(
     title: 'طلبات التوظيف',
     eyebrow: 'careers',
     body: PagedList(
-      // NO key - let didUpdateWidget handle the change
       path: 'careers',
-      query: status == null ? {} : {'status': status},
+      query: _filterState.toQuery('status'),
       searchHint: 'اسم، إيميل أو رقم الطلب',
       empty: 'مفيش طلبات',
       emptyIcon: 'staff',
       header: Padding(
         padding: const EdgeInsets.only(bottom: 12),
-        child: SizedBox(
-          height: 36,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            children: [
-              for (final e in {null: 'الكل', ...appStatus}.entries)
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(end: 8),
-                  child: CiChip(
-                    selected: status == e.key,
-                    label: e.value,
-                    onSelected: (_) => _changeFilter(e.key),
-                  ),
-                ),
-            ],
-          ),
+        child: FilterChips<String>(
+          options: appStatus,
+          selectedValue: _filterState.value,
+          onSelected: _filterState.update,
+          allLabel: 'الكل',
         ),
       ),
       item: (c, a) => Panel(
