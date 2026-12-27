@@ -249,10 +249,13 @@ class PagedListState extends State<PagedList> {
   }
 
   Future<void> refresh() async {
-    page = 0;
-    last = 1;
-    items.clear();
-    error = null;
+    setState(() {
+      page = 0;
+      last = 1;
+      items.clear();
+      error = null;
+      loading = true;
+    });
     await more(force: true);
   }
 
