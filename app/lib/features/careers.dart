@@ -75,13 +75,10 @@ class _CareersScreenState extends State<CareersScreen> {
               for (final e in {null: 'الكل', ...appStatus}.entries)
                 Padding(
                   padding: const EdgeInsetsDirectional.only(end: 8),
-                  child: BouncyButton(
-                    onTap: () => _changeFilter(e.key),
-                    child: CiChip(
-                      selected: status == e.key,
-                      label: e.value,
-                      onSelected: (_) {},
-                    ),
+                  child: CiChip(
+                    selected: status == e.key,
+                    label: e.value,
+                    onSelected: (_) => _changeFilter(e.key),
                   ),
                 ),
             ],
