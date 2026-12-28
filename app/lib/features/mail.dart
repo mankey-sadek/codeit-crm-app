@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -6,6 +7,7 @@ import '../core/fmt.dart' as f;
 import '../core/obj.dart';
 import '../core/theme.dart';
 import '../ui/data.dart';
+import '../ui/filter_state.dart';
 import '../ui/forms.dart';
 import '../ui/kit.dart';
 import '../ui/micro_interactions.dart';
@@ -30,7 +32,30 @@ class MailScreen extends StatefulWidget {
 
 class _MailScreenState extends State<MailScreen> {
   String folder = 'inbox';
-  final _list = GlobalKey<PagedListState>();
+  final _filterState = FilterState<String>();
+  int _refreshKey = 0; // For forcing refresh after sending mail
+
+  @override
+  void initState() {
+    super.initState();
+    _filterState.addListener(_onFilterChanged);
+  }
+
+  @override
+  void dispose() {
+    _filterState.removeListener(_onFilterChanged);
+    _filterState.dispose();
+    super.dispose();
+  }
+
+  void _onFilterChanged() {
+    // Simply trigger rebuild for client-side filtering
+    if (kDebugMode) {
+      print('🔍 [Mail Filter] Changed to: ${_filterState.value}');
+    }
+    setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) => CiPage(
     title: 'البريد',
@@ -39,49 +64,228 @@ class _MailScreenState extends State<MailScreen> {
       icon: Icons.edit_rounded,
       label: 'رسالة جديدة',
       onPressed: () async {
-        if (await context.push<bool>('/mail/compose') == true)
-          _list.currentState?.refresh();
+        final result = await context.push<bool>('/mail/compose');
+        if (result == true) {
+          setState(() => _refreshKey++); // Force rebuild to refresh list
+        }
       },
       backgroundColor: context.ci.brand,
       foregroundColor: Colors.white,
     ),
     body: PagedList(
-      key: _list,
+      key: ValueKey('$folder-$_refreshKey'),
       path: 'mail/$folder',
+      query: const {}, // No server-side filtering for now
       searchHint: 'دوّر في البريد',
       empty: folder == 'inbox' ? 'الوارد فاضي' : 'مفيش رسايل هنا',
       emptyIcon: 'check',
       separator: 0,
-      header: Padding(
-        padding: const EdgeInsets.only(bottom: 10),
-        child: SizedBox(
-          height: 36,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            children: [
-              for (final e in _folders.entries)
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(end: 8),
-                  child: BouncyButton(
-                    onTap: () => setState(() => folder = e.key),
-                    child: CiChip(
-                      selected: folder == e.key,
-                      label: e.value,
-                      onSelected: (_) {}, // Using BouncyButton instead
+      header: Column(
+        children: [
+          // Folder tabs
+          SizedBox(
+            height: 36,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              children: [
+                for (final e in _folders.entries)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 8),
+                    child: BouncyButton(
+                      onTap: () {
+                        if (folder != e.key) {
+                          setState(() {
+                            folder = e.key;
+                            _filterState
+                                .clear(); // Reset filter on folder change
+                            _refreshKey++; // Force PagedList to rebuild
+                          });
+                        }
+                      },
+                      child: CiChip(
+                        selected: folder == e.key,
+                        label: e.value,
+                        onSelected: (_) {}, // Using BouncyButton instead
+                      ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
-        ),
+
+          // Filter section (only show for inbox)
+          if (folder == 'inbox') ...[
+            const SizedBox(height: 10),
+            SizedBox(
+              height: 36,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                children: [
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 8),
+                    child: BouncyButton(
+                      onTap: () => _filterState.update(null),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: _filterState.value == null
+                              ? context.ci.brandSoft
+                              : context.ci.surface,
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(
+                            color: _filterState.value == null
+                                ? context.ci.brand
+                                : context.ci.line,
+                            width: _filterState.value == null ? 1.5 : 1,
+                          ),
+                        ),
+                        child: Text(
+                          'الكل',
+                          style: context.tt.labelMedium?.copyWith(
+                            color: _filterState.value == null
+                                ? context.ci.brand
+                                : context.ci.muted,
+                            fontWeight: _filterState.value == null
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 8),
+                    child: BouncyButton(
+                      onTap: () => _filterState.update('unread'),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: _filterState.value == 'unread'
+                              ? context.ci.brandSoft
+                              : context.ci.surface,
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(
+                            color: _filterState.value == 'unread'
+                                ? context.ci.brand
+                                : context.ci.line,
+                            width: _filterState.value == 'unread' ? 1.5 : 1,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.mark_email_unread_rounded,
+                              size: 16,
+                              color: _filterState.value == 'unread'
+                                  ? context.ci.brand
+                                  : context.ci.muted,
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              'غير مقروء',
+                              style: context.tt.labelMedium?.copyWith(
+                                color: _filterState.value == 'unread'
+                                    ? context.ci.brand
+                                    : context.ci.muted,
+                                fontWeight: _filterState.value == 'unread'
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 8),
+                    child: BouncyButton(
+                      onTap: () => _filterState.update('read'),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: _filterState.value == 'read'
+                              ? context.ci.brandSoft
+                              : context.ci.surface,
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(
+                            color: _filterState.value == 'read'
+                                ? context.ci.brand
+                                : context.ci.line,
+                            width: _filterState.value == 'read' ? 1.5 : 1,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.mark_email_read_rounded,
+                              size: 16,
+                              color: _filterState.value == 'read'
+                                  ? context.ci.brand
+                                  : context.ci.muted,
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              'مقروء',
+                              style: context.tt.labelMedium?.copyWith(
+                                color: _filterState.value == 'read'
+                                    ? context.ci.brand
+                                    : context.ci.muted,
+                                fontWeight: _filterState.value == 'read'
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 2),
+          ] else
+            const SizedBox(height: 10),
+        ],
       ),
-      item: (c, m) => _MailRow(m, folder: folder),
+      item: _buildMailItem,
     ),
   );
+
+  /// Performance: Extract item builder to separate method for better optimization
+  Widget _buildMailItem(BuildContext context, Obj m) {
+    // Client-side filtering as fallback if API doesn't support it
+    if (folder == 'inbox' && _filterState.value != null) {
+      final isRead = m.b('is_read');
+
+      // Hide item if it doesn't match filter
+      if (_filterState.value == 'read' && !isRead) {
+        return const SizedBox.shrink();
+      }
+      if (_filterState.value == 'unread' && isRead) {
+        return const SizedBox.shrink();
+      }
+    }
+
+    return _MailRow(m: m, folder: folder);
+  }
 }
 
 class _MailRow extends StatelessWidget {
-  const _MailRow(this.m, {required this.folder});
+  const _MailRow({required this.m, required this.folder});
+
   final Obj m;
   final String folder;
   @override
@@ -392,10 +596,12 @@ class _ComposeScreenState extends State<ComposeScreen> {
     final tos = _split(to.text), ccs = _split(cc.text);
     final bad = [...tos, ...ccs].where((e) => !_email.hasMatch(e));
     if (tos.isEmpty) return toast(context, 'اكتب إيميل المستلم.', error: true);
-    if (bad.isNotEmpty)
+    if (bad.isNotEmpty) {
       return toast(context, 'الإيميل ده مش صح: ${bad.first}', error: true);
-    if (subject.text.trim().isEmpty || body.text.trim().isEmpty)
+    }
+    if (subject.text.trim().isEmpty || body.text.trim().isEmpty) {
       return toast(context, 'اكتب الموضوع والرسالة.', error: true);
+    }
     setState(() => busy = true);
     final r = await doAction(
       context,

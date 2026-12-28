@@ -58,7 +58,9 @@ class _ChatListScreenState extends State<ChatListScreen> {
               a.t('at') ?? DateTime(2000),
             ),
           );
-        Session.I.setBadges(chat: list.fold<int>(0, (s, c) => s + c.i('unread')));
+        Session.I.setBadges(
+          chat: list.fold<int>(0, (s, c) => s + c.i('unread')),
+        );
         if (mounted) {
           setState(() {
             convs = list;
@@ -70,7 +72,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
       // Always fetch fresh data in background
       final r = await Api.I.get('chat');
       if (!mounted) return;
-      
+
       final list = r.l('conversations')
         ..sort(
           (a, b) => (b.t('at') ?? DateTime(2000)).compareTo(
@@ -78,14 +80,14 @@ class _ChatListScreenState extends State<ChatListScreen> {
           ),
         );
       Session.I.setBadges(chat: list.fold<int>(0, (s, c) => s + c.i('unread')));
-      
+
       // Cache for 30 seconds (chat needs frequent updates)
       await ApiCache.I.set(
         CacheKeys.chat(),
         r.j,
         ttl: const Duration(seconds: 30),
       );
-      
+
       setState(() {
         convs = list;
         error = null;
@@ -276,8 +278,9 @@ class _ConvRow extends StatelessWidget {
 String _when(DateTime? d) {
   if (d == null) return '';
   final now = DateTime.now();
-  if (d.year == now.year && d.month == now.month && d.day == now.day)
+  if (d.year == now.year && d.month == now.month && d.day == now.day) {
     return f.time(d);
+  }
   if (now.difference(d).inDays < 7) return f.weekday(d);
   return f.dateShort(d);
 }
@@ -401,8 +404,9 @@ class _NewChatScreenState extends State<NewChatScreen> {
   }
 
   Future<void> _makeGroup() async {
-    if (title.text.trim().isEmpty)
+    if (title.text.trim().isEmpty) {
       return toast(context, 'اكتب اسم الجروب.', error: true);
+    }
     final r = await doAction(
       context,
       () => Api.I.post('chat/conversations', {
@@ -449,8 +453,9 @@ class _ConversationScreenState extends State<ConversationScreen>
     WidgetsBinding.instance.addObserver(this);
     _first();
     _scroll.addListener(() {
-      if (_scroll.position.pixels > _scroll.position.maxScrollExtent - 200)
+      if (_scroll.position.pixels > _scroll.position.maxScrollExtent - 200) {
         _older();
+      }
     });
   }
 
@@ -770,7 +775,7 @@ class _Bubble extends StatelessWidget {
           color: mine ? context.ci.brandSoft : context.ci.surface,
           border: Border.all(
             color: mine
-                ? context.ci.brand.withOpacity(.25)
+                ? context.ci.brand.withValues(alpha: .25)
                 : context.ci.line,
           ),
           borderRadius: BorderRadiusDirectional.only(

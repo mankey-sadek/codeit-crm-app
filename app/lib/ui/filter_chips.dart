@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'kit.dart';
@@ -29,7 +29,7 @@ class FilterChips<T> extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         padding: EdgeInsets.zero,
         itemCount: showAll ? options.length + 1 : options.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
           // "All" chip
           if (showAll && index == 0) {
@@ -76,10 +76,6 @@ class _FilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CiChip(
-      label: label,
-      selected: selected,
-      onSelected: (_) => onTap(),
-    );
+    return CiChip(label: label, selected: selected, onSelected: (_) => onTap());
   }
 }

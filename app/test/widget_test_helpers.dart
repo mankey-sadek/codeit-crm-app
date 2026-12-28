@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Widget Testing Helpers
@@ -7,11 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 class TestHelpers {
   /// Create a testable app wrapper
   static Widget createTestApp({required Widget child}) {
-    return MaterialApp(
-      home: Scaffold(
-        body: child,
-      ),
-    );
+    return MaterialApp(home: Scaffold(body: child));
   }
 
   /// Find widget by type

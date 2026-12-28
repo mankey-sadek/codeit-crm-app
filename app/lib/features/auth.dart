@@ -171,11 +171,7 @@ class _PremiumBackground extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [
-                ci.surface,
-                ci.sunken.withOpacity(0.3),
-                ci.surface,
-              ],
+              colors: [ci.surface, ci.sunken.withOpacity(0.3), ci.surface],
             ),
           ),
         ),
@@ -287,10 +283,7 @@ class _PremiumLogoSection extends StatelessWidget {
               colors: [ci.surface, ci.sunken.withOpacity(0.5)],
             ),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: ci.line.withOpacity(0.5),
-              width: 1.5,
-            ),
+            border: Border.all(color: ci.line.withOpacity(0.5), width: 1.5),
             boxShadow: [
               BoxShadow(
                 color: ci.brand.withOpacity(0.15),
@@ -371,10 +364,7 @@ class _UserTypeSelectorState extends State<_UserTypeSelector> {
         Container(
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              colors: [
-                ci.sunken.withOpacity(0.4),
-                ci.sunken.withOpacity(0.2),
-              ],
+              colors: [ci.sunken.withOpacity(0.4), ci.sunken.withOpacity(0.2)],
             ),
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: ci.line.withOpacity(0.5), width: 1),
@@ -497,9 +487,7 @@ class _UserTypeButton extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           gradient: isSelected
-              ? LinearGradient(
-                  colors: [ci.brand, ci.brand.withOpacity(0.85)],
-                )
+              ? LinearGradient(colors: [ci.brand, ci.brand.withOpacity(0.85)])
               : null,
           color: isSelected ? null : Colors.transparent,
           borderRadius: BorderRadius.circular(10),
@@ -763,10 +751,7 @@ class _PremiumFieldLabel extends StatelessWidget {
               ],
             ),
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(
-              color: ci.brand.withOpacity(0.1),
-              width: 1,
-            ),
+            border: Border.all(color: ci.brand.withOpacity(0.1), width: 1),
           ),
           child: Icon(icon, size: 16, color: ci.brand),
         ),
@@ -812,10 +797,7 @@ class _PremiumTextField extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [
-            ci.sunken.withOpacity(0.5),
-            ci.sunken.withOpacity(0.3),
-          ],
+          colors: [ci.sunken.withOpacity(0.5), ci.sunken.withOpacity(0.3)],
         ),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: ci.line.withOpacity(0.5), width: 1),
@@ -959,10 +941,7 @@ class _PremiumFooter extends StatelessWidget {
       padding: EdgeInsets.all(isSmallScreen ? 14 : 16),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [
-            ci.sunken.withOpacity(0.3),
-            ci.sunken.withOpacity(0.1),
-          ],
+          colors: [ci.sunken.withOpacity(0.3), ci.sunken.withOpacity(0.1)],
         ),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: ci.line.withOpacity(0.3), width: 1),
@@ -1019,10 +998,7 @@ class _ZeSpaceLogo extends StatelessWidget {
   Widget build(BuildContext context) {
     return CustomPaint(
       size: Size(size, size),
-      painter: _ZeSpaceLogoPainter(
-        starColor: starColor,
-        isDark: isDark,
-      ),
+      painter: _ZeSpaceLogoPainter(starColor: starColor, isDark: isDark),
     );
   }
 }
@@ -1042,20 +1018,20 @@ class _ZeSpaceLogoPainter extends CustomPainter {
     final glowingLineColor = starColor; // Cyan vertical line
 
     // Triangle geometry - wide base, wide angle (~90 degrees)
-    final top = size.height * 0.25;           // Start lower (wider angle)
-    final bottom = size.height * 0.78;        // End higher (wider base)
-    final leftBase = size.width * 0.05;       // Far left
-    final rightBase = size.width * 0.95;      // Far right
-    final gapWidth = size.width * 0.08;       // Gap for glowing line
-    
+    final top = size.height * 0.25; // Start lower (wider angle)
+    final bottom = size.height * 0.78; // End higher (wider base)
+    final leftBase = size.width * 0.05; // Far left
+    final rightBase = size.width * 0.95; // Far right
+    final gapWidth = size.width * 0.08; // Gap for glowing line
+
     final leftInnerX = centerX - gapWidth / 2;
     final rightInnerX = centerX + gapWidth / 2;
 
     // LEFT TRIANGLE (Wide, pointing up)
     final leftPath = Path();
-    leftPath.moveTo(leftInnerX, top);         // Top inner edge
-    leftPath.lineTo(leftBase, bottom);        // Bottom left (far)
-    leftPath.lineTo(leftInnerX, bottom);      // Bottom inner edge
+    leftPath.moveTo(leftInnerX, top); // Top inner edge
+    leftPath.lineTo(leftBase, bottom); // Bottom left (far)
+    leftPath.lineTo(leftInnerX, bottom); // Bottom inner edge
     leftPath.close();
 
     final trianglePaint = Paint()
@@ -1066,23 +1042,23 @@ class _ZeSpaceLogoPainter extends CustomPainter {
 
     // RIGHT TRIANGLE (Wide, pointing up)
     final rightPath = Path();
-    rightPath.moveTo(rightInnerX, top);       // Top inner edge
-    rightPath.lineTo(rightInnerX, bottom);    // Bottom inner edge
-    rightPath.lineTo(rightBase, bottom);      // Bottom right (far)
+    rightPath.moveTo(rightInnerX, top); // Top inner edge
+    rightPath.lineTo(rightInnerX, bottom); // Bottom inner edge
+    rightPath.lineTo(rightBase, bottom); // Bottom right (far)
     rightPath.close();
 
     canvas.drawPath(rightPath, trianglePaint);
 
     // ===== GLOWING VERTICAL LINE (Cyan) =====
-    
+
     // Draw glowing line from top to star
     final starCenterY = bottom - size.height * 0.15; // 15% above bottom
-    
+
     // Line glow layers
     for (var i = 0; i < 3; i++) {
       final glowWidth = (3.0 - i) * 1.5;
       final glowOpacity = (3.0 - i) * 0.15;
-      
+
       final lineGlowPaint = Paint()
         ..color = glowingLineColor.withOpacity(glowOpacity)
         ..strokeWidth = glowWidth + 2
@@ -1109,7 +1085,7 @@ class _ZeSpaceLogoPainter extends CustomPainter {
     );
 
     // ===== STAR WITH POWERFUL GLOWING CIRCLE =====
-    
+
     // Outer glow (widest, softest) - 5 layers for strong glow
     const glowLayers = [
       {'radius': 0.42, 'opacity': 0.08, 'blur': 32.0},
@@ -1122,7 +1098,10 @@ class _ZeSpaceLogoPainter extends CustomPainter {
     for (final layer in glowLayers) {
       final glowPaint = Paint()
         ..color = starColor.withOpacity(layer['opacity'] as double)
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, layer['blur'] as double);
+        ..maskFilter = MaskFilter.blur(
+          BlurStyle.normal,
+          layer['blur'] as double,
+        );
 
       canvas.drawCircle(
         Offset(centerX, starCenterY),

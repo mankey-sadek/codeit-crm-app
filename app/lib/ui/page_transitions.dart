@@ -6,7 +6,7 @@ import '../core/brand_system.dart';
 /// Premium Page Transitions Library
 /// Provides smooth, branded transitions between screens
 
-/// Fade Transition
+/// Fade Transition - ⚡ Optimized with RepaintBoundary
 class FadePageTransition extends CustomTransitionPage {
   FadePageTransition({
     required super.child,
@@ -15,19 +15,21 @@ class FadePageTransition extends CustomTransitionPage {
     super.arguments,
     super.restorationId,
   }) : super(
-         transitionDuration: BrandAnimations.durationMedium,
-         reverseTransitionDuration: BrandAnimations.durationMedium,
+         transitionDuration: BrandAnimations.durationFast, // ⚡ Faster
+         reverseTransitionDuration: BrandAnimations.durationFast,
          transitionsBuilder: (context, animation, secondaryAnimation, child) {
-           return FadeTransition(
-             opacity: CurveTween(curve: BrandAnimations.curveSmooth)
-                 .animate(animation),
-             child: child,
+           return RepaintBoundary(
+             child: FadeTransition(
+               opacity: CurveTween(curve: BrandAnimations.curveSmooth)
+                   .animate(animation),
+               child: child,
+             ),
            );
          },
        );
 }
 
-/// Slide Transition (from bottom)
+/// Slide Transition (from bottom) - ⚡ Optimized
 class SlideUpPageTransition extends CustomTransitionPage {
   SlideUpPageTransition({
     required super.child,
@@ -36,8 +38,8 @@ class SlideUpPageTransition extends CustomTransitionPage {
     super.arguments,
     super.restorationId,
   }) : super(
-         transitionDuration: BrandAnimations.durationMedium,
-         reverseTransitionDuration: BrandAnimations.durationMedium,
+         transitionDuration: BrandAnimations.durationFast, // ⚡ Faster
+         reverseTransitionDuration: BrandAnimations.durationFast,
          transitionsBuilder: (context, animation, secondaryAnimation, child) {
            const begin = Offset(0.0, 1.0);
            const end = Offset.zero;
@@ -47,9 +49,11 @@ class SlideUpPageTransition extends CustomTransitionPage {
              curve: BrandAnimations.curveSmooth,
            );
 
-           return SlideTransition(
-             position: tween.animate(curvedAnimation),
-             child: FadeTransition(opacity: curvedAnimation, child: child),
+           return RepaintBoundary(
+             child: SlideTransition(
+               position: tween.animate(curvedAnimation),
+               child: FadeTransition(opacity: curvedAnimation, child: child),
+             ),
            );
          },
        );
@@ -83,7 +87,7 @@ class ScalePageTransition extends CustomTransitionPage {
        );
 }
 
-/// Shared Axis Transition (Material Design)
+/// Shared Axis Transition (Material Design) - ⚡ Optimized
 class SharedAxisPageTransition extends CustomTransitionPage {
   SharedAxisPageTransition({
     required super.child,
@@ -93,8 +97,8 @@ class SharedAxisPageTransition extends CustomTransitionPage {
     super.restorationId,
     this.direction = AxisDirection.left,
   }) : super(
-         transitionDuration: BrandAnimations.durationMedium,
-         reverseTransitionDuration: BrandAnimations.durationMedium,
+         transitionDuration: BrandAnimations.durationFast, // ⚡ Faster
+         reverseTransitionDuration: BrandAnimations.durationFast,
          transitionsBuilder: (context, animation, secondaryAnimation, child) {
            final curvedAnimation = CurvedAnimation(
              parent: animation,
@@ -128,15 +132,17 @@ class SharedAxisPageTransition extends CustomTransitionPage {
              end: 0.0,
            ).animate(reverseCurvedAnimation);
 
-           return SlideTransition(
-             position: animation.status == AnimationStatus.reverse
-                 ? exitSlide
-                 : enterSlide,
-             child: FadeTransition(
-               opacity: animation.status == AnimationStatus.reverse
-                   ? exitFade
-                   : enterFade,
-               child: child,
+           return RepaintBoundary(
+             child: SlideTransition(
+               position: animation.status == AnimationStatus.reverse
+                   ? exitSlide
+                   : enterSlide,
+               child: FadeTransition(
+                 opacity: animation.status == AnimationStatus.reverse
+                     ? exitFade
+                     : enterFade,
+                 child: child,
+               ),
              ),
            );
          },
@@ -171,7 +177,7 @@ class SharedAxisPageTransition extends CustomTransitionPage {
   }
 }
 
-/// Fade Through Transition (Material Design)
+/// Fade Through Transition (Material Design) - ⚡ Optimized
 class FadeThroughPageTransition extends CustomTransitionPage {
   FadeThroughPageTransition({
     required super.child,
@@ -180,48 +186,54 @@ class FadeThroughPageTransition extends CustomTransitionPage {
     super.arguments,
     super.restorationId,
   }) : super(
-         transitionDuration: BrandAnimations.durationMedium,
-         reverseTransitionDuration: BrandAnimations.durationMedium,
+         transitionDuration: BrandAnimations.durationFast, // ⚡ Faster
+         reverseTransitionDuration: BrandAnimations.durationFast,
          transitionsBuilder: (context, animation, secondaryAnimation, child) {
-           return Stack(
-             children: [
-               // Exiting page
-               FadeTransition(
-                 opacity: Tween<double>(begin: 1.0, end: 0.0).animate(
-                   CurvedAnimation(
-                     parent: secondaryAnimation,
-                     curve: const Interval(0.0, 0.35, curve: Curves.easeOut),
-                   ),
-                 ),
-                 child: ScaleTransition(
-                   scale: Tween<double>(begin: 1.0, end: 0.92).animate(
+           return RepaintBoundary(
+             child: Stack(
+               children: [
+                 // Exiting page
+                 FadeTransition(
+                   opacity: Tween<double>(begin: 1.0, end: 0.0).animate(
                      CurvedAnimation(
                        parent: secondaryAnimation,
                        curve: const Interval(0.0, 0.35, curve: Curves.easeOut),
                      ),
                    ),
-                   child: Container(),
-                 ),
-               ),
-               // Entering page
-               FadeTransition(
-                 opacity: Tween<double>(begin: 0.0, end: 1.0).animate(
-                   CurvedAnimation(
-                     parent: animation,
-                     curve: const Interval(0.35, 1.0, curve: Curves.easeIn),
+                   child: ScaleTransition(
+                     scale: Tween<double>(begin: 1.0, end: 0.92).animate(
+                       CurvedAnimation(
+                         parent: secondaryAnimation,
+                         curve: const Interval(
+                           0.0,
+                           0.35,
+                           curve: Curves.easeOut,
+                         ),
+                       ),
+                     ),
+                     child: Container(),
                    ),
                  ),
-                 child: ScaleTransition(
-                   scale: Tween<double>(begin: 0.92, end: 1.0).animate(
+                 // Entering page
+                 FadeTransition(
+                   opacity: Tween<double>(begin: 0.0, end: 1.0).animate(
                      CurvedAnimation(
                        parent: animation,
                        curve: const Interval(0.35, 1.0, curve: Curves.easeIn),
                      ),
                    ),
-                   child: child,
+                   child: ScaleTransition(
+                     scale: Tween<double>(begin: 0.92, end: 1.0).animate(
+                       CurvedAnimation(
+                         parent: animation,
+                         curve: const Interval(0.35, 1.0, curve: Curves.easeIn),
+                       ),
+                     ),
+                     child: child,
+                   ),
                  ),
-               ),
-             ],
+               ],
+             ),
            );
          },
        );

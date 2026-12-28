@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../core/brand_system.dart';
 
 /// Deferred Loading Manager
@@ -139,9 +140,8 @@ class _DefaultLoadingWidget extends StatelessWidget {
             SizedBox(height: BrandSpacing.lg),
             Text(
               'Loading...',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.outline,
-                  ),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: Theme.of(context).colorScheme.outline),
             ),
           ],
         ),
@@ -151,10 +151,7 @@ class _DefaultLoadingWidget extends StatelessWidget {
 }
 
 class _DefaultErrorWidget extends StatelessWidget {
-  const _DefaultErrorWidget({
-    required this.error,
-    required this.onRetry,
-  });
+  const _DefaultErrorWidget({required this.error, required this.onRetry});
 
   final Object error;
   final VoidCallback onRetry;
@@ -175,16 +172,14 @@ class _DefaultErrorWidget extends StatelessWidget {
             SizedBox(height: BrandSpacing.lg),
             Text(
               'Failed to load',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.error,
-                  ),
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(color: Theme.of(context).colorScheme.error),
             ),
             SizedBox(height: BrandSpacing.sm),
             Text(
               error.toString(),
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.outline,
-                  ),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: Theme.of(context).colorScheme.outline),
               textAlign: TextAlign.center,
             ),
             SizedBox(height: BrandSpacing.lg),
@@ -230,7 +225,9 @@ class _VisibilityLoaderState extends State<VisibilityLoader> {
           widget.onVisible?.call();
         }
       },
-      child: _isVisible ? widget.child : (widget.placeholder ?? const SizedBox()),
+      child: _isVisible
+          ? widget.child
+          : (widget.placeholder ?? const SizedBox()),
     );
   }
 }

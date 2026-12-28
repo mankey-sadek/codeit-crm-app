@@ -120,10 +120,7 @@ class _ProfileHeader extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [
-                  context.ci.brand,
-                  context.ci.brand.withOpacity(0.7),
-                ],
+                colors: [context.ci.brand, context.ci.brand.withOpacity(0.7)],
               ),
               borderRadius: BorderRadius.circular(14),
             ),
@@ -244,10 +241,7 @@ class _SectionHeader extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [
-                  context.ci.brand,
-                  context.ci.brand.withOpacity(0.5),
-                ],
+                colors: [context.ci.brand, context.ci.brand.withOpacity(0.5)],
               ),
               borderRadius: BorderRadius.circular(2),
             ),
@@ -387,7 +381,7 @@ class GeneralSettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = Session.I;
-    
+
     return CiPage(
       title: 'الإعدادات',
       eyebrow: 'settings',
@@ -404,14 +398,14 @@ class GeneralSettingsScreen extends StatelessWidget {
                 trailing: Switch(
                   value: s.darkMode,
                   onChanged: (v) => s.setDarkMode(v),
-                  activeColor: context.ci.brand,
+                  activeThumbColor: context.ci.brand,
                 ),
               ),
             ],
           ),
-          
+
           const SizedBox(height: 20),
-          
+
           // Account Section
           _SettingsSection(
             title: 'الحساب',
@@ -421,7 +415,7 @@ class GeneralSettingsScreen extends StatelessWidget {
                 title: 'الملف الشخصي',
                 subtitle: s.me?.s('name') ?? '',
                 trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () => context.go('/me'),  // Use go() instead of push()
+                onTap: () => context.go('/me'), // Use go() instead of push()
               ),
               _SettingsTile(
                 icon: Icons.logout_rounded,
@@ -432,16 +426,14 @@ class GeneralSettingsScreen extends StatelessWidget {
               ),
             ],
           ),
-          
+
           const SizedBox(height: 20),
-          
+
           // App Info
           Center(
             child: Text(
               'الإصدار 1.0.0',
-              style: context.tt.bodySmall?.copyWith(
-                color: context.ci.subtle,
-              ),
+              style: context.tt.bodySmall?.copyWith(color: context.ci.subtle),
             ),
           ),
         ],
@@ -457,9 +449,9 @@ class GeneralSettingsScreen extends StatelessWidget {
       yes: 'تسجيل الخروج',
       danger: true,
     );
-    
+
     if (!confirmed || !context.mounted) return;
-    
+
     await Session.I.signOut();
     if (context.mounted) {
       context.go('/sign-in');
@@ -470,11 +462,8 @@ class GeneralSettingsScreen extends StatelessWidget {
 class _SettingsSection extends StatelessWidget {
   final String title;
   final List<Widget> children;
-  
-  const _SettingsSection({
-    required this.title,
-    required this.children,
-  });
+
+  const _SettingsSection({required this.title, required this.children});
 
   @override
   Widget build(BuildContext context) {
@@ -520,7 +509,7 @@ class _SettingsTile extends StatelessWidget {
   final VoidCallback? onTap;
   final Color? iconColor;
   final Color? titleColor;
-  
+
   const _SettingsTile({
     required this.icon,
     required this.title,
@@ -579,10 +568,7 @@ class _SettingsTile extends StatelessWidget {
                   ],
                 ),
               ),
-              if (trailing != null) ...[
-                const SizedBox(width: 8),
-                trailing!,
-              ],
+              if (trailing != null) ...[const SizedBox(width: 8), trailing!],
             ],
           ),
         ),

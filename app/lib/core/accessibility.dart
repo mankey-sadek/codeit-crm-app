@@ -1,7 +1,7 @@
-import 'package:material_ui/material_ui.dart';
+// Accessibility Utilities
+// Enhances app accessibility for all users
 
-/// Accessibility Utilities
-/// Enhances app accessibility for all users
+import 'package:material_ui/material_ui.dart';
 
 class AccessibilityHelper {
   /// Semantic labels for screen readers

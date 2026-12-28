@@ -55,8 +55,12 @@ class Api {
       Dio(
           BaseOptions(
             baseUrl: kApiBase.endsWith('/') ? kApiBase : '$kApiBase/',
-            connectTimeout: const Duration(seconds: 10), // Reasonable: 10s for connection
-            receiveTimeout: const Duration(seconds: 20), // Reasonable: 20s for response
+            connectTimeout: const Duration(
+              seconds: 10,
+            ), // Reasonable: 10s for connection
+            receiveTimeout: const Duration(
+              seconds: 20,
+            ), // Reasonable: 20s for response
             // No sendTimeout - let file uploads take as long as needed
             headers: {
               'Accept': 'application/json',
@@ -201,7 +205,7 @@ class Api {
   }
 
   /* ---------- demo answers ---------- */
-  
+
   static Future<void> loadDemo() async {
     if (!demo) return;
     await DemoRepository.instance.load();
@@ -214,23 +218,17 @@ class Api {
       path,
       queryParams: o.queryParameters,
     );
-    
+
     if (kDebugMode) {
       _logDemoResponse(o.method, path, data);
     }
-    
-    return Response(
-      requestOptions: o,
-      statusCode: 200,
-      data: data,
-    );
+
+    return Response(requestOptions: o, statusCode: 200, data: data);
   }
 
   /// Log demo response for debugging
   void _logDemoResponse(String method, String path, Map<String, dynamic> data) {
-    final itemCount = data['data'] is List 
-        ? (data['data'] as List).length 
-        : 0;
+    final itemCount = data['data'] is List ? (data['data'] as List).length : 0;
     debugPrint('[demo] $method $path → $itemCount items');
   }
 }

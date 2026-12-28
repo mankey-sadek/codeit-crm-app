@@ -1,5 +1,6 @@
 /// Premium Loading & Empty States Components
 /// Professional UI/UX at Senior Level
+library;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -38,14 +39,13 @@ class _ShimmerEffectState extends State<ShimmerEffect>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: widget.duration,
-    )..repeat();
-    
-    _animation = Tween<double>(begin: -2, end: 2).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
+    _controller = AnimationController(vsync: this, duration: widget.duration)
+      ..repeat();
+
+    _animation = Tween<double>(
+      begin: -2,
+      end: 2,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
   }
 
   @override
@@ -57,7 +57,8 @@ class _ShimmerEffectState extends State<ShimmerEffect>
   @override
   Widget build(BuildContext context) {
     final baseColor = widget.baseColor ?? context.ci.sunken;
-    final highlightColor = widget.highlightColor ??
+    final highlightColor =
+        widget.highlightColor ??
         context.ci.sunken.withValues(alpha: context.ci.dark ? 0.3 : 0.5);
 
     return AnimatedBuilder(
@@ -68,11 +69,7 @@ class _ShimmerEffectState extends State<ShimmerEffect>
             return LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [
-                baseColor,
-                highlightColor,
-                baseColor,
-              ],
+              colors: [baseColor, highlightColor, baseColor],
               stops: [
                 _animation.value - 0.3,
                 _animation.value,
@@ -109,10 +106,7 @@ class SkeletonListItem extends StatelessWidget {
         decoration: BoxDecoration(
           color: context.ci.sunken,
           borderRadius: BorderRadius.circular(BrandRadius.lg),
-          border: Border.all(
-            color: context.ci.line.withOpacity(0.3),
-            width: 1,
-          ),
+          border: Border.all(color: context.ci.line.withOpacity(0.3), width: 1),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -174,10 +168,7 @@ class SkeletonCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: context.ci.sunken,
           borderRadius: BorderRadius.circular(BrandRadius.lg),
-          border: Border.all(
-            color: context.ci.line.withOpacity(0.3),
-            width: 1,
-          ),
+          border: Border.all(color: context.ci.line.withOpacity(0.3), width: 1),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -217,11 +208,7 @@ class SkeletonCard extends StatelessWidget {
 
 /// Full screen skeleton loader
 class SkeletonLoader extends StatelessWidget {
-  const SkeletonLoader({
-    super.key,
-    this.itemCount = 5,
-    this.hasAvatar = true,
-  });
+  const SkeletonLoader({super.key, this.itemCount = 5, this.hasAvatar = true});
 
   final int itemCount;
   final bool hasAvatar;
@@ -231,10 +218,8 @@ class SkeletonLoader extends StatelessWidget {
     return ListView.builder(
       padding: EdgeInsets.all(Spacing.md),
       itemCount: itemCount,
-      itemBuilder: (context, index) => SkeletonListItem(
-        hasAvatar: hasAvatar,
-        lines: 2,
-      ),
+      itemBuilder: (context, index) =>
+          SkeletonListItem(hasAvatar: hasAvatar, lines: 2),
     );
   }
 }
@@ -276,10 +261,7 @@ class PremiumEmptyState extends StatelessWidget {
               tween: Tween(begin: 0, end: 1),
               builder: (context, value, child) => Transform.scale(
                 scale: 0.8 + (value * 0.2),
-                child: Opacity(
-                  opacity: value,
-                  child: child,
-                ),
+                child: Opacity(opacity: value, child: child),
               ),
               child: Container(
                 width: 120,
@@ -287,10 +269,8 @@ class PremiumEmptyState extends StatelessWidget {
                 decoration: BoxDecoration(
                   gradient: RadialGradient(
                     colors: [
-                      (illustrationColor ?? context.ci.brand)
-                          .withOpacity(0.15),
-                      (illustrationColor ?? context.ci.brand)
-                          .withOpacity(0.05),
+                      (illustrationColor ?? context.ci.brand).withOpacity(0.15),
+                      (illustrationColor ?? context.ci.brand).withOpacity(0.05),
                       Colors.transparent,
                     ],
                   ),
@@ -392,10 +372,7 @@ class CompactEmptyState extends StatelessWidget {
           ],
         ),
         borderRadius: BorderRadius.circular(BrandRadius.lg),
-        border: Border.all(
-          color: context.ci.line.withOpacity(0.3),
-          width: 1,
-        ),
+        border: Border.all(color: context.ci.line.withOpacity(0.3), width: 1),
       ),
       child: Row(
         children: [
@@ -410,11 +387,7 @@ class CompactEmptyState extends StatelessWidget {
               ),
               shape: BoxShape.circle,
             ),
-            child: Icon(
-              icon,
-              size: 24,
-              color: color ?? context.ci.muted,
-            ),
+            child: Icon(icon, size: 24, color: color ?? context.ci.muted),
           ),
           SizedBox(width: Spacing.md),
           Expanded(
@@ -438,11 +411,7 @@ class CompactEmptyState extends StatelessWidget {
 
 /// Premium circular loader with brand colors
 class PremiumLoader extends StatelessWidget {
-  const PremiumLoader({
-    super.key,
-    this.size = 40,
-    this.message,
-  });
+  const PremiumLoader({super.key, this.size = 40, this.message});
 
   final double size;
   final String? message;
@@ -465,9 +434,7 @@ class PremiumLoader extends StatelessWidget {
             SizedBox(height: Spacing.md),
             Text(
               message!,
-              style: context.tt.bodySmall?.copyWith(
-                color: context.ci.muted,
-              ),
+              style: context.tt.bodySmall?.copyWith(color: context.ci.muted),
             ),
           ],
         ],

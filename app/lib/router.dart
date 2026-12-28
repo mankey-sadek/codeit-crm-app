@@ -37,7 +37,7 @@ GoRoute _r(
     // Generate unique key based on full location to avoid duplicates
     final location = s.uri.toString();
     return buildPageWithTransition(
-      child: b(s), 
+      child: b(s),
       type: transition,
       key: ValueKey(location), // Unique key per route location
     );

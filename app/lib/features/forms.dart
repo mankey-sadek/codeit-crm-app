@@ -372,8 +372,9 @@ class _NewPersonScreenState extends State<NewPersonScreen> with _Saving {
             busy: busy,
             text: 'أضف جهة الاتصال',
             onPressed: () {
-              if (name.text.trim().isEmpty || mail.text.trim().isEmpty)
+              if (name.text.trim().isEmpty || mail.text.trim().isEmpty) {
                 return toast(context, 'الاسم والإيميل مطلوبين.', error: true);
+              }
               save(
                 () => Api.I.post('persons', {
                   'name': name.text.trim(),
@@ -424,8 +425,9 @@ class _NewOrganizationScreenState extends State<NewOrganizationScreen>
           busy: busy,
           text: 'أضف الشركة',
           onPressed: () {
-            if (name.text.trim().isEmpty)
+            if (name.text.trim().isEmpty) {
               return toast(context, 'اكتب اسم الشركة.', error: true);
+            }
             save(
               () => Api.I.post('organizations', {
                 'name': name.text.trim(),
@@ -627,14 +629,18 @@ class _NewLeadScreenState extends State<NewLeadScreen> with _Saving {
   }
 
   void _save() {
-    if (title.text.trim().isEmpty)
+    if (title.text.trim().isEmpty) {
       return toast(context, 'اكتب عنوان.', error: true);
-    if (!newPerson && person == null)
+    }
+    if (!newPerson && person == null) {
       return toast(context, 'اختار جهة الاتصال.', error: true);
-    if (newPerson && (pName.text.trim().isEmpty || pMail.text.trim().isEmpty))
+    }
+    if (newPerson && (pName.text.trim().isEmpty || pMail.text.trim().isEmpty)) {
       return toast(context, 'اكتب اسم وإيميل جهة الاتصال.', error: true);
-    if (source == null || type == null)
+    }
+    if (source == null || type == null) {
       return toast(context, 'اختار المصدر والنوع.', error: true);
+    }
     save(
       () => Api.I.post('leads', {
         'title': title.text.trim(),
@@ -736,8 +742,9 @@ class _NewTicketScreenState extends State<NewTicketScreen> with _Saving {
                 org = v;
                 person = null;
                 if (project != null &&
-                    !projects.any((p) => p.i('id') == project))
+                    !projects.any((p) => p.i('id') == project)) {
                   project = null;
+                }
               }),
             ),
             idPicker(
@@ -806,10 +813,12 @@ class _NewTicketScreenState extends State<NewTicketScreen> with _Saving {
               busy: busy,
               text: 'افتح التذكرة',
               onPressed: () {
-                if (org == null)
+                if (org == null) {
                   return toast(context, 'اختار العميل.', error: true);
-                if (title.text.trim().isEmpty || text.text.trim().isEmpty)
+                }
+                if (title.text.trim().isEmpty || text.text.trim().isEmpty) {
                   return toast(context, 'اكتب العنوان والوصف.', error: true);
+                }
                 save(
                   () => Api.I.post('tickets', {
                     'organization_id': org,
@@ -1069,10 +1078,12 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> with _Saving {
   }
 
   void _save() {
-    if (name.text.trim().isEmpty || org == null)
+    if (name.text.trim().isEmpty || org == null) {
       return toast(context, 'اكتب اسم المشروع واختار العميل.', error: true);
-    if (start != null && due != null && due!.isBefore(start!))
+    }
+    if (start != null && due != null && due!.isBefore(start!)) {
       return toast(context, 'التسليم لازم يكون بعد البداية.', error: true);
+    }
     String? d(DateTime? x) => x == null ? null : f.ymd(x);
     final body = {
       'name': name.text.trim(),
@@ -1262,8 +1273,9 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> with _Saving {
                           (p) =>
                               p.i('id') == project &&
                               p.i('organization_id') == v,
-                        ))
+                        )) {
                   project = null;
+                }
               }),
             ),
             idPicker(
@@ -1425,15 +1437,17 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> with _Saving {
     final rows = items
         .where((i) => i.desc.text.trim().isNotEmpty && i.value > 0)
         .toList();
-    if (rows.isEmpty)
+    if (rows.isEmpty) {
       return toast(context, 'اكتب بند واحد على الأقل بوصف ومبلغ.', error: true);
+    }
     if (due != null &&
-        due!.isBefore(DateTime(issue.year, issue.month, issue.day)))
+        due!.isBefore(DateTime(issue.year, issue.month, issue.day))) {
       return toast(
         context,
         'ميعاد الدفع لازم يكون بعد تاريخ الفاتورة.',
         error: true,
       );
+    }
     final body = {
       'organization_id': org,
       'project_id': project,
@@ -1470,8 +1484,9 @@ class PackagesScreen extends StatelessWidget {
       load: () => Api.I.get('support-packages'),
       builder: (c, d, reload) {
         final list = d.l('data');
-        if (list.isEmpty)
+        if (list.isEmpty) {
           return const EmptyState('مفيش باقات دعم لسه', icon: 'clock');
+        }
         return Column(
           children: [for (final p in list) _PackageCard(p, reload)],
         );
@@ -1489,9 +1504,7 @@ class _PackageCard extends StatelessWidget {
     final used = p.d('used'), hours = p.d('hours');
     final ratio = hours > 0 ? (used / hours).clamp(0.0, 1.0) : 0.0;
     final ends = p.t('renew_on');
-    final daysLeft = ends == null
-        ? null
-        : ends.difference(DateTime.now()).inDays;
+    final daysLeft = ends?.difference(DateTime.now()).inDays;
     final hot = ratio >= .85 || (daysLeft != null && daysLeft <= 7);
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
@@ -1561,16 +1574,18 @@ class _PackageCard extends StatelessWidget {
                       context,
                       'تجدد الباقة؟',
                       body: 'هتبدأ فترة جديدة بنفس عدد الساعات.',
-                    ))
+                    )) {
                       return;
+                    }
                     if (!context.mounted) return;
                     if (await doAction(
                           context,
                           () =>
                               Api.I.post('support-packages/${p.i('id')}/renew'),
                         ) !=
-                        null)
+                        null) {
                       reload();
+                    }
                   },
                   child: const Text('جدد'),
                 ),
@@ -1583,8 +1598,9 @@ class _PackageCard extends StatelessWidget {
                             'support-packages/${p.i('id')}/toggle',
                           ),
                         ) !=
-                        null)
+                        null) {
                       reload();
+                    }
                   },
                   child: Text(p.b('is_active') ? 'وقّفها' : 'شغّلها'),
                 ),

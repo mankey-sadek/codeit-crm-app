@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../core/constants.dart';
 import '../core/brand_system.dart';
 
@@ -18,12 +19,7 @@ enum ErrorType {
 }
 
 /// Error Severity Levels
-enum ErrorSeverity {
-  info,
-  warning,
-  error,
-  critical,
-}
+enum ErrorSeverity { info, warning, error, critical }
 
 /// App Error Class
 class AppError {
@@ -175,9 +171,8 @@ class ErrorHandler {
             Expanded(
               child: Text(
                 title,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeights.bold,
-                    ),
+                style: Theme.of(context).textTheme.titleLarge
+                    ?.copyWith(fontWeight: FontWeights.bold),
               ),
             ),
           ],
@@ -187,16 +182,12 @@ class ErrorHandler {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                message,
-                style: Theme.of(context).textTheme.bodyLarge,
-              ),
+              Text(message, style: Theme.of(context).textTheme.bodyLarge),
               if (technicalDetails != null) ...[
                 SizedBox(height: BrandSpacing.lg),
                 Theme(
-                  data: Theme.of(context).copyWith(
-                    dividerColor: Colors.transparent,
-                  ),
+                  data: Theme.of(context)
+                      .copyWith(dividerColor: Colors.transparent),
                   child: ExpansionTile(
                     tilePadding: EdgeInsets.zero,
                     title: Text(
@@ -215,11 +206,8 @@ class ErrorHandler {
                         ),
                         child: SelectableText(
                           technicalDetails,
-                          style:
-                              Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    fontFamily: 'monospace',
-                                    fontSize: 11,
-                                  ),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(fontFamily: 'monospace', fontSize: 11),
                         ),
                       ),
                     ],
@@ -274,11 +262,7 @@ class ErrorHandler {
       SnackBar(
         content: Row(
           children: [
-            Icon(
-              Icons.error_outline_rounded,
-              color: Colors.white,
-              size: 20,
-            ),
+            Icon(Icons.error_outline_rounded, color: Colors.white, size: 20),
             SizedBox(width: BrandSpacing.sm),
             Expanded(
               child: Text(
@@ -312,11 +296,7 @@ class ErrorHandler {
       SnackBar(
         content: Row(
           children: [
-            Icon(
-              Icons.check_circle_rounded,
-              color: Colors.white,
-              size: 20,
-            ),
+            Icon(Icons.check_circle_rounded, color: Colors.white, size: 20),
             SizedBox(width: BrandSpacing.sm),
             Expanded(
               child: Text(
@@ -345,11 +325,7 @@ class ErrorHandler {
       SnackBar(
         content: Row(
           children: [
-            Icon(
-              Icons.warning_rounded,
-              color: Colors.white,
-              size: 20,
-            ),
+            Icon(Icons.warning_rounded, color: Colors.white, size: 20),
             SizedBox(width: BrandSpacing.sm),
             Expanded(
               child: Text(
@@ -451,10 +427,7 @@ class PremiumErrorWidget extends StatelessWidget {
               tween: Tween(begin: 0.0, end: 1.0),
               builder: (context, value, child) => Transform.scale(
                 scale: 0.8 + (value * 0.2),
-                child: Opacity(
-                  opacity: value,
-                  child: child,
-                ),
+                child: Opacity(opacity: value, child: child),
               ),
               child: Container(
                 padding: EdgeInsets.all(BrandSpacing.xl),
@@ -474,36 +447,33 @@ class PremiumErrorWidget extends StatelessWidget {
                 ),
               ),
             ),
-            
+
             SizedBox(height: BrandSpacing.xl),
-            
+
             // Error Title
             Text(
               ErrorHandler._getTitleForErrorType(appError.type),
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeights.bold,
-                  ),
+              style: Theme.of(context).textTheme.headlineSmall
+                  ?.copyWith(fontWeight: FontWeights.bold),
               textAlign: TextAlign.center,
             ),
-            
+
             SizedBox(height: BrandSpacing.sm),
-            
+
             // Error Message
             Text(
               appError.message,
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: Theme.of(context).colorScheme.outline,
-                  ),
+              style: Theme.of(context).textTheme.bodyLarge
+                  ?.copyWith(color: Theme.of(context).colorScheme.outline),
               textAlign: TextAlign.center,
             ),
-            
+
             // Technical Details (expandable)
             if (showDetails && appError.technicalDetails != null) ...[
               SizedBox(height: BrandSpacing.lg),
               Theme(
-                data: Theme.of(context).copyWith(
-                  dividerColor: Colors.transparent,
-                ),
+                data: Theme.of(context)
+                    .copyWith(dividerColor: Colors.transparent),
                 child: ExpansionTile(
                   title: Text(
                     'تفاصيل تقنية',
@@ -534,13 +504,12 @@ class PremiumErrorWidget extends StatelessWidget {
                 ),
               ),
             ],
-            
+
             if (stackTrace != null && showDetails) ...[
               SizedBox(height: BrandSpacing.md),
               Theme(
-                data: Theme.of(context).copyWith(
-                  dividerColor: Colors.transparent,
-                ),
+                data: Theme.of(context)
+                    .copyWith(dividerColor: Colors.transparent),
                 child: ExpansionTile(
                   title: Text(
                     'Stack Trace',
@@ -571,9 +540,9 @@ class PremiumErrorWidget extends StatelessWidget {
                 ),
               ),
             ],
-            
+
             SizedBox(height: BrandSpacing.xl),
-            
+
             // Actions
             if (appError.onRetry != null || appError.onAction != null)
               Row(

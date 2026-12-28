@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/api.dart';
 import '../core/fmt.dart' as f;
 import '../core/labels.dart';
+import '../core/obj.dart';
 import '../core/theme.dart';
 import '../ui/data.dart';
 import '../ui/filter_chips.dart';
@@ -42,6 +43,7 @@ class CareersScreen extends StatefulWidget {
 
 class _CareersScreenState extends State<CareersScreen> {
   late final FilterState<String> _filterState;
+  Map<String, dynamic>? _lastQuery;
 
   @override
   void initState() {
@@ -58,64 +60,86 @@ class _CareersScreenState extends State<CareersScreen> {
   }
 
   void _onFilterChanged() {
-    // Trigger rebuild when filter changes
-    setState(() {});
+    final newQuery = _filterState.toQuery('status');
+    // Performance: Only trigger rebuild if query actually changed
+    if (_lastQuery != newQuery) {
+      _lastQuery = newQuery;
+      setState(() {});
+    }
   }
 
   @override
-  Widget build(BuildContext context) => CiPage(
-    title: 'طلبات التوظيف',
-    eyebrow: 'careers',
-    body: PagedList(
-      path: 'careers',
-      query: _filterState.toQuery('status'),
-      searchHint: 'اسم، إيميل أو رقم الطلب',
-      empty: 'مفيش طلبات',
-      emptyIcon: 'staff',
-      header: Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: FilterChips<String>(
-          options: appStatus,
-          selectedValue: _filterState.value,
-          onSelected: _filterState.update,
-          allLabel: 'الكل',
+  Widget build(BuildContext context) {
+    // Performance: Create const widgets where possible
+    const searchHint = 'اسم، إيميل أو رقم الطلب';
+    const empty = 'مفيش طلبات';
+    const emptyIcon = 'staff';
+
+    return CiPage(
+      title: 'طلبات التوظيف',
+      eyebrow: 'careers',
+      body: PagedList(
+        key: ValueKey(_filterState.value), // Force rebuild on filter change
+        path: 'careers',
+        query: _filterState.toQuery('status'),
+        searchHint: searchHint,
+        empty: empty,
+        emptyIcon: emptyIcon,
+        header: Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: FilterChips<String>(
+            options: appStatus,
+            selectedValue: _filterState.value,
+            onSelected: _filterState.update,
+            allLabel: 'الكل',
+          ),
         ),
+        item: _buildApplicationItem,
       ),
-      item: (c, a) => Panel(
-        onTap: () => c.push('/careers/${a.i('id')}'),
-        padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-        child: Row(
-          children: [
-            Avatar(a.s('name'), size: 42),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(a.s('name'), style: c.tt.titleSmall),
-                  const SizedBox(height: 2),
-                  Text(
-                    '${positions[a.s('position')] ?? a.s('position')} · ${a.s('experience')} سنين',
-                    style: c.tt.bodySmall,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    '${a.s('number')} · ${f.ago(a.t('created_at'))}',
-                    style: mono(c, size: 10.5),
-                  ),
-                ],
-              ),
+    );
+  }
+
+  /// Performance: Extract item builder to separate method for better optimization
+  Widget _buildApplicationItem(BuildContext context, Obj application) {
+    final id = application.i('id');
+    final name = application.s('name');
+    final position = application.s('position');
+    final experience = application.s('experience');
+    final number = application.s('number');
+    final createdAt = application.t('created_at');
+    final status = application.s('status');
+    final statusLabel = application.s('status_label', lbl(appStatus, status));
+
+    return Panel(
+      onTap: () => context.push('/careers/$id'),
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+      child: Row(
+        children: [
+          Avatar(name, size: 42),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(name, style: context.tt.titleSmall),
+                const SizedBox(height: 2),
+                Text(
+                  '${positions[position] ?? position} · $experience سنين',
+                  style: context.tt.bodySmall,
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '$number · ${f.ago(createdAt)}',
+                  style: mono(context, size: 10.5),
+                ),
+              ],
             ),
-            Pill(
-              a.s('status_label', lbl(appStatus, a.s('status'))),
-              tone: appTone(a.s('status')),
-              dense: true,
-            ),
-          ],
-        ),
+          ),
+          Pill(statusLabel, tone: appTone(status), dense: true),
+        ],
       ),
-    ),
-  );
+    );
+  }
 }
 
 class ApplicationScreen extends StatelessWidget {

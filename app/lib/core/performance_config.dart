@@ -1,7 +1,12 @@
 /// Performance Configuration
 /// Centralized performance settings and optimization flags
+library;
 
 class PerformanceConfig {
+  // Performance Monitoring
+  static const bool showFpsOverlay = false; // Set to true to show FPS counter
+  static const bool enablePerformanceLogging = true; // Log performance metrics
+
   // Cache Configuration
   static const Duration defaultCacheTTL = Duration(minutes: 5);
   static const Duration shortCacheTTL = Duration(minutes: 1);
@@ -106,11 +111,7 @@ class ScreenOptimization {
 }
 
 /// Device Performance Tier
-enum PerformanceTier {
-  high,
-  medium,
-  low,
-}
+enum PerformanceTier { high, medium, low }
 
 class DevicePerformance {
   static PerformanceTier? _cachedTier;

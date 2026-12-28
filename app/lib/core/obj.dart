@@ -4,8 +4,14 @@ class Obj {
   const Obj(this.j);
   final Map<String, dynamic> j;
 
-  static Obj of(dynamic v) => Obj(v is Map ? Map<String, dynamic>.from(v) : <String, dynamic>{});
-  static List<Obj> list(dynamic v) => v is List ? v.whereType<Map>().map((e) => Obj(Map<String, dynamic>.from(e))).toList() : const [];
+  static Obj of(dynamic v) =>
+      Obj(v is Map ? Map<String, dynamic>.from(v) : <String, dynamic>{});
+  static List<Obj> list(dynamic v) => v is List
+      ? v
+            .whereType<Map>()
+            .map((e) => Obj(Map<String, dynamic>.from(e)))
+            .toList()
+      : const [];
 
   dynamic operator [](String k) => j[k];
   bool has(String k) => j[k] != null && j[k] != '';
@@ -50,7 +56,9 @@ class Obj {
   Obj o(String k) => Obj.of(j[k]);
   Obj? on(String k) => j[k] is Map ? Obj.of(j[k]) : null;
   List<Obj> l(String k) => Obj.list(j[k]);
-  List<String> ls(String k) => j[k] is List ? (j[k] as List).map((e) => e.toString()).toList() : const [];
+  List<String> ls(String k) => j[k] is List
+      ? (j[k] as List).map((e) => e.toString()).toList()
+      : const [];
 
   /// name of a {id, name} reference
   String ref(String k, [String or = '']) => on(k)?.s('name', or) ?? or;
