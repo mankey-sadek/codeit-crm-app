@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'session.dart';
@@ -35,11 +36,11 @@ class ApiCache {
 
       stopwatch.stop();
       if (stopwatch.elapsedMilliseconds > 50) {
-        print('[ApiCache] Init took ${stopwatch.elapsedMilliseconds}ms');
+        debugPrint('[ApiCache] Init took ${stopwatch.elapsedMilliseconds}ms');
       }
     } catch (e) {
       stopwatch.stop();
-      print(
+      debugPrint(
         '[ApiCache] Init failed after ${stopwatch.elapsedMilliseconds}ms: $e',
       );
       rethrow;

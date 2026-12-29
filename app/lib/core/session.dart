@@ -39,8 +39,10 @@ class Session extends ChangeNotifier {
       _ => ThemeMode.dark,
     };
 
-    // Check demo mode
+    // Check demo mode. The demo answers come from a local asset (fast), and the
+    // first screen asks for data right away, so they must be loaded before it opens.
     if (p.getBool('demo') ?? false) Api.demo = true;
+    await Api.loadDemo();
 
     // Load API token (fast - local storage only)
     await Api.I.load();
@@ -52,10 +54,22 @@ class Session extends ChangeNotifier {
     };
 
     // ⚡ Load user profile from cache immediately (no network call)
+    var fetchedNow = false;
     if (Api.I.hasToken) {
       final cachedProfile = _cached(p);
       if (cachedProfile != null) {
         me = Obj.of(cachedProfile);
+      } else {
+        // Signed in but no profile saved on this device (e.g. first run after an
+        // update): ask the server once instead of sending the user to the login.
+        try {
+          me = (await Api.I.get('me')).o('user');
+          _cache(p, me!);
+          fetchedNow = true;
+        } on ApiError catch (e) {
+          if (kDebugMode)
+            debugPrint('[Session] profile fetch failed: ${e.code}');
+        }
       }
     }
 
@@ -71,21 +85,16 @@ class Session extends ChangeNotifier {
     }
 
     // 🔄 Deferred tasks (non-blocking)
-    _deferredBoot(p);
+    _deferredBoot(p, refreshProfile: !fetchedNow);
   }
 
   /// Non-critical tasks that run after UI is ready
-  Future<void> _deferredBoot(SharedPreferences p) async {
-    // Load demo data in background
-    if (Api.demo) {
-      Future.microtask(() async {
-        await Api.loadDemo();
-        if (kDebugMode) debugPrint('✅ [Session] Demo data loaded');
-      });
-    }
-
+  Future<void> _deferredBoot(
+    SharedPreferences p, {
+    required bool refreshProfile,
+  }) async {
     // Refresh profile from server in background
-    if (Api.I.hasToken && me != null) {
+    if (refreshProfile && Api.I.hasToken && me != null) {
       unawaited(
         Future.microtask(() async {
           try {

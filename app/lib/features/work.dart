@@ -1404,9 +1404,6 @@ class TicketsScreen extends StatefulWidget {
 class _TicketsScreenState extends State<TicketsScreen> {
   String? status;
 
-  // Create unique key based on status to force rebuild
-  String get _listKey => 'tickets_${status ?? "all"}';
-
   // Build query dynamically based on status
   Map<String, dynamic> get _currentQuery {
     final query = <String, dynamic>{};
@@ -1418,7 +1415,7 @@ class _TicketsScreenState extends State<TicketsScreen> {
 
   void _changeStatus(String? newStatus) {
     if (status == newStatus) return;
-    
+
     setState(() {
       status = newStatus;
     });
@@ -1443,13 +1440,13 @@ class _TicketsScreenState extends State<TicketsScreen> {
             onPressed: () {
               context
                   .push('/tickets/new')
-                  .then((_) => setState(() {})); // Refresh on return
+                  .then((_) => _ticketsKey.currentState?.refresh());
             },
             backgroundColor: SectionColors.tickets,
             foregroundColor: SectionColors.on,
           ),
     body: PagedList(
-      key: ValueKey(_listKey), // Use ValueKey with unique string
+      key: _ticketsKey, // a status change refreshes the list (query changed)
       path: 'tickets',
       query: _currentQuery,
       searchHint: 'رقم التذكرة أو الموضوع',

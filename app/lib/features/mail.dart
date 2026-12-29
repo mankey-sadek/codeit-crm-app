@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -31,52 +30,28 @@ class MailScreen extends StatefulWidget {
 
 class _MailScreenState extends State<MailScreen> {
   String folder = 'inbox';
-  String? filterValue;
-  int _visibleItemsCount = 0;
+  String? filterValue; // null = all, 'read', 'unread' (inbox only)
+  final _list = GlobalKey<PagedListState>();
 
-  void _applyFilter(String? newFilter) {
-    if (kDebugMode) {
-      print('🔍 [Mail] Filter: $filterValue -> $newFilter');
-    }
-    setState(() {
-      filterValue = newFilter;
-      _visibleItemsCount = 0; // Reset count
-    });
-  }
+  void _applyFilter(String? newFilter) =>
+      setState(() => filterValue = newFilter);
 
   void _changeFolder(String newFolder) {
     if (folder == newFolder) return;
-    
     setState(() {
       folder = newFolder;
       filterValue = null;
-      _visibleItemsCount = 0;
     });
   }
 
-  bool _shouldShowMail(Obj mail) {
-    if (filterValue == null) return true;
-    
-    final isRead = mail.b('is_read');
-    
-    if (filterValue == 'read') {
-      return isRead;
-    } else if (filterValue == 'unread') {
-      return !isRead;
-    }
-    
-    return true;
-  }
+  bool _shouldShowMail(Obj mail) => switch (filterValue) {
+    'read' => mail.b('is_read'),
+    'unread' => !mail.b('is_read'),
+    _ => true,
+  };
 
   @override
   Widget build(BuildContext context) {
-    // Create unique key that changes when folder or filter changes
-    final listKey = 'mail_${folder}_${filterValue ?? "all"}';
-    
-    if (kDebugMode) {
-      print('🔨 [Mail.build] key=$listKey, folder=$folder, filter=$filterValue');
-    }
-
     return CiPage(
       title: 'البريد',
       eyebrow: 'mail.$folder',
@@ -85,21 +60,21 @@ class _MailScreenState extends State<MailScreen> {
         label: 'رسالة جديدة',
         onPressed: () async {
           final result = await context.push<bool>('/mail/compose');
-          if (result == true && mounted) {
-            setState(() {
-              _visibleItemsCount = 0;
-            });
-          }
+          if (result == true && mounted) _list.currentState?.refresh();
         },
         backgroundColor: context.ci.brand,
         foregroundColor: Colors.white,
       ),
       body: PagedList(
-        key: ValueKey(listKey),
+        key: _list,
         path: 'mail/$folder',
-        query: const {},
+        where: filterValue == null ? null : _shouldShowMail,
         searchHint: 'دوّر في البريد',
-        empty: filterValue != null ? 'فارغ' : (folder == 'inbox' ? 'الوارد فاضي' : 'مفيش رسايل هنا'),
+        empty: switch (filterValue) {
+          'unread' => 'مفيش رسايل غير مقروءة',
+          'read' => 'مفيش رسايل مقروءة',
+          _ => folder == 'inbox' ? 'الوارد فاضي' : 'مفيش رسايل هنا',
+        },
         emptyIcon: 'check',
         separator: 0,
         header: Column(
@@ -125,49 +100,35 @@ class _MailScreenState extends State<MailScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 10),
-            
-            // Filter chips
-            SizedBox(
-              height: 36,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                children: [
-                  _buildFilterChip(context, null, 'الكل'),
-                  _buildFilterChip(
-                    context,
-                    'unread',
-                    'غير مقروء',
-                    Icons.mark_email_unread_rounded,
-                  ),
-                  _buildFilterChip(
-                    context,
-                    'read',
-                    'مقروء',
-                    Icons.mark_email_read_rounded,
-                  ),
-                ],
+            // Read / unread filter (only the inbox has unread mail)
+            if (folder == 'inbox') ...[
+              const SizedBox(height: 10),
+              SizedBox(
+                height: 36,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  children: [
+                    _buildFilterChip(context, null, 'الكل'),
+                    _buildFilterChip(
+                      context,
+                      'unread',
+                      'غير مقروء',
+                      Icons.mark_email_unread_rounded,
+                    ),
+                    _buildFilterChip(
+                      context,
+                      'read',
+                      'مقروء',
+                      Icons.mark_email_read_rounded,
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: 2),
+            ],
+            const SizedBox(height: 10),
           ],
         ),
-        item: (context, mail) {
-          final shouldShow = _shouldShowMail(mail);
-          
-          if (kDebugMode) {
-            print('📧 Mail id=${mail.i("id")}: is_read=${mail.b("is_read")}, filter=$filterValue, shouldShow=$shouldShow');
-          }
-          
-          if (!shouldShow) {
-            return const SizedBox.shrink();
-          }
-
-          // Count visible items
-          _visibleItemsCount++;
-
-          return _MailRow(m: mail, folder: folder);
-        },
+        item: (context, mail) => _MailRow(m: mail, folder: folder),
       ),
     );
   }
@@ -175,11 +136,11 @@ class _MailScreenState extends State<MailScreen> {
   Widget _buildFilterChip(
     BuildContext context,
     String? value,
-    String label,
-    [IconData? icon]
-  ) {
+    String label, [
+    IconData? icon,
+  ]) {
     final selected = filterValue == value;
-    
+
     return Padding(
       padding: const EdgeInsetsDirectional.only(end: 8),
       child: BouncyButton(
@@ -198,7 +159,11 @@ class _MailScreenState extends State<MailScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (icon != null) ...[
-                Icon(icon, size: 16, color: selected ? context.ci.brand : context.ci.muted),
+                Icon(
+                  icon,
+                  size: 16,
+                  color: selected ? context.ci.brand : context.ci.muted,
+                ),
                 const SizedBox(width: 6),
               ],
               Text(
@@ -221,7 +186,7 @@ class _MailRow extends StatelessWidget {
 
   final Obj m;
   final String folder;
-  
+
   @override
   Widget build(BuildContext context) {
     final unread = !m.b('is_read') && folder == 'inbox';
@@ -273,13 +238,19 @@ class _MailRow extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: context.tt.titleSmall!.copyWith(
-                            fontWeight: unread ? FontWeight.w700 : FontWeight.w500,
+                            fontWeight: unread
+                                ? FontWeight.w700
+                                : FontWeight.w500,
                           ),
                         ),
                       ),
                       Text(
                         f.ago(m.t('created_at')),
-                        style: mono(context, size: 10.5, color: unread ? context.ci.brand : null),
+                        style: mono(
+                          context,
+                          size: 10.5,
+                          color: unread ? context.ci.brand : null,
+                        ),
                       ),
                     ],
                   ),
@@ -305,7 +276,11 @@ class _MailRow extends StatelessWidget {
                         ),
                       ),
                       if (m.l('attachments').isNotEmpty)
-                        Icon(Icons.attach_file_rounded, size: 14, color: context.ci.subtle),
+                        Icon(
+                          Icons.attach_file_rounded,
+                          size: 14,
+                          color: context.ci.subtle,
+                        ),
                     ],
                   ),
                 ],
@@ -356,7 +331,8 @@ class MailViewScreen extends StatelessWidget {
                       CiChip(
                         label: m.ref('person'),
                         selected: false,
-                        onSelected: (_) => c.push('/persons/${m.refId('person')}'),
+                        onSelected: (_) =>
+                            c.push('/persons/${m.refId('person')}'),
                       ),
                   ],
                 ),
@@ -389,7 +365,7 @@ class MailViewScreen extends StatelessWidget {
 class _Message extends StatelessWidget {
   const _Message(this.m);
   final Obj m;
-  
+
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
@@ -416,7 +392,10 @@ class _Message extends StatelessWidget {
                   ],
                 ),
               ),
-              Text(f.dateTime(m.t('created_at')), style: mono(context, size: 10.5)),
+              Text(
+                f.dateTime(m.t('created_at')),
+                style: mono(context, size: 10.5),
+              ),
             ],
           ),
           Divider(height: 24, color: context.ci.line),
@@ -438,7 +417,7 @@ class ComposeScreen extends StatefulWidget {
   const ComposeScreen({super.key, this.to, this.subject, this.parentId});
   final String? to, subject;
   final int? parentId;
-  
+
   @override
   State<ComposeScreen> createState() => _ComposeScreenState();
 }

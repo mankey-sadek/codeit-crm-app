@@ -177,8 +177,13 @@ class PagedList extends StatefulWidget {
     this.search = true,
     this.searchHint = 'دوّر...',
     this.separator = 10,
+    this.where,
   });
   final String path;
+
+  /// Optional local filter for what the server can't filter (e.g. read / unread mail).
+  /// Pages keep loading until something matches or the list ends.
+  final bool Function(Obj)? where;
   final Map<String, dynamic> query;
   final Widget Function(BuildContext, Obj) item;
   final String empty, emptyIcon, searchHint;
@@ -219,40 +224,7 @@ class PagedListState extends State<PagedList> {
     }
   }
 
-  Future<void> _loadFirstPage() async {
-    // تحميل أسرع للصفحة الأولى
-    setState(() => loading = true);
-    try {
-      final queryParams = {
-        ...widget.query,
-        'page': 1,
-        if (q.isNotEmpty) 'q': q,
-      };
-
-      if (kDebugMode) {
-        print('📡 [PagedList] Loading first page: ${widget.path}');
-        print('   Query params: $queryParams');
-      }
-
-      final r = await Api.I.get(widget.path, queryParams);
-
-      if (kDebugMode) {
-        print('✅ [PagedList] Received ${r.l('data').length} items');
-      }
-
-      if (mounted) {
-        setState(() {
-          items.addAll(r.l('data'));
-          page = r.o('meta').i('current_page');
-          last = r.o('meta').i('last_page');
-          total = r.o('meta').i('total');
-          loading = false;
-        });
-      }
-    } on ApiError catch (e) {
-      if (mounted) setState(() => error = e.message);
-    }
-  }
+  Future<void> _loadFirstPage() => more(force: true);
 
   @override
   void didUpdateWidget(PagedList oldWidget) {
@@ -261,16 +233,6 @@ class PagedListState extends State<PagedList> {
     // Check if path or query changed
     final pathChanged = oldWidget.path != widget.path;
     final queryChanged = _hasQueryChanged(oldWidget.query, widget.query);
-
-    if (kDebugMode) {
-      print('🔄 [PagedList] didUpdateWidget');
-      print(
-        '   Path changed: $pathChanged (${oldWidget.path} → ${widget.path})',
-      );
-      print('   Query changed: $queryChanged');
-      print('   Old query: ${oldWidget.query}');
-      print('   New query: ${widget.query}');
-    }
 
     if (pathChanged || queryChanged) {
       // Cancel any pending debounce timers
@@ -302,25 +264,30 @@ class PagedListState extends State<PagedList> {
     super.dispose();
   }
 
+  /// Bumped on every refresh so an older, slower response can't land in the new list.
+  int _gen = 0;
+
   Future<void> refresh() async {
-    // Clear state immediately for instant visual feedback
+    _gen++;
     if (mounted) {
       setState(() {
         page = 0;
         last = 1;
+        total = 0;
         items.clear();
         error = null;
-        loading = true;
       });
     }
-
-    // Fetch new data
     await more(force: true);
   }
 
   Future<void> more({bool force = false}) async {
-    if (loading || (!force && page >= last)) return;
-    setState(() => loading = true);
+    if (!force && (loading || page >= last)) return;
+    final gen = _gen;
+    setState(() {
+      loading = true;
+      error = null;
+    });
 
     final queryToSend = {
       ...widget.query,
@@ -330,10 +297,9 @@ class PagedListState extends State<PagedList> {
 
     try {
       final r = await Api.I.get(widget.path, queryToSend);
+      if (!mounted || gen != _gen) return;
       final meta = r.o('meta');
       final data = r.l('data');
-
-      if (!mounted) return;
       setState(() {
         items.addAll(data);
         page = meta.i('current_page', page + 1);
@@ -341,9 +307,9 @@ class PagedListState extends State<PagedList> {
         total = meta.i('total', items.length);
       });
     } on ApiError catch (e) {
-      if (mounted) setState(() => error = e.message);
+      if (mounted && gen == _gen) setState(() => error = e.message);
     } finally {
-      if (mounted) setState(() => loading = false);
+      if (mounted && gen == _gen) setState(() => loading = false);
     }
   }
 
@@ -371,13 +337,27 @@ class PagedListState extends State<PagedList> {
       if (widget.header != null) widget.header!,
     ];
 
+    final shown = widget.where == null
+        ? items
+        : items.where(widget.where!).toList();
+    // nothing on the loaded pages matches the local filter: fetch the next page
+    if (widget.where != null &&
+        shown.isEmpty &&
+        !loading &&
+        error == null &&
+        page < last) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) more();
+      });
+    }
+
     // Performance: Build body widget once
     final Widget body;
-    if (items.isEmpty && loading) {
+    if (shown.isEmpty && loading) {
       body = const Skeleton(rows: skeletonRows);
-    } else if (items.isEmpty && error != null) {
+    } else if (shown.isEmpty && error != null) {
       body = ErrorState(error!, onRetry: refresh);
-    } else if (items.isEmpty) {
+    } else if (shown.isEmpty) {
       body = EmptyState(
         q.isEmpty ? widget.empty : 'مفيش نتايج لـ "$q"',
         icon: q.isEmpty ? widget.emptyIcon : 'search',
@@ -397,8 +377,8 @@ class PagedListState extends State<PagedList> {
         itemCount:
             children.length +
             1 +
-            items.length +
-            (loading && items.isNotEmpty ? 1 : 0),
+            shown.length +
+            (loading && shown.isNotEmpty ? 1 : 0),
         separatorBuilder: (_, i) =>
             SizedBox(height: i < children.length ? 0 : widget.separator),
         itemBuilder: (c, i) {
@@ -406,10 +386,10 @@ class PagedListState extends State<PagedList> {
             return children[i];
           }
           if (i == children.length) {
-            return items.isEmpty ? body : const SizedBox.shrink();
+            return shown.isEmpty ? body : const SizedBox.shrink();
           }
           final k = i - children.length - 1;
-          if (k >= items.length) {
+          if (k >= shown.length) {
             // Performance: Use const loading indicator
             return const Padding(
               padding: EdgeInsets.all(16),
@@ -423,7 +403,7 @@ class PagedListState extends State<PagedList> {
             );
           }
           // Performance: Use RepaintBoundary for list items
-          return RepaintBoundary(child: widget.item(c, items[k]));
+          return RepaintBoundary(child: widget.item(c, shown[k]));
         },
       ),
     );
