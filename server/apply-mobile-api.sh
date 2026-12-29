@@ -26,6 +26,15 @@ for f in $(cd "$HERE/$PKG" && find . -name '*.php'); do php -l "$HERE/$PKG/$f" >
 for m in Team Support Project Billing Hr Chat Careers; do [ -d "$CRM/packages/CodeIt/$m" ] || echo "   note: CodeIt/$m is not installed, its screens will be empty in the app"; done
 echo "   CRM $CRM · php-fpm user $RUNAS · composer $COMPOSER"
 
+echo "== what the server has now vs this bundle (for information)"
+if [ -d "$CRM/$PKG" ]; then
+  CH=$(diff -rq "$CRM/$PKG" "$HERE/$PKG" 2>/dev/null | sed "s#$CRM/##; s#$HERE/##" || true)
+  [ -n "$CH" ] && echo "$CH" | head -30 | sed 's/^/   /' || echo "   same files as this bundle"
+  grep -q "'app/'" "$CRM/$PKG/src/Providers/MobileServiceProvider.php" && echo "   /app/privacy route: in the installed code" || echo "   /app/privacy route: MISSING from the installed code"
+else
+  echo "   $PKG is not installed yet"
+fi
+
 echo "== backup -> $BK"
 mkdir -p "$BK"
 cp -p "$CRM/composer.json" "$CRM/bootstrap/providers.php" "$BK/"
@@ -102,7 +111,9 @@ echo "== checks"
 code() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
 echo "web login page         $(code $B/admin/login)  (want 200, the web CRM is unchanged)"
 echo "app: profile, no login $(code -H 'Accept: application/json' $B/api/mobile/v1/me)  (want 401)"
-echo "app: wrong password    $(code -X POST -H 'Accept: application/json' -H 'Content-Type: application/json' -d '{"email":"nobody@coditvision.com","password":"x"}' $B/api/mobile/v1/auth/login)  (want 422)"
+echo "app: wrong password    $(code -X POST -H 'Accept: application/json' -H 'Content-Type: application/json' -d '{"email":"nobody@ze-space.com","password":"x"}' $B/api/mobile/v1/auth/login)  (want 422)"
+echo "store page privacy     $(code $B/app/privacy)  (want 200)"
+echo "store page support     $(code $B/app/support)  (want 200)"
 echo "app routes             $(sudo -u "$RUNAS" php artisan route:list --path=api/mobile/v1 2>/dev/null | grep -c 'api/mobile/v1')  (want 118)"
 echo "phones table           $(sql "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'codeit_mobile_devices'")  (want 1)"
 if crontab -l -u "$RUNAS" 2>/dev/null | grep -q 'schedule:run' || grep -rqs 'schedule:run' /etc/cron.d /etc/crontab /var/spool/cron; then
