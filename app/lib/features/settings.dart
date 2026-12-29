@@ -606,8 +606,9 @@ Future<bool> _delete(BuildContext context, String what, String path) async {
     body: 'مش هينفع ترجّعه.',
     yes: 'امسح',
     danger: true,
-  ))
+  )) {
     return false;
+  }
   if (!context.mounted) return false;
   return await doAction(context, () => Api.I.delete(path)) != null;
 }
@@ -745,8 +746,9 @@ class _SimpleSettingsScreenState extends State<SimpleSettingsScreen> {
                       c,
                       r.s('name'),
                       'settings/$kind/${r.i('id')}',
-                    ))
+                    )) {
                       reload();
+                    }
                   },
                   icon: CiIcon('trash', size: 18, color: c.ci.subtle),
                 ),
@@ -1030,8 +1032,9 @@ class _UserFormScreenState extends State<UserFormScreen> {
                     u.s('name'),
                     'settings/users/${u.i('id')}',
                   ) &&
-                  context.mounted)
+                  context.mounted) {
                 Navigator.pop(context, true);
+              }
             },
             icon: const CiIcon('trash', size: 20),
           ),
@@ -1133,12 +1136,15 @@ class _UserFormScreenState extends State<UserFormScreen> {
   }
 
   Future<void> _save() async {
-    if (name.text.trim().isEmpty || mail.text.trim().isEmpty || role == null)
+    if (name.text.trim().isEmpty || mail.text.trim().isEmpty || role == null) {
       return toast(context, 'الاسم والإيميل والدور مطلوبين.', error: true);
-    if (view == 'group' && groups.isEmpty)
+    }
+    if (view == 'group' && groups.isEmpty) {
       return toast(context, 'اختار قسم واحد على الأقل.', error: true);
-    if (widget.user == null && pass.text.length < 6)
+    }
+    if (widget.user == null && pass.text.length < 6) {
       return toast(context, 'كلمة السر 6 حروف على الأقل.', error: true);
+    }
     setState(() => busy = true);
     final body = {
       'name': name.text.trim(),
@@ -1331,8 +1337,9 @@ class _RoleFormScreenState extends State<RoleFormScreen> {
                     r.s('name'),
                     'settings/roles/${r.i('id')}',
                   ) &&
-                  context.mounted)
+                  context.mounted) {
                 Navigator.pop(context, true);
+              }
             },
             icon: const CiIcon('trash', size: 20),
           ),
@@ -1423,10 +1430,12 @@ class _RoleFormScreenState extends State<RoleFormScreen> {
   }
 
   Future<void> _save() async {
-    if (name.text.trim().isEmpty)
+    if (name.text.trim().isEmpty) {
       return toast(context, 'اكتب اسم الدور.', error: true);
-    if (type == 'custom' && perms.isEmpty)
+    }
+    if (type == 'custom' && perms.isEmpty) {
       return toast(context, 'علّم صلاحية واحدة على الأقل.', error: true);
+    }
     setState(() => busy = true);
     final body = {
       'name': name.text.trim(),
@@ -1563,8 +1572,9 @@ class _PipelineFormScreenState extends State<PipelineFormScreen> {
                     p.s('name'),
                     'settings/pipelines/${p.i('id')}',
                   ) &&
-                  context.mounted)
+                  context.mounted) {
                 Navigator.pop(context, true);
+              }
             },
             icon: const CiIcon('trash', size: 20),
           ),
@@ -1637,10 +1647,12 @@ class _PipelineFormScreenState extends State<PipelineFormScreen> {
                         color: context.ci.subtle,
                       ),
                       onSelected: (v) => setState(() {
-                        if (v == 'up' && i > 0)
+                        if (v == 'up' && i > 0) {
                           stages.insert(i - 1, stages.removeAt(i));
-                        if (v == 'down' && i < stages.length - 1)
+                        }
+                        if (v == 'down' && i < stages.length - 1) {
                           stages.insert(i + 1, stages.removeAt(i));
+                        }
                         if (v == 'del') stages.removeAt(i);
                       }),
                       itemBuilder: (c) => [
@@ -1695,11 +1707,13 @@ class _PipelineFormScreenState extends State<PipelineFormScreen> {
   }
 
   Future<void> _save() async {
-    if (name.text.trim().isEmpty)
+    if (name.text.trim().isEmpty) {
       return toast(context, 'اكتب الاسم.', error: true);
+    }
     final list = stages.where((s) => s.name.text.trim().isNotEmpty).toList();
-    if (list.length < 2)
+    if (list.length < 2) {
       return toast(context, 'لازم مرحلتين على الأقل.', error: true);
+    }
     setState(() => busy = true);
     final body = {
       'name': name.text.trim(),
@@ -1988,8 +2002,9 @@ class _HrDepartmentsScreenState extends State<HrDepartmentsScreen> {
                       '0': 'من غير مدير',
                       for (final u in users) '${u.i('id')}': u.s('name'),
                     }, current: '${manager ?? 0}');
-                    if (v != null)
+                    if (v != null) {
                       set(() => manager = v == '0' ? null : int.parse(v));
+                    }
                   },
                 ),
               ),
@@ -2479,8 +2494,9 @@ class _HrFormState extends State<_HrForm> {
                   c,
                   h.s('name'),
                   'settings/hr/holidays/${h.i('id')}',
-                ))
+                )) {
                   widget.reload();
+                }
               },
               icon: CiIcon('trash', size: 18, color: c.ci.subtle),
             ),
@@ -2490,8 +2506,9 @@ class _HrFormState extends State<_HrForm> {
   }
 
   Future<void> _save() async {
-    if (weekend.isEmpty)
+    if (weekend.isEmpty) {
       return toast(context, 'اختار يوم إجازة واحد على الأقل.', error: true);
+    }
     setState(() => busy = true);
     final r = await doAction(
       context,
@@ -2527,8 +2544,9 @@ class _HrFormState extends State<_HrForm> {
             'name': name.trim(),
           }),
         ) !=
-        null)
+        null) {
       widget.reload();
+    }
   }
 }
 
@@ -2556,8 +2574,9 @@ class _EmailTemplatesScreenState extends State<EmailTemplatesScreen> {
       load: () => Api.I.get('settings/email-templates'),
       builder: (c, d, reload) {
         final rows = d.l('data');
-        if (rows.isEmpty)
+        if (rows.isEmpty) {
           return const EmptyState('مفيش قوالب لسه', icon: 'invoice');
+        }
         return Column(
           children: [
             for (final t in rows)
@@ -2571,8 +2590,9 @@ class _EmailTemplatesScreenState extends State<EmailTemplatesScreen> {
                       c,
                       t.s('name'),
                       'settings/email-templates/${t.i('id')}',
-                    ))
+                    )) {
                       reload();
+                    }
                   },
                   icon: CiIcon('trash', size: 18, color: c.ci.subtle),
                 ),

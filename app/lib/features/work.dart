@@ -42,16 +42,22 @@ class _TasksScreenState extends State<TasksScreen> {
 
   static const _cols = ['todo', 'doing', 'review', 'done'];
 
-  void _refreshTasksInBackground(String who, String cacheKey, BuildContext context) {
+  void _refreshTasksInBackground(
+    String who,
+    String cacheKey,
+    BuildContext context,
+  ) {
     Future.delayed(Duration.zero, () async {
       try {
-        final data = await Api.I.get('tasks', {'who': who == 'mine' ? null : who});
+        final data = await Api.I.get('tasks', {
+          'who': who == 'mine' ? null : who,
+        });
         await ApiCache.I.set(
           cacheKey,
           data.j,
           ttl: const Duration(seconds: 30),
         );
-        
+
         // Update UI with fresh data
         if (context.mounted) {
           _key.currentState?.updateData(data);
@@ -98,22 +104,24 @@ class _TasksScreenState extends State<TasksScreen> {
         // Cache tasks for 30 seconds (needs frequent updates)
         final cacheKey = CacheKeys.tasks(who);
         final cached = await ApiCache.I.get(cacheKey);
-        
+
         if (cached != null) {
           // Return cached immediately
           _refreshTasksInBackground(who, cacheKey, context);
           return Obj.of(cached);
         }
 
-        final data = await Api.I.get('tasks', {'who': who == 'mine' ? null : who});
-        
+        final data = await Api.I.get('tasks', {
+          'who': who == 'mine' ? null : who,
+        });
+
         // Cache for 30 seconds
         await ApiCache.I.set(
           cacheKey,
           data.j,
           ttl: const Duration(seconds: 30),
         );
-        
+
         return data;
       },
       skeletonRows: 2,
@@ -534,8 +542,9 @@ class TaskScreen extends StatelessWidget {
                       c,
                       () => Api.I.post('tasks/$id/comment', {'body': body}),
                     ) !=
-                    null)
+                    null) {
                   reload();
+                }
               },
             ),
             _Timeline(t.l('updates')),
@@ -556,24 +565,26 @@ class TaskScreen extends StatelessWidget {
     final max = t.i('max_file_mb', 20) * 1024 * 1024;
     for (final x in files) {
       if (await x.xFile.length() > max) {
-        if (c.mounted)
+        if (c.mounted) {
           toast(
             c,
             'أقصى حجم للملف ${t.i('max_file_mb', 20)} ميجا.',
             error: true,
           );
+        }
         return;
       }
     }
     final form = FormData();
     for (final x in files) {
-      if (x.path != null)
+      if (x.path != null) {
         form.files.add(
           MapEntry(
             'files[]',
             await MultipartFile.fromFile(x.path!, filename: x.name),
           ),
         );
+      }
     }
     if (!c.mounted) return;
     if (await doAction(
@@ -581,8 +592,9 @@ class TaskScreen extends StatelessWidget {
           () => Api.I.post('tasks/$id/files', form),
           success: 'الملفات اترفعت.',
         ) !=
-        null)
+        null) {
       reload();
+    }
   }
 }
 
@@ -600,8 +612,9 @@ class _Timeline extends StatelessWidget {
   };
   @override
   Widget build(BuildContext context) {
-    if (items.isEmpty)
+    if (items.isEmpty) {
       return Text('لسه مفيش تحديثات.', style: context.tt.bodySmall);
+    }
     return Column(
       children: [
         for (var i = items.length - 1; i >= 0; i--)
@@ -723,11 +736,12 @@ class _NewTaskScreenState extends State<NewTaskScreen> {
               project = t.i('project_id') == 0 ? null : t.i('project_id');
               due = t.t('due_date') ?? due;
               final hm = t.s('due_time').split(':');
-              if (hm.length == 2)
+              if (hm.length == 2) {
                 time = TimeOfDay(
                   hour: int.tryParse(hm[0]) ?? 17,
                   minute: int.tryParse(hm[1]) ?? 0,
                 );
+              }
             });
           })
           .catchError((e) {
@@ -781,8 +795,9 @@ class _NewTaskScreenState extends State<NewTaskScreen> {
                       '${u.i('id')}':
                           '${u.s('name')}${u.has('title') ? ' · ${u.s('title')}' : ''}',
                   }, current: '${assignee ?? 0}');
-                  if (v != null)
+                  if (v != null) {
                     setState(() => assignee = v == '0' ? null : int.parse(v));
+                  }
                 },
               ),
             ),
@@ -798,8 +813,9 @@ class _NewTaskScreenState extends State<NewTaskScreen> {
                     '0': 'حسب الشخص',
                     for (final g in groups) '${g.i('id')}': g.s('name'),
                   }, current: '${group ?? 0}');
-                  if (v != null)
+                  if (v != null) {
                     setState(() => group = v == '0' ? null : int.parse(v));
+                  }
                 },
               ),
             ),
@@ -878,8 +894,9 @@ class _NewTaskScreenState extends State<NewTaskScreen> {
   }
 
   Future<void> _save() async {
-    if (title.text.trim().isEmpty)
+    if (title.text.trim().isEmpty) {
       return toast(context, 'اكتب عنوان المهمة.', error: true);
+    }
     setState(() => busy = true);
     final body = {
       'title': title.text.trim(),
@@ -1196,8 +1213,9 @@ class ProjectScreen extends StatelessWidget {
               count: p.l('team_tasks').length,
               action: Session.I.can('task_create') ? 'مهمة جديدة' : null,
               onAction: () async {
-                if (await c.push<bool>('/tasks/new?project=$id') == true)
+                if (await c.push<bool>('/tasks/new?project=$id') == true) {
                   reload();
+                }
               },
             ),
             if (p.l('team_tasks').isEmpty)
@@ -1318,8 +1336,9 @@ class _PlanRow extends StatelessWidget {
               context,
               () => Api.I.put('project-tasks/${t.i('id')}', {'status': v}),
             ) !=
-            null)
+            null) {
           onChanged();
+        }
       },
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
@@ -1384,6 +1403,27 @@ class TicketsScreen extends StatefulWidget {
 
 class _TicketsScreenState extends State<TicketsScreen> {
   String? status;
+
+  // Create unique key based on status to force rebuild
+  String get _listKey => 'tickets_${status ?? "all"}';
+
+  // Build query dynamically based on status
+  Map<String, dynamic> get _currentQuery {
+    final query = <String, dynamic>{};
+    if (status != null) {
+      query['status'] = status;
+    }
+    return query;
+  }
+
+  void _changeStatus(String? newStatus) {
+    if (status == newStatus) return;
+    
+    setState(() {
+      status = newStatus;
+    });
+  }
+
   @override
   Widget build(BuildContext context) => CiPage(
     title: 'تذاكر الدعم',
@@ -1403,15 +1443,15 @@ class _TicketsScreenState extends State<TicketsScreen> {
             onPressed: () {
               context
                   .push('/tickets/new')
-                  .then((_) => _ticketsKey.currentState?.refresh());
+                  .then((_) => setState(() {})); // Refresh on return
             },
             backgroundColor: SectionColors.tickets,
             foregroundColor: SectionColors.on,
           ),
     body: PagedList(
-      key: _ticketsKey,
+      key: ValueKey(_listKey), // Use ValueKey with unique string
       path: 'tickets',
-      query: {'status': status},
+      query: _currentQuery,
       searchHint: 'رقم التذكرة أو الموضوع',
       empty: 'مفيش تذاكر هنا',
       emptyIcon: 'check',
@@ -1428,7 +1468,7 @@ class _TicketsScreenState extends State<TicketsScreen> {
                   child: CiChip(
                     selected: status == e.key,
                     label: e.value,
-                    onSelected: (_) => setState(() => status = e.key),
+                    onSelected: (_) => _changeStatus(e.key),
                   ),
                 ),
             ],
@@ -1743,8 +1783,9 @@ class _TicketScreenState extends State<TicketScreen> {
       field: field == 'user_id' ? (v.isEmpty ? null : int.parse(v)) : v,
     };
     if (await doAction(c, () => Api.I.put('tickets/${widget.id}', body)) !=
-        null)
+        null) {
       _key.currentState?.reload();
+    }
   }
 
   Future<void> _hours(BuildContext c) async {
@@ -1881,7 +1922,7 @@ class _TicketMsg extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: internal
-                ? context.ci.warning.withOpacity(.4)
+                ? context.ci.warning.withValues(alpha: .4)
                 : context.ci.line,
           ),
         ),
@@ -2125,7 +2166,7 @@ class InvoiceScreen extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 12),
                 child: Panel(
                   color: c.ci.infoSoft,
-                  border: c.ci.info.withOpacity(.4),
+                  border: c.ci.info.withValues(alpha: .4),
                   child: Text(
                     'العميل بلّغ إنه دفع ${f.ago(i.t('payment_reported_at'))}${i.has('payment_report_note') ? ': ${i.s('payment_report_note')}' : ''}',
                     style: c.tt.bodyMedium,
@@ -2291,8 +2332,9 @@ class InvoiceScreen extends StatelessWidget {
             'date': f.ymd(DateTime.now()),
           }),
         ) !=
-        null)
+        null) {
       reload();
+    }
   }
 }
 
@@ -2348,12 +2390,12 @@ class _KpiCard extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
         decoration: BoxDecoration(
           color: item.highlight
-              ? item.color.withOpacity(0.08)
+              ? item.color.withValues(alpha: 0.08)
               : context.ci.surface,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: item.highlight
-                ? item.color.withOpacity(0.3)
+                ? item.color.withValues(alpha: 0.3)
                 : context.ci.line,
             width: item.highlight ? 1.5 : 1,
           ),
@@ -2463,7 +2505,7 @@ class _SegmentButton extends StatelessWidget {
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: context.ci.brand.withOpacity(0.1),
+                    color: context.ci.brand.withValues(alpha: 0.1),
                     blurRadius: 4,
                     offset: const Offset(0, 2),
                   ),
@@ -2519,7 +2561,7 @@ class _EnhancedEmptyState extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 24),
         decoration: BoxDecoration(
-          color: context.ci.sunken.withOpacity(0.5),
+          color: context.ci.sunken.withValues(alpha: 0.5),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: context.ci.line, width: 1),
         ),
@@ -2649,14 +2691,14 @@ class _EnhancedDetailsCard extends StatelessWidget {
             end: Alignment.bottomRight,
             colors: [
               context.ci.surface,
-              context.ci.sunken.withOpacity(0.3),
+              context.ci.sunken.withValues(alpha: 0.3),
             ],
           ),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: context.ci.line, width: 1),
           boxShadow: [
             BoxShadow(
-              color: context.ci.sunken.withOpacity(0.2),
+              color: context.ci.sunken.withValues(alpha: 0.2),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
@@ -2709,13 +2751,13 @@ class _EnhancedDetailsCard extends StatelessWidget {
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   color: isLate
-                      ? context.ci.danger.withOpacity(0.08)
-                      : context.ci.success.withOpacity(0.08),
+                      ? context.ci.danger.withValues(alpha: 0.08)
+                      : context.ci.success.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
                     color: isLate
-                        ? context.ci.danger.withOpacity(0.3)
-                        : context.ci.success.withOpacity(0.3),
+                        ? context.ci.danger.withValues(alpha: 0.3)
+                        : context.ci.success.withValues(alpha: 0.3),
                     width: 1.5,
                   ),
                 ),
@@ -2725,8 +2767,8 @@ class _EnhancedDetailsCard extends StatelessWidget {
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
                         color: isLate
-                            ? context.ci.danger.withOpacity(0.15)
-                            : context.ci.success.withOpacity(0.15),
+                            ? context.ci.danger.withValues(alpha: 0.15)
+                            : context.ci.success.withValues(alpha: 0.15),
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
@@ -2800,7 +2842,7 @@ class _EnhancedDetailsCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: context.ci.sunken.withOpacity(0.5),
+                color: context.ci.sunken.withValues(alpha: 0.5),
                 borderRadius: const BorderRadius.only(
                   bottomLeft: Radius.circular(20),
                   bottomRight: Radius.circular(20),
@@ -2811,7 +2853,7 @@ class _EnhancedDetailsCard extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                      color: context.ci.muted.withOpacity(0.2),
+                      color: context.ci.muted.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Icon(
@@ -2870,7 +2912,7 @@ class _CardSection extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: iconColor.withOpacity(0.15),
+                  color: iconColor.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(icon, size: 18, color: iconColor),
@@ -2979,7 +3021,7 @@ class _ActionTile extends StatelessWidget {
             color: context.ci.surface,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: iconColor.withOpacity(0.3),
+              color: iconColor.withValues(alpha: 0.3),
               width: 1.5,
             ),
           ),
@@ -2988,7 +3030,7 @@ class _ActionTile extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: iconColor.withOpacity(0.15),
+                  color: iconColor.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(icon, size: 22, color: iconColor),
@@ -3063,13 +3105,13 @@ class _LinkTile extends StatelessWidget {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                context.ci.brandSoft.withOpacity(0.4),
-                context.ci.brandSoft.withOpacity(0.2),
+                context.ci.brandSoft.withValues(alpha: 0.4),
+                context.ci.brandSoft.withValues(alpha: 0.2),
               ],
             ),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: context.ci.brand.withOpacity(0.4),
+              color: context.ci.brand.withValues(alpha: 0.4),
               width: 1.5,
             ),
           ),
@@ -3078,7 +3120,7 @@ class _LinkTile extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: context.ci.brand.withOpacity(0.2),
+                  color: context.ci.brand.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(
@@ -3141,7 +3183,7 @@ class _LinkTile extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: context.ci.brand.withOpacity(0.2),
+                  color: context.ci.brand.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(

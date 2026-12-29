@@ -14,13 +14,13 @@ import 'package:material_ui/material_ui.dart';
 /// - **Typography**: Blue-toned hierarchy (navy ink → blue-gray muted → light blue subtle)
 /// - **Brand**: cyan #3FE0FF on dark, navy #054568 on light
 /// - **Semantic**: 5-state system (success, info, attention, warning, danger)
-/// 
+///
 /// **Usage:**
 /// ```dart
 /// // Access colors via context extension
 /// final brandColor = context.ci.brand;
 /// final textColor = context.ci.ink;
-/// 
+///
 /// // Typography
 /// final heading = context.tt.headlineSmall;
 /// ```
@@ -55,10 +55,19 @@ class Ci extends ThemeExtension<Ci> {
 
   final Color bg, surface, sunken, raised, line, control, ink, muted, subtle;
   final Color brand, brandSoft, onBrand, teal;
-  final Color success, successSoft, attn, attnSoft, info, infoSoft, danger, dangerSoft, warning, warningSoft;
+  final Color success,
+      successSoft,
+      attn,
+      attnSoft,
+      info,
+      infoSoft,
+      danger,
+      dangerSoft,
+      warning,
+      warningSoft;
   final bool dark;
 
-  /// Dark Theme - Ocean Depth Professional  
+  /// Dark Theme - Ocean Depth Professional
   /// Sophisticated navy palette inspired by enterprise dashboards
   /// Refined blue tones for extended professional use
   static const darkTokens = Ci(
@@ -122,7 +131,8 @@ class Ci extends ThemeExtension<Ci> {
   Ci copyWith() => this;
 
   @override
-  Ci lerp(ThemeExtension<Ci>? other, double t) => (other is Ci && t > .5) ? other : this;
+  Ci lerp(ThemeExtension<Ci>? other, double t) =>
+      (other is Ci && t > .5) ? other : this;
 }
 
 extension CiX on BuildContext {
@@ -135,19 +145,26 @@ const kMono = 'FiraCode';
 const kDisplay = 'Tajawal';
 
 ThemeData buildTheme(Ci c) {
-  final base = c.dark ? ThemeData.dark(useMaterial3: true) : ThemeData.light(useMaterial3: true);
-  
+  final base = c.dark
+      ? ThemeData.dark(useMaterial3: true)
+      : ThemeData.light(useMaterial3: true);
+
   // Typography Scale - مقياس تايبوغرافي احترافي
-  TextStyle s(double size, FontWeight w, Color col, {double h = 1.5, double? ls}) =>
-      TextStyle(
-        fontFamily: kFont, 
-        fontSize: size, 
-        fontWeight: w, 
-        color: col, 
-        height: h,
-        letterSpacing: ls ?? (w.value >= FontWeight.w600.value ? -0.02 : 0),
-      );
-      
+  TextStyle s(
+    double size,
+    FontWeight w,
+    Color col, {
+    double h = 1.5,
+    double? ls,
+  }) => TextStyle(
+    fontFamily: kFont,
+    fontSize: size,
+    fontWeight: w,
+    color: col,
+    height: h,
+    letterSpacing: ls ?? (w.value >= FontWeight.w600.value ? -0.02 : 0),
+  );
+
   final text = TextTheme(
     displaySmall: s(32, FontWeight.w700, c.ink, h: 1.2, ls: -0.5),
     headlineSmall: s(24, FontWeight.w700, c.ink, h: 1.3, ls: -0.3),
@@ -192,8 +209,8 @@ ThemeData buildTheme(Ci c) {
     extensions: [c],
     splashFactory: InkSparkle.splashFactory,
     dividerTheme: DividerThemeData(
-      color: c.line, 
-      thickness: 1, 
+      color: c.line,
+      thickness: 1,
       space: 1,
       indent: 0,
       endIndent: 0,
@@ -210,20 +227,24 @@ ThemeData buildTheme(Ci c) {
       titleTextStyle: text.titleLarge!.copyWith(fontWeight: FontWeight.w600),
       iconTheme: IconThemeData(color: c.ink, size: 24),
       actionsIconTheme: IconThemeData(color: c.ink, size: 24),
-      systemOverlayStyle: c.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+      systemOverlayStyle: c.dark
+          ? SystemUiOverlayStyle.light
+          : SystemUiOverlayStyle.dark,
     ),
     cardTheme: CardThemeData(
       color: c.surface,
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16), 
+        borderRadius: BorderRadius.circular(16),
         side: BorderSide(
-          color: c.dark ? c.line.withValues(alpha: 0.4) : c.line, 
+          color: c.dark ? c.line.withValues(alpha: 0.4) : c.line,
           width: 1,
         ),
       ),
-      shadowColor: c.dark ? Colors.black.withValues(alpha: 0.3) : Colors.black.withValues(alpha: 0.05),
+      shadowColor: c.dark
+          ? Colors.black.withValues(alpha: 0.3)
+          : Colors.black.withValues(alpha: 0.05),
       elevation: c.dark ? 2 : 1,
     ),
     inputDecorationTheme: InputDecorationTheme(
@@ -232,26 +253,32 @@ ThemeData buildTheme(Ci c) {
       isDense: true,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       hintStyle: text.bodyMedium!.copyWith(color: c.subtle),
-      labelStyle: text.bodySmall!.copyWith(color: c.muted, fontWeight: FontWeight.w500),
-      floatingLabelStyle: text.bodySmall!.copyWith(color: c.brand, fontWeight: FontWeight.w600),
+      labelStyle: text.bodySmall!.copyWith(
+        color: c.muted,
+        fontWeight: FontWeight.w500,
+      ),
+      floatingLabelStyle: text.bodySmall!.copyWith(
+        color: c.brand,
+        fontWeight: FontWeight.w600,
+      ),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12), 
+        borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide(color: c.line, width: 1),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12), 
+        borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide(color: c.line, width: 1),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12), 
+        borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide(color: c.brand, width: 2),
       ),
       errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12), 
+        borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide(color: c.danger, width: 1),
       ),
       focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12), 
+        borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide(color: c.danger, width: 2),
       ),
     ),
@@ -264,9 +291,14 @@ ThemeData buildTheme(Ci c) {
         minimumSize: const Size(88, 48),
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        textStyle: text.labelLarge!.copyWith(fontWeight: FontWeight.w600, letterSpacing: 0.1),
+        textStyle: text.labelLarge!.copyWith(
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.1,
+        ),
         elevation: c.dark ? 2 : 1,
-        shadowColor: c.dark ? Colors.black.withValues(alpha: 0.3) : c.brand.withValues(alpha: 0.2),
+        shadowColor: c.dark
+            ? Colors.black.withValues(alpha: 0.3)
+            : c.brand.withValues(alpha: 0.2),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -277,12 +309,15 @@ ThemeData buildTheme(Ci c) {
         minimumSize: const Size(88, 48),
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        textStyle: text.labelLarge!.copyWith(fontWeight: FontWeight.w600, letterSpacing: 0.1),
+        textStyle: text.labelLarge!.copyWith(
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.1,
+        ),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        foregroundColor: c.brand, 
+        foregroundColor: c.brand,
         disabledForegroundColor: c.subtle,
         minimumSize: const Size(64, 40),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -294,7 +329,8 @@ ThemeData buildTheme(Ci c) {
       style: ButtonStyle(
         backgroundColor: WidgetStateProperty.resolveWith((s) {
           if (s.contains(WidgetState.selected)) return c.brandSoft;
-          if (s.contains(WidgetState.disabled)) return c.line.withValues(alpha: 0.1);
+          if (s.contains(WidgetState.disabled))
+            return c.line.withValues(alpha: 0.1);
           return c.sunken;
         }),
         foregroundColor: WidgetStateProperty.resolveWith((s) {
@@ -303,12 +339,19 @@ ThemeData buildTheme(Ci c) {
           return c.muted;
         }),
         side: WidgetStateProperty.resolveWith((s) {
-          if (s.contains(WidgetState.selected)) return BorderSide(color: c.brand, width: 1.5);
+          if (s.contains(WidgetState.selected))
+            return BorderSide(color: c.brand, width: 1.5);
           return BorderSide(color: c.line, width: 1);
         }),
-        textStyle: WidgetStatePropertyAll(text.labelMedium!.copyWith(fontWeight: FontWeight.w600)),
-        shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
-        padding: WidgetStatePropertyAll(const EdgeInsets.symmetric(horizontal: 16, vertical: 10)),
+        textStyle: WidgetStatePropertyAll(
+          text.labelMedium!.copyWith(fontWeight: FontWeight.w600),
+        ),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        ),
+        padding: WidgetStatePropertyAll(
+          const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        ),
         minimumSize: const WidgetStatePropertyAll(Size(0, 40)),
       ),
     ),
@@ -323,7 +366,9 @@ ThemeData buildTheme(Ci c) {
       side: BorderSide(color: c.line, width: 1),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       labelStyle: text.labelMedium!.copyWith(fontWeight: FontWeight.w500),
-      secondaryLabelStyle: text.labelMedium!.copyWith(fontWeight: FontWeight.w500),
+      secondaryLabelStyle: text.labelMedium!.copyWith(
+        fontWeight: FontWeight.w500,
+      ),
       iconTheme: IconThemeData(color: c.muted, size: 18),
     ),
     bottomSheetTheme: BottomSheetThemeData(
@@ -368,7 +413,9 @@ ThemeData buildTheme(Ci c) {
       labelColor: c.ink,
       unselectedLabelColor: c.subtle,
       labelStyle: text.titleSmall!.copyWith(fontWeight: FontWeight.w600),
-      unselectedLabelStyle: text.titleSmall!.copyWith(fontWeight: FontWeight.w500),
+      unselectedLabelStyle: text.titleSmall!.copyWith(
+        fontWeight: FontWeight.w500,
+      ),
       indicatorColor: c.brand,
       indicatorSize: TabBarIndicatorSize.label,
       dividerColor: c.line,
@@ -381,7 +428,7 @@ ThemeData buildTheme(Ci c) {
       ),
     ),
     listTileTheme: ListTileThemeData(
-      iconColor: c.muted, 
+      iconColor: c.muted,
       textColor: c.ink,
       tileColor: Colors.transparent,
       selectedTileColor: c.brandSoft,
@@ -390,7 +437,7 @@ ThemeData buildTheme(Ci c) {
       minLeadingWidth: 40,
       minVerticalPadding: 8,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      titleTextStyle: text.titleSmall, 
+      titleTextStyle: text.titleSmall,
       subtitleTextStyle: text.bodySmall,
       leadingAndTrailingTextStyle: text.labelMedium,
     ),
@@ -402,7 +449,8 @@ ThemeData buildTheme(Ci c) {
       }),
       trackColor: WidgetStateProperty.resolveWith((s) {
         if (s.contains(WidgetState.selected)) return c.brand;
-        if (s.contains(WidgetState.disabled)) return c.line.withValues(alpha: 0.3);
+        if (s.contains(WidgetState.disabled))
+          return c.line.withValues(alpha: 0.3);
         return c.line;
       }),
       trackOutlineColor: WidgetStateProperty.all(Colors.transparent),

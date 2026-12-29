@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -26,29 +27,95 @@ class Session extends ChangeNotifier {
   String get firstName => (me?.s('name') ?? '').split(' ').first;
 
   Future<void> boot() async {
+    final stopwatch = Stopwatch()..start();
+
+    // ⚡ Fast path: load critical data only
     final p = await SharedPreferences.getInstance();
-    themeMode = switch (p.getString('theme')) { 'light' => ThemeMode.light, 'system' => ThemeMode.system, _ => ThemeMode.dark };
+
+    // Load theme preference (fast)
+    themeMode = switch (p.getString('theme')) {
+      'light' => ThemeMode.light,
+      'system' => ThemeMode.system,
+      _ => ThemeMode.dark,
+    };
+
+    // Check demo mode
     if (p.getBool('demo') ?? false) Api.demo = true;
-    await Api.loadDemo();
+
+    // Load API token (fast - local storage only)
     await Api.I.load();
+
+    // Set unauthorized handler
     Api.I.onUnauthorized = () {
       me = null;
       notifyListeners();
     };
+
+    // ⚡ Load user profile from cache immediately (no network call)
     if (Api.I.hasToken) {
-      try {
-        me = (await Api.I.get('me')).o('user');
-      } on ApiError catch (e) {
-        if (e.unauthorized) me = null;
-        // offline: keep the last profile so the app still opens
-        if (e.code == 'offline' && _cached(p) != null) me = Obj.of(_cached(p));
+      final cachedProfile = _cached(p);
+      if (cachedProfile != null) {
+        me = Obj.of(cachedProfile);
       }
-      if (me != null) _cache(p, me!);
     }
-    await Push.init();
-    if (me != null) Push.register();
+
+    // ✅ Boot complete - UI can show now
     booting = false;
     notifyListeners();
+
+    stopwatch.stop();
+    if (kDebugMode) {
+      debugPrint(
+        '✅ [Session] Boot took ${stopwatch.elapsedMilliseconds}ms (cached)',
+      );
+    }
+
+    // 🔄 Deferred tasks (non-blocking)
+    _deferredBoot(p);
+  }
+
+  /// Non-critical tasks that run after UI is ready
+  Future<void> _deferredBoot(SharedPreferences p) async {
+    // Load demo data in background
+    if (Api.demo) {
+      Future.microtask(() async {
+        await Api.loadDemo();
+        if (kDebugMode) debugPrint('✅ [Session] Demo data loaded');
+      });
+    }
+
+    // Refresh profile from server in background
+    if (Api.I.hasToken && me != null) {
+      unawaited(
+        Future.microtask(() async {
+          try {
+            final fresh = (await Api.I.get('me')).o('user');
+            if (fresh.j.isNotEmpty) {
+              me = fresh;
+              _cache(p, me!);
+              notifyListeners();
+              if (kDebugMode) {
+                debugPrint('✅ [Session] Profile refreshed from server');
+              }
+            }
+          } on ApiError catch (e) {
+            // Offline or error - keep using cached profile
+            if (kDebugMode) {
+              debugPrint('⚠️ [Session] Profile refresh failed: ${e.code}');
+            }
+          }
+        }),
+      );
+    }
+
+    // Initialize push notifications in background
+    unawaited(
+      Future.microtask(() async {
+        await Push.init();
+        if (me != null) Push.register();
+        if (kDebugMode) debugPrint('✅ [Session] Push notifications ready');
+      }),
+    );
   }
 
   /// What a phone keyboard may type that the web never does: Arabic-Indic digits (٠-٩, ۰-۹) and
@@ -61,7 +128,12 @@ class Session extends ChangeNotifier {
       } else if (r >= 0x6F0 && r <= 0x6F9) {
         b.writeCharCode(0x30 + r - 0x6F0);
       } else {
-        b.write(switch (r) { 0x2018 || 0x2019 => "'", 0x201C || 0x201D => '"', 0x2013 || 0x2014 => '-', _ => String.fromCharCode(r) });
+        b.write(switch (r) {
+          0x2018 || 0x2019 => "'",
+          0x201C || 0x201D => '"',
+          0x2013 || 0x2014 => '-',
+          _ => String.fromCharCode(r),
+        });
       }
     }
     return b.toString();
@@ -71,13 +143,18 @@ class Session extends ChangeNotifier {
     email = plainKeys(email).trim().toLowerCase();
     password = plainKeys(password);
     final p = await SharedPreferences.getInstance();
-    if (email.trim().toLowerCase() == kReviewEmail && password == kReviewPassword) {
+    if (email.trim().toLowerCase() == kReviewEmail &&
+        password == kReviewPassword) {
       // App Store / Google Play reviewers: the demo with made-up data, no CRM data is shown
       Api.demo = true;
       await p.setBool('demo', true);
       await Api.loadDemo();
     }
-    final r = await Api.I.post('auth/login', {'email': email.trim(), 'password': password, 'device': defaultTargetPlatform.name});
+    final r = await Api.I.post('auth/login', {
+      'email': email.trim(),
+      'password': password,
+      'device': defaultTargetPlatform.name,
+    });
     await Api.I.saveToken(r.s('token'));
     me = r.o('user');
     _cache(await SharedPreferences.getInstance(), me!);
@@ -90,7 +167,7 @@ class Session extends ChangeNotifier {
   }
 
   bool get darkMode => themeMode == ThemeMode.dark;
-  
+
   Future<void> setDarkMode(bool dark) async {
     themeMode = dark ? ThemeMode.dark : ThemeMode.light;
     final p = await SharedPreferences.getInstance();
@@ -103,10 +180,10 @@ class Session extends ChangeNotifier {
     try {
       await Api.I.post('auth/logout');
     } catch (_) {}
-    
+
     // Clear all cached API data to prevent data leakage between users
     await Api.I.clearCache();
-    
+
     await Api.I.saveToken(null);
     if (Api.demo && !kDemo) {
       Api.demo = false;
@@ -139,5 +216,6 @@ class Session extends ChangeNotifier {
     }
   }
 
-  static void _cache(SharedPreferences p, Obj me) => p.setString('me', jsonEncode(me.j));
+  static void _cache(SharedPreferences p, Obj me) =>
+      p.setString('me', jsonEncode(me.j));
 }

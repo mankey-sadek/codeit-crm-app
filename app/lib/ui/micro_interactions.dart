@@ -297,7 +297,7 @@ class _RippleEffectState extends State<RippleEffect>
                       color:
                           widget.color ??
                           Theme.of(context).colorScheme.primary
-                              .withOpacity(0.3),
+                              .withValues(alpha: 0.3),
                     ),
                   );
                 },
@@ -323,7 +323,7 @@ class _RipplePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = color.withOpacity((1 - progress) * 0.5)
+      ..color = color.withValues(alpha: (1 - progress) * 0.5)
       ..style = PaintingStyle.fill;
 
     final radius = size.width * progress * 2;

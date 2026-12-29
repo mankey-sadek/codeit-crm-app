@@ -25,7 +25,8 @@ class HomeScreen extends StatelessWidget {
 
   // Background refresh with UI update
   void _refreshInBackground() {
-    Future.delayed(Duration.zero, () async {
+    // Delay to let UI render first
+    Future.delayed(const Duration(milliseconds: 300), () async {
       try {
         final h = await Api.I.get('home');
         await ApiCache.I.set(
@@ -33,7 +34,7 @@ class HomeScreen extends StatelessWidget {
           h.j,
           ttl: const Duration(minutes: 2),
         );
-        
+
         // Update UI with fresh data using GlobalKey
         _loaderKey.currentState?.updateData(h);
       } catch (_) {
@@ -71,14 +72,14 @@ class HomeScreen extends StatelessWidget {
               notices: h.i('notifications_unread'),
               chat: h.i('chat_unread'),
             );
-            
+
             // Cache for 2 minutes
             await ApiCache.I.set(
               CacheKeys.home(),
               h.j,
               ttl: const Duration(minutes: 2),
             );
-            
+
             return h;
           },
           padding: const EdgeInsets.fromLTRB(16, 80, 16, 32),
@@ -396,7 +397,8 @@ class _PremiumHeader extends StatelessWidget {
                 Text(
                   name,
                   style: context.tt.headlineLarge?.copyWith(
-                    color: context.ci.ink,  // Explicit color for maximum contrast
+                    color:
+                        context.ci.ink, // Explicit color for maximum contrast
                     fontWeight: FontWeight.w900,
                     height: 1.1,
                     letterSpacing: -0.8,
@@ -727,10 +729,7 @@ class _PremiumSectionHeader extends StatelessWidget {
                 ],
               ),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: iconColor.withOpacity(0.2),
-                width: 1,
-              ),
+              border: Border.all(color: iconColor.withOpacity(0.2), width: 1),
               boxShadow: [
                 BoxShadow(
                   color: iconColor.withOpacity(0.15),
@@ -764,10 +763,7 @@ class _PremiumSectionHeader extends StatelessWidget {
                   ],
                 ),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: iconColor.withOpacity(0.3),
-                  width: 1,
-                ),
+                border: Border.all(color: iconColor.withOpacity(0.3), width: 1),
               ),
               child: Text(
                 '$count',
@@ -1183,10 +1179,7 @@ class _PremiumBanner extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [
-              color.withOpacity(0.18),
-              color.withOpacity(0.1),
-            ],
+            colors: [color.withOpacity(0.18), color.withOpacity(0.1)],
           ),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: color.withOpacity(0.35), width: 1.5),
@@ -1197,10 +1190,7 @@ class _PremiumBanner extends StatelessWidget {
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [
-                    color.withOpacity(0.2),
-                    color.withOpacity(0.1),
-                  ],
+                  colors: [color.withOpacity(0.2), color.withOpacity(0.1)],
                 ),
                 borderRadius: BorderRadius.circular(10),
               ),
@@ -1238,16 +1228,10 @@ class _PremiumActivitiesCard extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [
-              context.ci.surface,
-              context.ci.sunken.withOpacity(0.4),
-            ],
+            colors: [context.ci.surface, context.ci.sunken.withOpacity(0.4)],
           ),
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: context.ci.line.withOpacity(0.5),
-            width: 1,
-          ),
+          border: Border.all(color: context.ci.line.withOpacity(0.5), width: 1),
           boxShadow: [
             BoxShadow(
               color: context.ci.sunken.withOpacity(0.15),
@@ -1938,10 +1922,7 @@ class _InfoChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [
-            color.withOpacity(0.15),
-            color.withOpacity(0.08),
-          ],
+          colors: [color.withOpacity(0.15), color.withOpacity(0.08)],
         ),
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: color.withOpacity(0.2), width: 1),

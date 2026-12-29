@@ -29,10 +29,22 @@ class Push {
   static FirebaseOptions? get _options {
     if (kIsWeb || _project.isEmpty || _sender.isEmpty) return null;
     return switch (defaultTargetPlatform) {
-      TargetPlatform.android when _androidKey.isNotEmpty && _androidApp.isNotEmpty =>
-        const FirebaseOptions(apiKey: _androidKey, appId: _androidApp, messagingSenderId: _sender, projectId: _project),
-      TargetPlatform.iOS when _iosKey.isNotEmpty && _iosApp.isNotEmpty => const FirebaseOptions(
-          apiKey: _iosKey, appId: _iosApp, messagingSenderId: _sender, projectId: _project, iosBundleId: 'com.coditvision.crm'),
+      TargetPlatform.android
+          when _androidKey.isNotEmpty && _androidApp.isNotEmpty =>
+        const FirebaseOptions(
+          apiKey: _androidKey,
+          appId: _androidApp,
+          messagingSenderId: _sender,
+          projectId: _project,
+        ),
+      TargetPlatform.iOS when _iosKey.isNotEmpty && _iosApp.isNotEmpty =>
+        const FirebaseOptions(
+          apiKey: _iosKey,
+          appId: _iosApp,
+          messagingSenderId: _sender,
+          projectId: _project,
+          iosBundleId: 'com.coditvision.crm',
+        ),
       _ => null,
     };
   }
@@ -46,7 +58,8 @@ class Push {
       FirebaseMessaging.onMessage.listen((m) => onForeground?.call(m));
       FirebaseMessaging.onMessageOpenedApp.listen(_open);
       final first = await FirebaseMessaging.instance.getInitialMessage();
-      if (first != null) Future.delayed(const Duration(milliseconds: 600), () => _open(first));
+      if (first != null)
+        Future.delayed(const Duration(milliseconds: 600), () => _open(first));
     } catch (e) {
       debugPrint('push off: $e');
     }
@@ -59,7 +72,11 @@ class Push {
       final fm = FirebaseMessaging.instance;
       final s = await fm.requestPermission();
       if (s.authorizationStatus == AuthorizationStatus.denied) return;
-      await fm.setForegroundNotificationPresentationOptions(alert: false, badge: true, sound: false);
+      await fm.setForegroundNotificationPresentationOptions(
+        alert: false,
+        badge: true,
+        sound: false,
+      );
       if (defaultTargetPlatform == TargetPlatform.iOS) {
         // the APNs token can take a moment after the first permission prompt
         for (var i = 0; i < 10 && await fm.getAPNSToken() == null; i++) {
@@ -85,10 +102,10 @@ class Push {
   }
 
   static Future<void> _send(String token) => Api.I.post('devices', {
-        'push_token': token,
-        'platform': defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android',
-        'app_version': const String.fromEnvironment('BUILD', defaultValue: '1'),
-      });
+    'push_token': token,
+    'platform': defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android',
+    'app_version': const String.fromEnvironment('BUILD', defaultValue: '1'),
+  });
 
   static void _open(RemoteMessage m) {
     final d = m.data;

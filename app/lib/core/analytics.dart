@@ -1,7 +1,7 @@
-import 'package:flutter/foundation.dart';
+// Analytics & Event Tracking
+// Track user interactions and app performance
 
-/// Analytics & Event Tracking
-/// Track user interactions and app performance
+import 'package:flutter/foundation.dart';
 
 class Analytics {
   static final Analytics _instance = Analytics._internal();
@@ -42,8 +42,8 @@ class Analytics {
     if (!_enabled) return;
     _log('user_action', {
       'action': action,
-      if (category != null) 'category': category,
-      if (label != null) 'label': label,
+      'category': ?category,
+      'label': ?label,
     });
   }
 
@@ -60,11 +60,7 @@ class Analytics {
   /// Track performance
   void trackPerformance(String metric, num value, {String? unit}) {
     if (!_enabled) return;
-    _log('performance', {
-      'metric': metric,
-      'value': value,
-      if (unit != null) 'unit': unit,
-    });
+    _log('performance', {'metric': metric, 'value': value, 'unit': ?unit});
   }
 
   /// Track API call
@@ -72,8 +68,8 @@ class Analytics {
     if (!_enabled) return;
     _log('api_call', {
       'endpoint': endpoint,
-      if (statusCode != null) 'status_code': statusCode,
-      if (duration != null) 'duration_ms': duration,
+      'status_code': ?statusCode,
+      'duration_ms': ?duration,
     });
   }
 
@@ -84,12 +80,16 @@ class Analytics {
   }
 
   /// Track conversion
-  void trackConversion(String conversionName, {double? value, String? currency}) {
+  void trackConversion(
+    String conversionName, {
+    double? value,
+    String? currency,
+  }) {
     if (!_enabled) return;
     _log('conversion', {
       'name': conversionName,
-      if (value != null) 'value': value,
-      if (currency != null) 'currency': currency,
+      'value': ?value,
+      'currency': ?currency,
     });
   }
 
