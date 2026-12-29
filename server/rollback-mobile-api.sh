@@ -4,7 +4,7 @@
 #   bash /root/mobile-api/rollback-mobile-api.sh --drop-data  also drop the phones table
 set -euo pipefail
 CRM=${CRM:-/var/www/crm}
-B=${B:-https://crm.coditvision.com}
+B=${B:-https://ze-space.dev}
 PKG=packages/CodeIt/Mobile
 BK=/var/backups/crm/rollback-mobile-api-$(date +%F-%H%M%S)
 RUNAS=${RUNAS:-$(ps -o user= -C php-fpm 2>/dev/null | grep -v root | sort -u | head -1 || true)}; RUNAS=${RUNAS:-nginx}

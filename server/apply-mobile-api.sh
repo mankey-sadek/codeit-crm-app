@@ -7,7 +7,7 @@
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 CRM=${CRM:-/var/www/crm}
-B=${B:-https://crm.coditvision.com}
+B=${B:-https://ze-space.dev}
 PKG=packages/CodeIt/Mobile
 MIG=$PKG/src/Database/Migrations/2026_11_18_000901_create_codeit_mobile_devices.php
 BK=/var/backups/crm/before-mobile-api-$(date +%F-%H%M%S)

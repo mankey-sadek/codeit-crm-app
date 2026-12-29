@@ -5,7 +5,7 @@ Every GET the app uses must answer 200 (or 403 when the role can't open it), nev
 and always JSON. Detail endpoints are tried with the first id their list returns.
 Nothing is created or changed.
 
-    python3 api_smoke.py https://crm.coditvision.com/api/mobile/v1 someone@company.com
+    python3 api_smoke.py https://ze-space.dev/api/mobile/v1 someone@company.com
     (asks for the password; or set SMOKE_PASSWORD)
 """
 import getpass
