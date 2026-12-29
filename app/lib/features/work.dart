@@ -1403,6 +1403,27 @@ class TicketsScreen extends StatefulWidget {
 
 class _TicketsScreenState extends State<TicketsScreen> {
   String? status;
+
+  // Create unique key based on status to force rebuild
+  String get _listKey => 'tickets_${status ?? "all"}';
+
+  // Build query dynamically based on status
+  Map<String, dynamic> get _currentQuery {
+    final query = <String, dynamic>{};
+    if (status != null) {
+      query['status'] = status;
+    }
+    return query;
+  }
+
+  void _changeStatus(String? newStatus) {
+    if (status == newStatus) return;
+    
+    setState(() {
+      status = newStatus;
+    });
+  }
+
   @override
   Widget build(BuildContext context) => CiPage(
     title: 'تذاكر الدعم',
@@ -1422,15 +1443,15 @@ class _TicketsScreenState extends State<TicketsScreen> {
             onPressed: () {
               context
                   .push('/tickets/new')
-                  .then((_) => _ticketsKey.currentState?.refresh());
+                  .then((_) => setState(() {})); // Refresh on return
             },
             backgroundColor: SectionColors.tickets,
             foregroundColor: Colors.white,
           ),
     body: PagedList(
-      key: _ticketsKey,
+      key: ValueKey(_listKey), // Use ValueKey with unique string
       path: 'tickets',
-      query: {'status': status},
+      query: _currentQuery,
       searchHint: 'رقم التذكرة أو الموضوع',
       empty: 'مفيش تذاكر هنا',
       emptyIcon: 'check',
@@ -1447,7 +1468,7 @@ class _TicketsScreenState extends State<TicketsScreen> {
                   child: CiChip(
                     selected: status == e.key,
                     label: e.value,
-                    onSelected: (_) => setState(() => status = e.key),
+                    onSelected: (_) => _changeStatus(e.key),
                   ),
                 ),
             ],

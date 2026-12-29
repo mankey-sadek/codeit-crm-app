@@ -7,7 +7,6 @@ import '../core/fmt.dart' as f;
 import '../core/obj.dart';
 import '../core/theme.dart';
 import '../ui/data.dart';
-import '../ui/filter_state.dart';
 import '../ui/forms.dart';
 import '../ui/kit.dart';
 import '../ui/micro_interactions.dart';
@@ -32,254 +31,166 @@ class MailScreen extends StatefulWidget {
 
 class _MailScreenState extends State<MailScreen> {
   String folder = 'inbox';
-  final _filterState = FilterState<String>();
-  int _refreshKey = 0; // For forcing refresh after sending mail
+  String? filterValue;
 
-  @override
-  void initState() {
-    super.initState();
-    _filterState.addListener(_onFilterChanged);
-  }
-
-  @override
-  void dispose() {
-    _filterState.removeListener(_onFilterChanged);
-    _filterState.dispose();
-    super.dispose();
-  }
-
-  void _onFilterChanged() {
-    // Simply trigger rebuild for client-side filtering
+  void _applyFilter(String? newFilter) {
     if (kDebugMode) {
-      print('🔍 [Mail Filter] Changed to: ${_filterState.value}');
+      print('🔍 [Mail] Filter: $filterValue -> $newFilter');
     }
-    setState(() {});
+    setState(() {
+      filterValue = newFilter;
+    });
+  }
+
+  void _changeFolder(String newFolder) {
+    if (folder == newFolder) return;
+    
+    setState(() {
+      folder = newFolder;
+      filterValue = null;
+    });
   }
 
   @override
-  Widget build(BuildContext context) => CiPage(
-    title: 'البريد',
-    eyebrow: 'mail.$folder',
-    fab: FloatingActionButtonExtended(
-      icon: Icons.edit_rounded,
-      label: 'رسالة جديدة',
-      onPressed: () async {
-        final result = await context.push<bool>('/mail/compose');
-        if (result == true) {
-          setState(() => _refreshKey++); // Force rebuild to refresh list
-        }
-      },
-      backgroundColor: context.ci.brand,
-      foregroundColor: Colors.white,
-    ),
-    body: PagedList(
-      key: ValueKey('$folder-$_refreshKey'),
-      path: 'mail/$folder',
-      query: const {}, // No server-side filtering for now
-      searchHint: 'دوّر في البريد',
-      empty: folder == 'inbox' ? 'الوارد فاضي' : 'مفيش رسايل هنا',
-      emptyIcon: 'check',
-      separator: 0,
-      header: Column(
-        children: [
-          // Folder tabs
-          SizedBox(
-            height: 36,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              children: [
-                for (final e in _folders.entries)
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(end: 8),
-                    child: BouncyButton(
-                      onTap: () {
-                        if (folder != e.key) {
-                          setState(() {
-                            folder = e.key;
-                            _filterState
-                                .clear(); // Reset filter on folder change
-                            _refreshKey++; // Force PagedList to rebuild
-                          });
-                        }
-                      },
-                      child: CiChip(
-                        selected: folder == e.key,
-                        label: e.value,
-                        onSelected: (_) {}, // Using BouncyButton instead
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
+  Widget build(BuildContext context) {
+    // Create unique key that changes when folder or filter changes
+    final listKey = 'mail_${folder}_${filterValue ?? "all"}';
+    
+    if (kDebugMode) {
+      print('🔨 [Mail.build] key=$listKey, folder=$folder, filter=$filterValue');
+    }
 
-          // Filter section (only show for inbox)
-          if (folder == 'inbox') ...[
-            const SizedBox(height: 10),
+    return CiPage(
+      title: 'البريد',
+      eyebrow: 'mail.$folder',
+      fab: FloatingActionButtonExtended(
+        icon: Icons.edit_rounded,
+        label: 'رسالة جديدة',
+        onPressed: () async {
+          final result = await context.push<bool>('/mail/compose');
+          if (result == true && mounted) {
+            setState(() {}); // Trigger rebuild
+          }
+        },
+        backgroundColor: context.ci.brand,
+        foregroundColor: Colors.white,
+      ),
+      body: PagedList(
+        key: ValueKey(listKey), // Key changes = new PagedList instance
+        path: 'mail/$folder',
+        query: const {},
+        searchHint: 'دوّر في البريد',
+        empty: filterValue != null ? 'فارغ' : (folder == 'inbox' ? 'الوارد فاضي' : 'مفيش رسايل هنا'),
+        emptyIcon: 'check',
+        separator: 0,
+        header: Column(
+          children: [
+            // Folder tabs
             SizedBox(
               height: 36,
               child: ListView(
                 scrollDirection: Axis.horizontal,
                 children: [
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(end: 8),
-                    child: BouncyButton(
-                      onTap: () => _filterState.update(null),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: _filterState.value == null
-                              ? context.ci.brandSoft
-                              : context.ci.surface,
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(
-                            color: _filterState.value == null
-                                ? context.ci.brand
-                                : context.ci.line,
-                            width: _filterState.value == null ? 1.5 : 1,
-                          ),
-                        ),
-                        child: Text(
-                          'الكل',
-                          style: context.tt.labelMedium?.copyWith(
-                            color: _filterState.value == null
-                                ? context.ci.brand
-                                : context.ci.muted,
-                            fontWeight: _filterState.value == null
-                                ? FontWeight.w700
-                                : FontWeight.w500,
-                          ),
+                  for (final e in _folders.entries)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(end: 8),
+                      child: BouncyButton(
+                        onTap: () => _changeFolder(e.key),
+                        child: CiChip(
+                          selected: folder == e.key,
+                          label: e.value,
+                          onSelected: (_) {},
                         ),
                       ),
                     ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+            
+            // Filter chips
+            SizedBox(
+              height: 36,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                children: [
+                  _buildFilterChip(context, null, 'الكل'),
+                  _buildFilterChip(
+                    context,
+                    'unread',
+                    'غير مقروء',
+                    Icons.mark_email_unread_rounded,
                   ),
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(end: 8),
-                    child: BouncyButton(
-                      onTap: () => _filterState.update('unread'),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: _filterState.value == 'unread'
-                              ? context.ci.brandSoft
-                              : context.ci.surface,
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(
-                            color: _filterState.value == 'unread'
-                                ? context.ci.brand
-                                : context.ci.line,
-                            width: _filterState.value == 'unread' ? 1.5 : 1,
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.mark_email_unread_rounded,
-                              size: 16,
-                              color: _filterState.value == 'unread'
-                                  ? context.ci.brand
-                                  : context.ci.muted,
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              'غير مقروء',
-                              style: context.tt.labelMedium?.copyWith(
-                                color: _filterState.value == 'unread'
-                                    ? context.ci.brand
-                                    : context.ci.muted,
-                                fontWeight: _filterState.value == 'unread'
-                                    ? FontWeight.w700
-                                    : FontWeight.w500,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(end: 8),
-                    child: BouncyButton(
-                      onTap: () => _filterState.update('read'),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: _filterState.value == 'read'
-                              ? context.ci.brandSoft
-                              : context.ci.surface,
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(
-                            color: _filterState.value == 'read'
-                                ? context.ci.brand
-                                : context.ci.line,
-                            width: _filterState.value == 'read' ? 1.5 : 1,
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.mark_email_read_rounded,
-                              size: 16,
-                              color: _filterState.value == 'read'
-                                  ? context.ci.brand
-                                  : context.ci.muted,
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              'مقروء',
-                              style: context.tt.labelMedium?.copyWith(
-                                color: _filterState.value == 'read'
-                                    ? context.ci.brand
-                                    : context.ci.muted,
-                                fontWeight: _filterState.value == 'read'
-                                    ? FontWeight.w700
-                                    : FontWeight.w500,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
+                  _buildFilterChip(
+                    context,
+                    'read',
+                    'مقروء',
+                    Icons.mark_email_read_rounded,
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 2),
-          ] else
-            const SizedBox(height: 10),
-        ],
+          ],
+        ),
+        item: (context, mail) {
+          final isRead = mail.b('is_read');
+          
+          // Client-side filtering - actually filter, don't just hide
+          if (filterValue == 'read' && !isRead) {
+            return const SizedBox.shrink();
+          }
+          if (filterValue == 'unread' && isRead) {
+            return const SizedBox.shrink();
+          }
+
+          return _MailRow(m: mail, folder: folder);
+        },
       ),
-      item: _buildMailItem,
-    ),
-  );
+    );
+  }
 
-  /// Performance: Extract item builder to separate method for better optimization
-  Widget _buildMailItem(BuildContext context, Obj m) {
-    // Client-side filtering as fallback if API doesn't support it
-    if (folder == 'inbox' && _filterState.value != null) {
-      final isRead = m.b('is_read');
-
-      // Hide item if it doesn't match filter
-      if (_filterState.value == 'read' && !isRead) {
-        return const SizedBox.shrink();
-      }
-      if (_filterState.value == 'unread' && isRead) {
-        return const SizedBox.shrink();
-      }
-    }
-
-    return _MailRow(m: m, folder: folder);
+  Widget _buildFilterChip(
+    BuildContext context,
+    String? value,
+    String label,
+    [IconData? icon]
+  ) {
+    final selected = filterValue == value;
+    
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: 8),
+      child: BouncyButton(
+        onTap: () => _applyFilter(value),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(
+            color: selected ? context.ci.brandSoft : context.ci.surface,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: selected ? context.ci.brand : context.ci.line,
+              width: selected ? 1.5 : 1,
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: 16, color: selected ? context.ci.brand : context.ci.muted),
+                const SizedBox(width: 6),
+              ],
+              Text(
+                label,
+                style: context.tt.labelMedium?.copyWith(
+                  color: selected ? context.ci.brand : context.ci.muted,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -288,6 +199,7 @@ class _MailRow extends StatelessWidget {
 
   final Obj m;
   final String folder;
+  
   @override
   Widget build(BuildContext context) {
     final unread = !m.b('is_read') && folder == 'inbox';
@@ -297,7 +209,7 @@ class _MailRow extends StatelessWidget {
     return InkWell(
       onTap: () => context.push('/mail/$folder/${m.i('id')}'),
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
         decoration: BoxDecoration(
           border: Border(bottom: BorderSide(color: context.ci.line)),
         ),
@@ -317,7 +229,10 @@ class _MailRow extends StatelessWidget {
                       child: Container(
                         width: 9,
                         height: 9,
-                        color: context.ci.brand,
+                        decoration: BoxDecoration(
+                          color: context.ci.brand,
+                          shape: BoxShape.circle,
+                        ),
                       ),
                     ),
                 ],
@@ -336,19 +251,13 @@ class _MailRow extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: context.tt.titleSmall!.copyWith(
-                            fontWeight: unread
-                                ? FontWeight.w700
-                                : FontWeight.w500,
+                            fontWeight: unread ? FontWeight.w700 : FontWeight.w500,
                           ),
                         ),
                       ),
                       Text(
                         f.ago(m.t('created_at')),
-                        style: mono(
-                          context,
-                          size: 10.5,
-                          color: unread ? context.ci.brand : null,
-                        ),
+                        style: mono(context, size: 10.5, color: unread ? context.ci.brand : null),
                       ),
                     ],
                   ),
@@ -374,11 +283,7 @@ class _MailRow extends StatelessWidget {
                         ),
                       ),
                       if (m.l('attachments').isNotEmpty)
-                        Icon(
-                          Icons.attach_file_rounded,
-                          size: 14,
-                          color: context.ci.subtle,
-                        ),
+                        Icon(Icons.attach_file_rounded, size: 14, color: context.ci.subtle),
                     ],
                   ),
                 ],
@@ -429,8 +334,7 @@ class MailViewScreen extends StatelessWidget {
                       CiChip(
                         label: m.ref('person'),
                         selected: false,
-                        onSelected: (_) =>
-                            c.push('/persons/${m.refId('person')}'),
+                        onSelected: (_) => c.push('/persons/${m.refId('person')}'),
                       ),
                   ],
                 ),
@@ -463,6 +367,7 @@ class MailViewScreen extends StatelessWidget {
 class _Message extends StatelessWidget {
   const _Message(this.m);
   final Obj m;
+  
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
@@ -489,10 +394,7 @@ class _Message extends StatelessWidget {
                   ],
                 ),
               ),
-              Text(
-                f.dateTime(m.t('created_at')),
-                style: mono(context, size: 10.5),
-              ),
+              Text(f.dateTime(m.t('created_at')), style: mono(context, size: 10.5)),
             ],
           ),
           Divider(height: 24, color: context.ci.line),
@@ -514,6 +416,7 @@ class ComposeScreen extends StatefulWidget {
   const ComposeScreen({super.key, this.to, this.subject, this.parentId});
   final String? to, subject;
   final int? parentId;
+  
   @override
   State<ComposeScreen> createState() => _ComposeScreenState();
 }

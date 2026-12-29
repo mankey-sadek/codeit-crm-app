@@ -266,8 +266,13 @@ class DemoRepository {
 
         // Check all filters
         for (final entry in filters.entries) {
-          if (!item.containsKey(entry.key) ||
-              item[entry.key].toString() != entry.value.toString()) {
+          final itemValue = item[entry.key];
+          final filterValue = entry.value;
+
+          if (!item.containsKey(entry.key)) return false;
+
+          // Smart comparison: handle boolean/string conversions
+          if (!_valuesMatch(itemValue, filterValue)) {
             return false;
           }
         }
@@ -291,6 +296,40 @@ class DemoRepository {
           items.length,
         ),
     };
+  }
+
+  /// Smart value matching that handles type conversions
+  bool _valuesMatch(dynamic itemValue, dynamic filterValue) {
+    // Exact match
+    if (itemValue == filterValue) return true;
+
+    // String comparison
+    final itemStr = itemValue.toString();
+    final filterStr = filterValue.toString();
+    if (itemStr == filterStr) return true;
+
+    // Boolean conversions: true/false, 1/0, yes/no
+    if (itemValue is bool || filterValue is bool) {
+      final itemBool = _toBool(itemValue);
+      final filterBool = _toBool(filterValue);
+      if (itemBool != null && filterBool != null) {
+        return itemBool == filterBool;
+      }
+    }
+
+    return false;
+  }
+
+  /// Convert various formats to boolean
+  bool? _toBool(dynamic value) {
+    if (value is bool) return value;
+    if (value == null) return null;
+
+    final str = value.toString().toLowerCase();
+    if (str == 'true' || str == '1' || str == 'yes') return true;
+    if (str == 'false' || str == '0' || str == 'no') return false;
+
+    return null;
   }
 
   /// Update metadata for filtered results
