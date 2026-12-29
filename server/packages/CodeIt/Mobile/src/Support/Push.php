@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Push to the code it CRM app through Firebase Cloud Messaging (HTTP v1, one service account JSON,
+ * Push to the ze space CRM app through Firebase Cloud Messaging (HTTP v1, one service account JSON,
  * no extra packages). Every minute the scheduler sends what is new since last time:
  *  - the CRM bell (notifications table: HR, tasks, tickets, mail ...)
  *  - team chat messages, to the other members of the conversation.
@@ -53,7 +53,7 @@ class Push
                 'token' => $d->push_token,
                 'notification' => ['title' => mb_strimwidth($title, 0, 120, '…'), 'body' => mb_strimwidth($body, 0, 240, '…')],
                 'data' => array_map('strval', $data),
-                'android' => ['priority' => 'high', 'notification' => ['channel_id' => $data['channel'] ?? 'crm', 'color' => '#2BFF88', 'icon' => 'ic_stat_codeit']],
+                'android' => ['priority' => 'high', 'notification' => ['channel_id' => $data['channel'] ?? 'crm', 'color' => '#3FE0FF', 'icon' => 'ic_stat_codeit']],
                 'apns' => ['payload' => ['aps' => ['sound' => 'default', 'badge' => $unread]]],
             ];
             $res = Http::withToken($token)->timeout(10)->post($url, ['message' => $msg]);

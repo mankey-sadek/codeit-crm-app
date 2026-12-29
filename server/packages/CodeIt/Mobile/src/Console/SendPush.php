@@ -12,7 +12,7 @@ class SendPush extends Command
 {
     protected $signature = 'codeit:mobile-push';
 
-    protected $description = 'code it app: push new bell notifications and chat messages to phones';
+    protected $description = 'ze space app: push new bell notifications and chat messages to phones';
 
     public function handle(): int
     {
