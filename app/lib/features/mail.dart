@@ -32,6 +32,7 @@ class MailScreen extends StatefulWidget {
 class _MailScreenState extends State<MailScreen> {
   String folder = 'inbox';
   String? filterValue;
+  int _visibleItemsCount = 0;
 
   void _applyFilter(String? newFilter) {
     if (kDebugMode) {
@@ -39,6 +40,7 @@ class _MailScreenState extends State<MailScreen> {
     }
     setState(() {
       filterValue = newFilter;
+      _visibleItemsCount = 0; // Reset count
     });
   }
 
@@ -48,7 +50,22 @@ class _MailScreenState extends State<MailScreen> {
     setState(() {
       folder = newFolder;
       filterValue = null;
+      _visibleItemsCount = 0;
     });
+  }
+
+  bool _shouldShowMail(Obj mail) {
+    if (filterValue == null) return true;
+    
+    final isRead = mail.b('is_read');
+    
+    if (filterValue == 'read') {
+      return isRead;
+    } else if (filterValue == 'unread') {
+      return !isRead;
+    }
+    
+    return true;
   }
 
   @override
@@ -69,14 +86,16 @@ class _MailScreenState extends State<MailScreen> {
         onPressed: () async {
           final result = await context.push<bool>('/mail/compose');
           if (result == true && mounted) {
-            setState(() {}); // Trigger rebuild
+            setState(() {
+              _visibleItemsCount = 0;
+            });
           }
         },
         backgroundColor: context.ci.brand,
         foregroundColor: Colors.white,
       ),
       body: PagedList(
-        key: ValueKey(listKey), // Key changes = new PagedList instance
+        key: ValueKey(listKey),
         path: 'mail/$folder',
         query: const {},
         searchHint: 'دوّر في البريد',
@@ -134,15 +153,18 @@ class _MailScreenState extends State<MailScreen> {
           ],
         ),
         item: (context, mail) {
-          final isRead = mail.b('is_read');
+          final shouldShow = _shouldShowMail(mail);
           
-          // Client-side filtering - actually filter, don't just hide
-          if (filterValue == 'read' && !isRead) {
+          if (kDebugMode) {
+            print('📧 Mail id=${mail.i("id")}: is_read=${mail.b("is_read")}, filter=$filterValue, shouldShow=$shouldShow');
+          }
+          
+          if (!shouldShow) {
             return const SizedBox.shrink();
           }
-          if (filterValue == 'unread' && isRead) {
-            return const SizedBox.shrink();
-          }
+
+          // Count visible items
+          _visibleItemsCount++;
 
           return _MailRow(m: mail, folder: folder);
         },
