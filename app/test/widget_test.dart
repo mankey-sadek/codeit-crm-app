@@ -24,14 +24,8 @@ void main() {
   });
 
   test('API calls go to /api/mobile/v1/<path>', () {
-    final o = RequestOptions(
-      baseUrl: Api.I.dio.options.baseUrl,
-      path: 'auth/login',
-    );
-    expect(
-      o.uri.toString(),
-      'https://crm.coditvision.com/api/mobile/v1/auth/login',
-    );
+    final o = RequestOptions(baseUrl: Api.I.dio.options.baseUrl, path: 'auth/login');
+    expect(o.uri.toString(), 'https://ze-space.dev/api/mobile/v1/auth/login');
   });
 
   test('the store reviewers sign-in opens the demo, without the CRM', () async {

@@ -103,7 +103,7 @@ class SettingsController extends Controller
             $in['description'] = trim((string) request('description')) ?: $in['name'];
         }
         if ($kind === 'tags') {
-            $in['color'] = (string) request('color', '#2BFF88');
+            $in['color'] = (string) request('color', '#3FE0FF');
         }
 
         return $in;

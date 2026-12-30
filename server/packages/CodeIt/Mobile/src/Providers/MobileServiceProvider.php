@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
 /**
- * code it mobile app API (/api/mobile/v1). Token login with the CRM's own users, and every screen
+ * ze space mobile app API (/api/mobile/v1). Token login with the CRM's own users, and every screen
  * reads the same data the web pages get, with the same permissions (role ACL + HR/Team visibility).
  * Not in Laravel's "api" group on purpose: Sanctum would treat same-origin calls as stateful.
  */

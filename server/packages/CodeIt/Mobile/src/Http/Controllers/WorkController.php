@@ -10,7 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-/** Projects, team tasks, support tickets and invoices, through the code it modules' own actions. */
+/** Projects, team tasks, support tickets and invoices, through the ze space modules' own actions. */
 class WorkController extends Controller
 {
     /* ---------- projects ---------- */
@@ -210,7 +210,7 @@ class WorkController extends Controller
             'first_response_at' => self::iso($t->first_response_at), 'resolved_at' => self::iso($t->resolved_at),
             'messages' => $t->messages->sortBy('id')->map(fn ($m) => [
                 'id' => $m->id,
-                'author' => $m->author_type === 'person' ? ($persons[$m->author_id] ?? 'العميل') : ($users[$m->author_id] ?? 'code it'),
+                'author' => $m->author_type === 'person' ? ($persons[$m->author_id] ?? 'العميل') : ($users[$m->author_id] ?? 'ze space'),
                 'from_client' => $m->author_type === 'person',
                 'internal' => (bool) $m->is_internal,
                 'body' => (string) $m->text,
