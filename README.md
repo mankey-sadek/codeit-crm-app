@@ -1,6 +1,6 @@
 # code it CRM app
 
-Native mobile app (Android + iOS) for the code it CRM (crm.coditvision.com). Arabic, right to left, dark by default
+Native mobile app (Android + iOS) for the code it CRM (ze-space.dev). Arabic, right to left, dark by default
 (light and "follow the phone" in Settings), code it brand (mint `#2BFF88`, the `>` command bar, square dots, Western digits).
 
 - `app/`: Flutter app, one codebase for Android and iOS.
@@ -51,7 +51,7 @@ Every push builds:
 ```bash
 cd app
 flutter pub get
-flutter run                                   # talks to https://crm.coditvision.com/api/mobile/v1
+flutter run                                   # talks to https://ze-space.dev/api/mobile/v1
 flutter run --dart-define=API=http://10.0.2.2:8000/api/mobile/v1   # a local CRM from the Android emulator
 flutter build web --dart-define=DEMO=true --no-web-resources-cdn         # demo with recorded data, no server needed
 ```
@@ -66,7 +66,7 @@ flutter build web --dart-define=DEMO=true --no-web-resources-cdn         # demo 
   shows its error state or calls an endpoint that isn't there.
 - the theme colours meet WCAG AA contrast (4.5:1) in both themes; every icon the code names has its svg.
 
-Server (read-only, safe on the live CRM): `python3 server/tests/api_smoke.py https://crm.coditvision.com/api/mobile/v1 you@company.com`
+Server (read-only, safe on the live CRM): `python3 server/tests/api_smoke.py https://ze-space.dev/api/mobile/v1 you@company.com`
 opens every endpoint the app uses and reports anything that isn't 200 / 403.
 After changing what an endpoint returns, record the fixtures again from a test CRM with `server/tests/record_fixtures.py`.
 

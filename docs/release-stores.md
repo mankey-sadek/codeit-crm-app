@@ -5,9 +5,9 @@ The files for the stores are in the project files, in `mobile/native/store/`:
 - `google-play/android-1.png` … `android-8.png`: phone screenshots (1080 × 2160), `play-feature-1024x500.png`, `icon-512.png`.
 
 Links to paste:
-- Privacy policy: https://crm.coditvision.com/app/privacy
-- Support: https://crm.coditvision.com/app/support
-- Website: https://coditvision.com
+- Privacy policy: https://ze-space.dev/app/privacy
+- Support: https://ze-space.dev/app/support
+- Website: https://ze-space.com
 
 **Sign-in for the reviewers** (both stores). It opens a demo with made-up data built into the app: reviewers never see the company's CRM.
 - Email: `review@coditvision.com`
@@ -81,7 +81,7 @@ Play Console → **Create app**: name `code it CRM`, default language **Arabic**
 - **Target audience**: **18 and over**.
 - **News app**: No. **Government app**: No. **Financial features**: none. **Health**: none.
 - **Data safety**:
-  - Collects data: Yes. Encrypted in transit: Yes. Users can ask for deletion: Yes (by email to support@coditvision.com).
+  - Collects data: Yes. Encrypted in transit: Yes. Users can ask for deletion: Yes (by email to support@ze-space.com).
   - Personal info → **Name**, **Email address**, **Phone number**
   - Messages → **Other in-app messages**
   - Photos and videos → **Photos**; Files and docs → **Files and docs**
@@ -93,7 +93,7 @@ Grow → Store presence → **Main store listing**:
 - App name, short description, full description: from the texts below (Arabic). Add English under **Manage translations**.
 - App icon: `icon-512.png`. Feature graphic: `play-feature-1024x500.png`.
 - Phone screenshots: `android-1.png` … `android-8.png`.
-- Category: **Business**. Email: support@coditvision.com. Website: https://coditvision.com
+- Category: **Business**. Email: support@ze-space.com. Website: https://ze-space.com
 
 ### 6. Release
 - Test and release → **Production** (organization account) or **Closed testing** (personal account, 12 people for 14 days first) → **Create new release**.

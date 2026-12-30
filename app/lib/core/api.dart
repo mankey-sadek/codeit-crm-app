@@ -11,7 +11,7 @@ import 'api_cache.dart';
 
 const kApiBase = String.fromEnvironment(
   'API',
-  defaultValue: 'https://crm.coditvision.com/api/mobile/v1',
+  defaultValue: 'https://ze-space.dev/api/mobile/v1',
 );
 const kDemo = bool.fromEnvironment('DEMO');
 

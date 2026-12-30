@@ -47,7 +47,7 @@ If you leave the Edit Scheme screen set to Release, put it back: Product → Sch
 3. Press **▶ Run**.
 4. The first time, the iPhone says "Untrusted Developer": Settings → General → VPN & Device Management → your account → **Trust**. Then open the app.
 
-The app talks to the real CRM (crm.coditvision.com). Push notifications don't work in a build from Xcode, only in the TestFlight build.
+The app talks to the real CRM (ze-space.dev). Push notifications don't work in a build from Xcode, only in the TestFlight build.
 
 Faster from Terminal, without opening Xcode: `flutter run --profile` inside `app/` with the iPhone connected.
 

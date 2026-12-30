@@ -322,7 +322,7 @@ class _PremiumLogoSection extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                'crm.coditvision.com',
+                'ze-space.dev',
                 style: mono(
                   context,
                   size: isSmallScreen ? 10.5 : 11.5,
