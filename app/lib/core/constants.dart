@@ -1,5 +1,5 @@
-/// Brand Design System - Spacing, Typography, Colors
-/// Created for professional, consistent UI/UX at Senior level
+// Brand Design System - Spacing, Typography, Colors
+// Created for professional, consistent UI/UX at Senior level
 
 import 'package:material_ui/material_ui.dart';
 
@@ -16,7 +16,7 @@ class Spacing {
   /// Use for: very tight spacing, related items
   static const double micro = 4.0;
 
-  /// Extra small - 8px  
+  /// Extra small - 8px
   /// Use for: compact spacing, chip gaps
   static const double xs = 8.0;
 
@@ -229,7 +229,7 @@ extension SpacingExtension on double {
   /// Convert spacing value to SizedBox
   SizedBox get heightBox => SizedBox(height: this);
   SizedBox get widthBox => SizedBox(width: this);
-  
+
   /// Convert spacing to EdgeInsets
   EdgeInsets get padAll => EdgeInsets.all(this);
   EdgeInsets get padH => EdgeInsets.symmetric(horizontal: this);
@@ -240,9 +240,10 @@ extension ContextExtensions on BuildContext {
   /// Screen size helpers
   double get width => MediaQuery.of(this).size.width;
   double get height => MediaQuery.of(this).size.height;
-  
+
   /// Responsive helpers
   bool get isMobile => width < Breakpoints.mobile;
-  bool get isTablet => width >= Breakpoints.mobile && width < Breakpoints.tablet;
+  bool get isTablet =>
+      width >= Breakpoints.mobile && width < Breakpoints.tablet;
   bool get isDesktop => width >= Breakpoints.tablet;
 }

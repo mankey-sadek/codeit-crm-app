@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/api.dart';
@@ -20,7 +21,8 @@ class Loader extends StatefulWidget {
     this.cacheKey,
   });
   final Future<Obj> Function() load;
-  final Widget Function(BuildContext, Obj, Future<void> Function() reload) builder;
+  final Widget Function(BuildContext, Obj, Future<void> Function() reload)
+  builder;
   final int skeletonRows;
   final EdgeInsets padding;
   final bool cache;
@@ -83,7 +85,7 @@ class LoaderState extends State<Loader> {
     if (widget.cache && widget.cacheKey != null) {
       await ApiCache.I.remove(widget.cacheKey!);
     }
-    
+
     try {
       final d = await widget.load();
       if (mounted) {
@@ -91,7 +93,7 @@ class LoaderState extends State<Loader> {
           data = d;
           error = null;
         });
-        
+
         // Save to cache
         if (widget.cache && widget.cacheKey != null) {
           ApiCache.I.set(widget.cacheKey!, d.j);
@@ -175,8 +177,13 @@ class PagedList extends StatefulWidget {
     this.search = true,
     this.searchHint = 'دوّر...',
     this.separator = 10,
+    this.where,
   });
   final String path;
+
+  /// Optional local filter for what the server can't filter (e.g. read / unread mail).
+  /// Pages keep loading until something matches or the list ends.
+  final bool Function(Obj)? where;
   final Map<String, dynamic> query;
   final Widget Function(BuildContext, Obj) item;
   final String empty, emptyIcon, searchHint;
@@ -196,49 +203,58 @@ class PagedListState extends State<PagedList> {
   Timer? _deb;
   final _scroll = ScrollController();
 
+  // Performance: Track if we're already loading more
+  bool _isLoadingMore = false;
+
   @override
   void initState() {
     super.initState();
     // تحميل أول صفحة فوراً
     _loadFirstPage();
-    _scroll.addListener(() {
-      // Load more قبل الوصول للنهاية بـ 200px
-      if (_scroll.position.pixels > _scroll.position.maxScrollExtent - 200) {
-        more();
-      }
-    });
+    _scroll.addListener(_onScroll);
   }
 
-  Future<void> _loadFirstPage() async {
-    // تحميل أسرع للصفحة الأولى
-    setState(() => loading = true);
-    try {
-      final r = await Api.I.get(widget.path, {
-        ...widget.query,
-        'page': 1,
-        if (q.isNotEmpty) 'q': q,
-      });
-      if (mounted) {
-        setState(() {
-          items.addAll(r.l('data'));
-          page = r.o('meta').i('current_page');
-          last = r.o('meta').i('last_page');
-          total = r.o('meta').i('total');
-          loading = false;
-        });
-      }
-    } on ApiError catch (e) {
-      if (mounted) setState(() => error = e.message);
+  /// Performance: Debounced scroll listener
+  void _onScroll() {
+    // Load more قبل الوصول للنهاية بـ 200px
+    if (!_isLoadingMore &&
+        _scroll.position.pixels > _scroll.position.maxScrollExtent - 200) {
+      _isLoadingMore = true;
+      more().then((_) => _isLoadingMore = false);
     }
   }
+
+  Future<void> _loadFirstPage() => more(force: true);
 
   @override
   void didUpdateWidget(PagedList oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.path != widget.path ||
-        oldWidget.query.toString() != widget.query.toString()) {
+
+    // Check if path or query changed
+    final pathChanged = oldWidget.path != widget.path;
+    final queryChanged = _hasQueryChanged(oldWidget.query, widget.query);
+
+    if (pathChanged || queryChanged) {
+      // Cancel any pending debounce timers
+      _deb?.cancel();
+
+      // Refresh immediately with visual feedback
       refresh();
     }
+  }
+
+  /// Deep comparison of query maps for accurate change detection
+  bool _hasQueryChanged(
+    Map<String, dynamic> oldQuery,
+    Map<String, dynamic> newQuery,
+  ) {
+    // Quick length check
+    if (oldQuery.length != newQuery.length) return true;
+
+    // Deep equality check
+    return !oldQuery.keys.every(
+      (key) => newQuery.containsKey(key) && oldQuery[key] == newQuery[key],
+    );
   }
 
   @override
@@ -248,44 +264,65 @@ class PagedListState extends State<PagedList> {
     super.dispose();
   }
 
+  /// Bumped on every refresh so an older, slower response can't land in the new list.
+  int _gen = 0;
+
   Future<void> refresh() async {
-    page = 0;
-    last = 1;
-    items.clear();
-    error = null;
+    _gen++;
+    if (mounted) {
+      setState(() {
+        page = 0;
+        last = 1;
+        total = 0;
+        items.clear();
+        error = null;
+      });
+    }
     await more(force: true);
   }
 
   Future<void> more({bool force = false}) async {
-    if (loading || (!force && page >= last)) return;
-    setState(() => loading = true);
+    if (!force && (loading || page >= last)) return;
+    final gen = _gen;
+    setState(() {
+      loading = true;
+      error = null;
+    });
+
+    final queryToSend = {
+      ...widget.query,
+      'page': page + 1,
+      if (q.isNotEmpty) 'q': q,
+    };
+
     try {
-      final r = await Api.I.get(widget.path, {
-        ...widget.query,
-        'page': page + 1,
-        if (q.isNotEmpty) 'q': q,
-      });
+      final r = await Api.I.get(widget.path, queryToSend);
+      if (!mounted || gen != _gen) return;
       final meta = r.o('meta');
-      if (!mounted) return;
+      final data = r.l('data');
       setState(() {
-        items.addAll(r.l('data'));
+        items.addAll(data);
         page = meta.i('current_page', page + 1);
         last = meta.i('last_page', page);
         total = meta.i('total', items.length);
       });
     } on ApiError catch (e) {
-      if (mounted) setState(() => error = e.message);
+      if (mounted && gen == _gen) setState(() => error = e.message);
     } finally {
-      if (mounted) setState(() => loading = false);
+      if (mounted && gen == _gen) setState(() => loading = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    // Performance: Use const widgets where possible
+    const searchPadding = EdgeInsets.only(bottom: 12);
+    const skeletonRows = 5;
+
     final children = <Widget>[
       if (widget.search)
         Padding(
-          padding: const EdgeInsets.only(bottom: 12),
+          padding: searchPadding,
           child: CommandField(
             hint: widget.searchHint,
             onChanged: (v) {
@@ -299,12 +336,28 @@ class PagedListState extends State<PagedList> {
         ),
       if (widget.header != null) widget.header!,
     ];
-    Widget body;
-    if (items.isEmpty && loading) {
-      body = const Skeleton(rows: 5);
-    } else if (items.isEmpty && error != null) {
+
+    final shown = widget.where == null
+        ? items
+        : items.where(widget.where!).toList();
+    // nothing on the loaded pages matches the local filter: fetch the next page
+    if (widget.where != null &&
+        shown.isEmpty &&
+        !loading &&
+        error == null &&
+        page < last) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) more();
+      });
+    }
+
+    // Performance: Build body widget once
+    final Widget body;
+    if (shown.isEmpty && loading) {
+      body = const Skeleton(rows: skeletonRows);
+    } else if (shown.isEmpty && error != null) {
       body = ErrorState(error!, onRetry: refresh);
-    } else if (items.isEmpty) {
+    } else if (shown.isEmpty) {
       body = EmptyState(
         q.isEmpty ? widget.empty : 'مفيش نتايج لـ "$q"',
         icon: q.isEmpty ? widget.emptyIcon : 'search',
@@ -312,6 +365,7 @@ class PagedListState extends State<PagedList> {
     } else {
       body = const SizedBox.shrink();
     }
+
     return RefreshIndicator(
       color: context.ci.brand,
       backgroundColor: context.ci.surface,
@@ -323,8 +377,8 @@ class PagedListState extends State<PagedList> {
         itemCount:
             children.length +
             1 +
-            items.length +
-            (loading && items.isNotEmpty ? 1 : 0),
+            shown.length +
+            (loading && shown.isNotEmpty ? 1 : 0),
         separatorBuilder: (_, i) =>
             SizedBox(height: i < children.length ? 0 : widget.separator),
         itemBuilder: (c, i) {
@@ -332,10 +386,11 @@ class PagedListState extends State<PagedList> {
             return children[i];
           }
           if (i == children.length) {
-            return items.isEmpty ? body : const SizedBox.shrink();
+            return shown.isEmpty ? body : const SizedBox.shrink();
           }
           final k = i - children.length - 1;
-          if (k >= items.length) {
+          if (k >= shown.length) {
+            // Performance: Use const loading indicator
             return const Padding(
               padding: EdgeInsets.all(16),
               child: Center(
@@ -347,7 +402,8 @@ class PagedListState extends State<PagedList> {
               ),
             );
           }
-          return widget.item(c, items[k]);
+          // Performance: Use RepaintBoundary for list items
+          return RepaintBoundary(child: widget.item(c, shown[k]));
         },
       ),
     );

@@ -41,19 +41,14 @@ class OptimizedImage extends StatelessWidget {
       fit: fit,
       memCacheWidth: memCacheWidth,
       memCacheHeight: memCacheHeight,
-      placeholder: (context, url) =>
-          placeholder ?? _buildPlaceholder(context),
-      errorWidget: (context, url, error) =>
-          errorWidget ?? _buildError(context),
+      placeholder: (context, url) => placeholder ?? _buildPlaceholder(context),
+      errorWidget: (context, url, error) => errorWidget ?? _buildError(context),
       fadeInDuration: const Duration(milliseconds: 200),
       fadeOutDuration: const Duration(milliseconds: 100),
     );
 
     if (borderRadius != null) {
-      image = ClipRRect(
-        borderRadius: borderRadius!,
-        child: image,
-      );
+      image = ClipRRect(borderRadius: borderRadius!, child: image);
     }
 
     return image;

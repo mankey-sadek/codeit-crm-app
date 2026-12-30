@@ -3,11 +3,11 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-import 'obj.dart';
 import 'api_cache.dart';
+import 'demo_repository.dart';
+import 'obj.dart';
 
 const kApiBase = String.fromEnvironment(
   'API',
@@ -55,8 +55,12 @@ class Api {
       Dio(
           BaseOptions(
             baseUrl: kApiBase.endsWith('/') ? kApiBase : '$kApiBase/',
-            connectTimeout: const Duration(seconds: 10), // Reasonable: 10s for connection
-            receiveTimeout: const Duration(seconds: 20), // Reasonable: 20s for response
+            connectTimeout: const Duration(
+              seconds: 10,
+            ), // Reasonable: 10s for connection
+            receiveTimeout: const Duration(
+              seconds: 20,
+            ), // Reasonable: 20s for response
             // No sendTimeout - let file uploads take as long as needed
             headers: {
               'Accept': 'application/json',
@@ -201,34 +205,30 @@ class Api {
   }
 
   /* ---------- demo answers ---------- */
-  static Map<String, dynamic>? _fixtures;
 
   static Future<void> loadDemo() async {
-    if (!demo || _fixtures != null) return;
-    final raw = await rootBundle.loadString('assets/demo/api.json');
-    _fixtures = Map<String, dynamic>.from(jsonDecode(raw));
+    if (!demo) return;
+    await DemoRepository.instance.load();
   }
 
   Response _demo(RequestOptions o) {
     final path = o.path.startsWith('/') ? o.path.substring(1) : o.path;
-    final key = '${o.method} $path';
-    dynamic data = _fixtures?[key];
-    if (data == null && o.method == 'GET') {
-      // list endpoints: ignore query; detail: fall back to the first recorded id of that kind
-      final base = path.replaceAll(RegExp(r'/\d+(?=/|$)'), '/{id}');
-      data = _fixtures?.entries
-          .firstWhere(
-            (e) =>
-                e.key.replaceAll(RegExp(r'/\d+(?=/|$)'), '/{id}') ==
-                'GET $base',
-            orElse: () => const MapEntry('', null),
-          )
-          .value;
+    final data = DemoRepository.instance.getData(
+      o.method,
+      path,
+      queryParams: o.queryParameters,
+    );
+
+    if (kDebugMode) {
+      _logDemoResponse(o.method, path, data);
     }
-    data ??= o.method == 'GET'
-        ? {'data': []}
-        : {'ok': true, 'message': 'تم (نسخة العرض).'};
-    if (kDebugMode) debugPrint('[demo] $key');
+
     return Response(requestOptions: o, statusCode: 200, data: data);
+  }
+
+  /// Log demo response for debugging
+  void _logDemoResponse(String method, String path, Map<String, dynamic> data) {
+    final itemCount = data['data'] is List ? (data['data'] as List).length : 0;
+    debugPrint('[demo] $method $path → $itemCount items');
   }
 }

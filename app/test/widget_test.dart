@@ -12,7 +12,11 @@ void main() {
   });
 
   test('Obj reads loose JSON safely', () {
-    const o = Obj({'n': '12', 'b': 1, 'ref': {'id': 3, 'name': 'سارة'}});
+    const o = Obj({
+      'n': '12',
+      'b': 1,
+      'ref': {'id': 3, 'name': 'سارة'},
+    });
     expect(o.i('n'), 12);
     expect(o.b('b'), true);
     expect(o.ref('ref'), 'سارة');
@@ -34,18 +38,37 @@ void main() {
     Api.demo = false;
   });
 
-  test('signing in still works when the phone refuses to store the token', () async {
-    TestWidgetsFlutterBinding.ensureInitialized();
-    SharedPreferences.setMockInitialValues({});
-    // no keychain in tests: every secure-storage call throws, like a refused keychain on a phone
-    Api.I.dio.interceptors.add(InterceptorsWrapper(onRequest: (o, h) {
-      if (o.path == 'auth/login') return h.resolve(Response(requestOptions: o, statusCode: 200, data: {'token': 't1', 'user': {'id': 1, 'email': 'a@b.c', 'screens': {}}}));
-      h.resolve(Response(requestOptions: o, statusCode: 200, data: {'ok': true}));
-    }));
-    await Session.I.login('a@b.c', 'x');
-    expect(Api.I.hasToken, isTrue);
-    expect(Session.I.me?.s('email'), 'a@b.c');
-  });
+  test(
+    'signing in still works when the phone refuses to store the token',
+    () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      SharedPreferences.setMockInitialValues({});
+      // no keychain in tests: every secure-storage call throws, like a refused keychain on a phone
+      Api.I.dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (o, h) {
+            if (o.path == 'auth/login')
+              return h.resolve(
+                Response(
+                  requestOptions: o,
+                  statusCode: 200,
+                  data: {
+                    'token': 't1',
+                    'user': {'id': 1, 'email': 'a@b.c', 'screens': {}},
+                  },
+                ),
+              );
+            h.resolve(
+              Response(requestOptions: o, statusCode: 200, data: {'ok': true}),
+            );
+          },
+        ),
+      );
+      await Session.I.login('a@b.c', 'x');
+      expect(Api.I.hasToken, isTrue);
+      expect(Session.I.me?.s('email'), 'a@b.c');
+    },
+  );
 
   test('a phone keyboard types the same password as the web', () {
     expect(Session.plainKeys('Abc١٢٣'), 'Abc123');

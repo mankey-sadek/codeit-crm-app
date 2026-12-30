@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -136,7 +137,10 @@ class PerformanceMonitor {
     }
   }
 
-  static Future<T> measureAsync<T>(String label, Future<T> Function() fn) async {
+  static Future<T> measureAsync<T>(
+    String label,
+    Future<T> Function() fn,
+  ) async {
     start(label);
     try {
       return await fn();
@@ -219,9 +223,7 @@ class BatchOperations {
   static List<List<T>> _createBatches<T>(List<T> items, int batchSize) {
     final batches = <List<T>>[];
     for (var i = 0; i < items.length; i += batchSize) {
-      batches.add(
-        items.sublist(i, (i + batchSize).clamp(0, items.length)),
-      );
+      batches.add(items.sublist(i, (i + batchSize).clamp(0, items.length)));
     }
     return batches;
   }
@@ -264,10 +266,7 @@ class MemoizedBuilder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _MemoizedBuilderWidget(
-      builder: builder,
-      dependencies: dependencies,
-    );
+    return _MemoizedBuilderWidget(builder: builder, dependencies: dependencies);
   }
 }
 
@@ -281,8 +280,7 @@ class _MemoizedBuilderWidget extends StatefulWidget {
   final List<Object?> dependencies;
 
   @override
-  State<_MemoizedBuilderWidget> createState() =>
-      _MemoizedBuilderWidgetState();
+  State<_MemoizedBuilderWidget> createState() => _MemoizedBuilderWidgetState();
 }
 
 class _MemoizedBuilderWidgetState extends State<_MemoizedBuilderWidget> {
@@ -356,7 +354,7 @@ class ChunkProcessor<T> {
       final chunk = items.sublist(i, end);
 
       await Future.wait(chunk.map(processor));
-      
+
       // Yield to other tasks
       if (i + chunkSize < items.length) {
         await Future.delayed(delay);

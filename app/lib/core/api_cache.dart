@@ -1,6 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import 'session.dart';
 
 /// API Response Cache Manager
@@ -15,7 +18,7 @@ class ApiCache {
 
   final Map<String, _CacheEntry> _memoryCache = {};
   SharedPreferences? _prefs;
-  
+
   // Cache configuration
   static const Duration defaultTTL = Duration(minutes: 5);
   static const Duration shortTTL = Duration(minutes: 1);
@@ -24,8 +27,24 @@ class ApiCache {
   static const int maxMemoryCacheSize = 100;
 
   Future<void> init() async {
-    _prefs = await SharedPreferences.getInstance();
-    _cleanExpiredEntries();
+    final stopwatch = Stopwatch()..start();
+    try {
+      _prefs = await SharedPreferences.getInstance();
+
+      // Schedule cleanup asynchronously to avoid blocking init
+      Future.microtask(() => _cleanExpiredEntries());
+
+      stopwatch.stop();
+      if (stopwatch.elapsedMilliseconds > 50) {
+        debugPrint('[ApiCache] Init took ${stopwatch.elapsedMilliseconds}ms');
+      }
+    } catch (e) {
+      stopwatch.stop();
+      debugPrint(
+        '[ApiCache] Init failed after ${stopwatch.elapsedMilliseconds}ms: $e',
+      );
+      rethrow;
+    }
   }
 
   /// Get cached data
@@ -79,10 +98,7 @@ class ApiCache {
 
     // Optionally persist to disk
     if (persistToDisk && _prefs != null) {
-      await _prefs!.setString(
-        _cacheKey(key),
-        jsonEncode(entry.toJson()),
-      );
+      await _prefs!.setString(_cacheKey(key), jsonEncode(entry.toJson()));
     }
   }
 
@@ -118,7 +134,7 @@ class ApiCache {
       // Remove oldest entries
       final entries = _memoryCache.entries.toList()
         ..sort((a, b) => a.value.timestamp.compareTo(b.value.timestamp));
-      
+
       final toRemove = entries.length - maxMemoryCacheSize;
       for (var i = 0; i < toRemove; i++) {
         _memoryCache.remove(entries[i].key);
@@ -164,25 +180,21 @@ class _CacheEntry {
   final DateTime timestamp;
   final Duration ttl;
 
-  _CacheEntry({
-    required this.data,
-    required this.timestamp,
-    required this.ttl,
-  });
+  _CacheEntry({required this.data, required this.timestamp, required this.ttl});
 
   bool get isExpired => DateTime.now().difference(timestamp) > ttl;
 
   Map<String, dynamic> toJson() => {
-        'data': data,
-        'timestamp': timestamp.toIso8601String(),
-        'ttl': ttl.inMilliseconds,
-      };
+    'data': data,
+    'timestamp': timestamp.toIso8601String(),
+    'ttl': ttl.inMilliseconds,
+  };
 
   factory _CacheEntry.fromJson(Map<String, dynamic> json) => _CacheEntry(
-        data: Map<String, dynamic>.from(json['data']),
-        timestamp: DateTime.parse(json['timestamp']),
-        ttl: Duration(milliseconds: json['ttl']),
-      );
+    data: Map<String, dynamic>.from(json['data']),
+    timestamp: DateTime.parse(json['timestamp']),
+    ttl: Duration(milliseconds: json['ttl']),
+  );
 }
 
 /// Cache Key Builder with user isolation
@@ -196,14 +208,16 @@ class CacheKeys {
   static String home() => '${_userId()}home';
   static String tasks(String who) => '${_userId()}tasks_$who';
   static String task(int id) => '${_userId()}task_$id';
-  static String tickets(String? status) => '${_userId()}tickets_${status ?? 'all'}';
+  static String tickets(String? status) =>
+      '${_userId()}tickets_${status ?? 'all'}';
   static String ticket(int id) => '${_userId()}ticket_$id';
   static String leads() => '${_userId()}leads';
   static String lead(int id) => '${_userId()}lead_$id';
   static String chat() => '${_userId()}chat';
   static String conversation(int id) => '${_userId()}conversation_$id';
   static String hrMe(String month) => '${_userId()}hr_me_$month';
-  static String hrEmployee(int id, String month) => '${_userId()}hr_employee_${id}_$month';
+  static String hrEmployee(int id, String month) =>
+      '${_userId()}hr_employee_${id}_$month';
   static String mail(String folder) => '${_userId()}mail_$folder';
   static String projects() => '${_userId()}projects';
   static String project(int id) => '${_userId()}project_$id';

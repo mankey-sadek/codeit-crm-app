@@ -55,12 +55,8 @@ class _LeadsBoardScreenState extends State<LeadsBoardScreen> {
       try {
         final data = await Api.I.get('leads/board', {if (q.isNotEmpty) 'q': q});
         final cacheKey = q.isEmpty ? CacheKeys.leads() : 'leads_search_$q';
-        await ApiCache.I.set(
-          cacheKey,
-          data.j,
-          ttl: const Duration(minutes: 1),
-        );
-        
+        await ApiCache.I.set(cacheKey, data.j, ttl: const Duration(minutes: 1));
+
         // Update UI with fresh data
         if (context.mounted) {
           _boardKey.currentState?.updateData(data);
@@ -90,7 +86,7 @@ class _LeadsBoardScreenState extends State<LeadsBoardScreen> {
         // Different cache key for search vs full board
         final cacheKey = q.isEmpty ? CacheKeys.leads() : 'leads_search_$q';
         final cached = await ApiCache.I.get(cacheKey);
-        
+
         if (cached != null) {
           // Return cached immediately, refresh in background
           _refreshLeadsInBackground(q, context);
@@ -98,14 +94,10 @@ class _LeadsBoardScreenState extends State<LeadsBoardScreen> {
         }
 
         final data = await Api.I.get('leads/board', {if (q.isNotEmpty) 'q': q});
-        
+
         // Cache for 1 minute
-        await ApiCache.I.set(
-          cacheKey,
-          data.j,
-          ttl: const Duration(minutes: 1),
-        );
-        
+        await ApiCache.I.set(cacheKey, data.j, ttl: const Duration(minutes: 1));
+
         return data;
       },
       builder: (c, d, reload) {
@@ -118,14 +110,16 @@ class _LeadsBoardScreenState extends State<LeadsBoardScreen> {
             ),
           );
         }
-        
+
         final open = stages.where(
           (s) => s.s('code') != 'won' && s.s('code') != 'lost',
         );
         final pipeValue = open.fold<double>(0, (a, s) => a + s.d('value'));
         final won = stages.where((s) => s.s('code') == 'won').firstOrNull;
         final sel = stage < 0 || stage >= stages.length
-            ? stages.indexWhere((s) => s.i('count') > 0).clamp(0, stages.length - 1)
+            ? stages
+                  .indexWhere((s) => s.i('count') > 0)
+                  .clamp(0, stages.length - 1)
             : stage;
         final cur = stages[sel.clamp(0, stages.length - 1)];
 
@@ -198,7 +192,7 @@ class _LeadsBoardScreenState extends State<LeadsBoardScreen> {
                       childCount: cur.l('leads').length,
                     ),
                   ),
-            
+
             SliverToBoxAdapter(child: SizedBox(height: Spacing.lg)),
           ],
         );
@@ -266,16 +260,10 @@ class _PremiumKpiCard extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [
-              context.ci.surface,
-              context.ci.sunken.withOpacity(0.3),
-            ],
+            colors: [context.ci.surface, context.ci.sunken.withOpacity(0.3)],
           ),
           borderRadius: BorderRadius.circular(BrandRadius.lg),
-          border: Border.all(
-            color: context.ci.line.withOpacity(0.5),
-            width: 1,
-          ),
+          border: Border.all(color: context.ci.line.withOpacity(0.5), width: 1),
           boxShadow: [
             BoxShadow(
               color: data.color.withOpacity(0.08),
@@ -354,16 +342,10 @@ class _PremiumPipelineCard extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            context.ci.surface,
-            context.ci.sunken.withOpacity(0.3),
-          ],
+          colors: [context.ci.surface, context.ci.sunken.withOpacity(0.3)],
         ),
         borderRadius: BorderRadius.circular(BrandRadius.lg),
-        border: Border.all(
-          color: context.ci.line.withOpacity(0.5),
-          width: 1,
-        ),
+        border: Border.all(color: context.ci.line.withOpacity(0.5), width: 1),
         boxShadow: BrandShadows.medium(context.ci.sunken),
       ),
       child: Column(
@@ -578,10 +560,7 @@ class _PremiumSectionHeader extends StatelessWidget {
             padding: EdgeInsets.all(Spacing.xs),
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [
-                  color.withOpacity(0.15),
-                  color.withOpacity(0.08),
-                ],
+                colors: [color.withOpacity(0.15), color.withOpacity(0.08)],
               ),
               borderRadius: BorderRadius.circular(10),
               border: Border.all(color: color.withOpacity(0.2), width: 1),
@@ -604,10 +583,7 @@ class _PremiumSectionHeader extends StatelessWidget {
             ),
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [
-                  color.withOpacity(0.2),
-                  color.withOpacity(0.1),
-                ],
+                colors: [color.withOpacity(0.2), color.withOpacity(0.1)],
               ),
               borderRadius: BorderRadius.circular(BrandRadius.sm),
               border: Border.all(color: color.withOpacity(0.3), width: 1),
@@ -641,10 +617,7 @@ class _PremiumLeadTile extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [
-              context.ci.surface,
-              context.ci.sunken.withOpacity(0.3),
-            ],
+            colors: [context.ci.surface, context.ci.sunken.withOpacity(0.3)],
           ),
           borderRadius: BorderRadius.circular(BrandRadius.lg),
           border: Border.all(
@@ -941,8 +914,9 @@ class LeadScreen extends StatelessWidget {
                                 'lost_reason': ?reason,
                               }),
                             ) !=
-                            null)
+                            null) {
                           reload();
+                        }
                       },
                       child: const Text('غيّر المرحلة'),
                     ),
@@ -1506,8 +1480,9 @@ class ActivityList extends StatelessWidget {
   final Future<void> Function()? onChanged;
   @override
   Widget build(BuildContext context) {
-    if (items.isEmpty)
+    if (items.isEmpty) {
       return Text('لسه مفيش أنشطة.', style: context.tt.bodySmall);
+    }
     return Column(
       children: [
         for (final a in items)
@@ -1625,8 +1600,9 @@ class ActivityTile extends StatelessWidget {
                           ? 'رجعت مفتوحة.'
                           : 'تمام، اتعلّمت إنها خلصت.',
                     ) !=
-                    null)
+                    null) {
                   onChanged!();
+                }
               },
               icon: Icon(
                 done
@@ -1674,12 +1650,13 @@ class _ActivitiesScreenState extends State<ActivitiesScreen> {
             .l('data')
             .where((a) => showDone || !a.b('is_done'))
             .toList();
-        if (all.isEmpty)
+        if (all.isEmpty) {
           return const EmptyState(
             'الأجندة فاضية',
             body: 'مفيش مكالمات أو اجتماعات في الأسبوعين الجايين.',
             icon: 'calendar',
           );
+        }
         final byDay = <String, List<Obj>>{};
         for (final a in all) {
           byDay
@@ -1829,10 +1806,12 @@ class _NewActivityScreenState extends State<NewActivityScreen> {
   }
 
   Future<void> _save() async {
-    if (type != 'note' && title.text.trim().isEmpty)
+    if (type != 'note' && title.text.trim().isEmpty) {
       return toast(context, 'اكتب عنوان النشاط.', error: true);
-    if (type == 'note' && comment.text.trim().isEmpty)
+    }
+    if (type == 'note' && comment.text.trim().isEmpty) {
       return toast(context, 'اكتب الملاحظة.', error: true);
+    }
     setState(() => busy = true);
     final start = DateTime(
       day.year,

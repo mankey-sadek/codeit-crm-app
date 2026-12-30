@@ -1,12 +1,13 @@
-/// 🎨 CODE IT CRM - BRAND DESIGN SYSTEM
-/// Professional UI/UX Guidelines at Senior Level
-/// 
-/// This file contains the complete brand identity system including:
-/// - Color palette with section-specific accents
+// 🎨 CODE IT CRM - BRAND DESIGN SYSTEM
+// Professional UI/UX Guidelines at Senior Level
+//
+// This file contains the complete brand identity system including:
+// - Color palette with section-specific accents
 /// - Typography scale with proper weights and spacing
 /// - Component styling guidelines
 /// - Animation standards
 /// - Spacing and layout rules
+library;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -131,7 +132,7 @@ class BrandSpacing {
   static const double xl = 32.0; // 4x
   static const double xxl = 40.0; // 5x
   static const double xxxl = 48.0; // 6x
-  
+
   // Aliases for compatibility (padding naming)
   static const double paddingMicro = micro;
   static const double paddingXs = xs;
@@ -168,54 +169,54 @@ class BrandShadows {
 
   /// Small shadow for subtle depth
   static List<BoxShadow> small(Color color, {double opacity = 0.08}) => [
-        BoxShadow(
-          color: color.withValues(alpha: opacity),
-          blurRadius: 8,
-          offset: const Offset(0, 2),
-        ),
-      ];
+    BoxShadow(
+      color: color.withValues(alpha: opacity),
+      blurRadius: 8,
+      offset: const Offset(0, 2),
+    ),
+  ];
 
   /// Medium shadow for cards
   static List<BoxShadow> medium(Color color, {double opacity = 0.12}) => [
-        BoxShadow(
-          color: color.withValues(alpha: opacity),
-          blurRadius: 16,
-          offset: const Offset(0, 4),
-        ),
-        BoxShadow(
-          color: color.withValues(alpha: opacity * 0.5),
-          blurRadius: 8,
-          offset: const Offset(0, 2),
-        ),
-      ];
+    BoxShadow(
+      color: color.withValues(alpha: opacity),
+      blurRadius: 16,
+      offset: const Offset(0, 4),
+    ),
+    BoxShadow(
+      color: color.withValues(alpha: opacity * 0.5),
+      blurRadius: 8,
+      offset: const Offset(0, 2),
+    ),
+  ];
 
   /// Large shadow for elevated elements
   static List<BoxShadow> large(Color color, {double opacity = 0.16}) => [
-        BoxShadow(
-          color: color.withValues(alpha: opacity),
-          blurRadius: 24,
-          offset: const Offset(0, 8),
-        ),
-        BoxShadow(
-          color: color.withValues(alpha: opacity * 0.5),
-          blurRadius: 12,
-          offset: const Offset(0, 4),
-        ),
-      ];
+    BoxShadow(
+      color: color.withValues(alpha: opacity),
+      blurRadius: 24,
+      offset: const Offset(0, 8),
+    ),
+    BoxShadow(
+      color: color.withValues(alpha: opacity * 0.5),
+      blurRadius: 12,
+      offset: const Offset(0, 4),
+    ),
+  ];
 
   /// Brand glow effect
   static List<BoxShadow> glow(Color brandColor, {double intensity = 0.3}) => [
-        BoxShadow(
-          color: brandColor.withValues(alpha: intensity),
-          blurRadius: 20,
-          offset: const Offset(0, 8),
-        ),
-        BoxShadow(
-          color: brandColor.withValues(alpha: intensity * 0.6),
-          blurRadius: 12,
-          offset: const Offset(0, 4),
-        ),
-      ];
+    BoxShadow(
+      color: brandColor.withValues(alpha: intensity),
+      blurRadius: 20,
+      offset: const Offset(0, 8),
+    ),
+    BoxShadow(
+      color: brandColor.withValues(alpha: intensity * 0.6),
+      blurRadius: 12,
+      offset: const Offset(0, 4),
+    ),
+  ];
 }
 
 // ============================================================================
@@ -247,7 +248,7 @@ class BrandAnimations {
   static const Curve easeOutCubic = Curves.easeOutCubic;
   static const Curve elasticOut = Curves.elasticOut;
   static const Curve bounceOut = Curves.bounceOut;
-  
+
   // Aliases for compatibility
   static const Curve curveEaseOut = easeOut;
   static const Curve curveEaseInOut = easeInOut;
@@ -296,21 +297,19 @@ class BrandGuidelines {
   BrandGuidelines._();
 
   /// Card styling
-  static BoxDecoration card(Color surface, Color line, {bool elevated = false}) {
+  static BoxDecoration card(
+    Color surface,
+    Color line, {
+    bool elevated = false,
+  }) {
     return BoxDecoration(
       gradient: LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [
-          surface,
-          surface.withValues(alpha: 0.5),
-        ],
+        colors: [surface, surface.withValues(alpha: 0.5)],
       ),
       borderRadius: BorderRadius.circular(BrandRadius.lg),
-      border: Border.all(
-        color: line.withValues(alpha: 0.5),
-        width: 1,
-      ),
+      border: Border.all(color: line.withValues(alpha: 0.5), width: 1),
       boxShadow: elevated ? BrandShadows.medium(Colors.black) : null,
     );
   }
@@ -321,10 +320,7 @@ class BrandGuidelines {
       gradient: LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [
-          brandColor,
-          brandColor.withValues(alpha: 0.85),
-        ],
+        colors: [brandColor, brandColor.withValues(alpha: 0.85)],
       ),
       borderRadius: BorderRadius.circular(BrandRadius.md),
       boxShadow: BrandShadows.glow(brandColor),
@@ -335,16 +331,10 @@ class BrandGuidelines {
   static BoxDecoration inputField(Color sunken, Color line) {
     return BoxDecoration(
       gradient: LinearGradient(
-        colors: [
-          sunken.withValues(alpha: 0.5),
-          sunken.withValues(alpha: 0.3),
-        ],
+        colors: [sunken.withValues(alpha: 0.5), sunken.withValues(alpha: 0.3)],
       ),
       borderRadius: BorderRadius.circular(BrandRadius.md),
-      border: Border.all(
-        color: line.withValues(alpha: 0.5),
-        width: 1,
-      ),
+      border: Border.all(color: line.withValues(alpha: 0.5), width: 1),
     );
   }
 }
@@ -360,35 +350,26 @@ class BrandGradients {
   static LinearGradient brand = const LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [
-      BrandColors.primary,
-      BrandColors.primaryDark,
-    ],
+    colors: [BrandColors.primary, BrandColors.primaryDark],
   );
 
   /// Success gradient
   static LinearGradient success = LinearGradient(
-    colors: [
-      BrandColors.success,
-      BrandColors.success.withValues(alpha: 0.8),
-    ],
+    colors: [BrandColors.success, BrandColors.success.withValues(alpha: 0.8)],
   );
 
   /// Danger gradient
   static LinearGradient danger = LinearGradient(
-    colors: [
-      BrandColors.danger,
-      BrandColors.danger.withValues(alpha: 0.8),
-    ],
+    colors: [BrandColors.danger, BrandColors.danger.withValues(alpha: 0.8)],
   );
 
   /// Glassmorphism effect
   static LinearGradient glass(Color baseColor) => LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [
-          baseColor.withValues(alpha: 0.5),
-          baseColor.withValues(alpha: 0.2),
-        ],
-      );
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [
+      baseColor.withValues(alpha: 0.5),
+      baseColor.withValues(alpha: 0.2),
+    ],
+  );
 }
